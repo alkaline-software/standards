@@ -339,11 +339,13 @@ upstream revision finds them.
 
 62. `crates/base/src/input/base/state.rs` (`cursor_wrap_row`, `start_of_line`, `end_of_line`), `movement.rs` (`update_preferred_column`, `end`, `vertical_offset`): ⌘→ on a row that wraps stops after its last word, the spaces it broke at left; and a caret at a soft wrap put there as a row's end is on that row, as it is drawn, for ⌘←, ⌘→, and the column and row ↑ and ↓ start from. Upstream went past the spaces to the next row's start, where the caret was drawn a space past the word, ⌘← went to the start of the whole line and ↓ two rows down.
 
+63. `crates/ui/src/notification.rs`: the clock that moves notifications along (`NotificationList::tick`) runs only from a push until the last notification is gone. Upstream spawned it in `NotificationList::new`, which `Root` calls for every window, and ticked every 50 ms for the window's life, waking the main thread twenty times a second in a window that never showed a notification.
+
+64. `crates/ui/src/inspector.rs` (`init`): the inspector's element registered as gpui from zed `0eda7703` asks, a factory called once a window that makes the window's renderer. Upstream's closure, built for the earlier gpui, does not compile against it. The pin is at that revision for its fix of a window that kept its view, its Metal layer and its drawing surface after it closed, as the comment at the gpui dependency in the app crate's `Cargo.toml` says.
+
+65. `crates/base/src/scrollbar.rs` (the bar's move listener): the bar and its thumb light under the pointer only while the bar's own hitbox is hovered, not wherever the pointer is within their bounds. The listener is the window's and hears every move, so a sheet's card or a menu over a scroller lit the scroller's bar under it.
+
 ## Updating
 
 Check out the new upstream revision, copy the four crates over these, re-apply
 the changes listed above, update the revision here, and build.
-
-63. `crates/ui/src/notification.rs`: the clock that moves notifications along (`NotificationList::tick`) runs only from a push until the last notification is gone. Upstream spawned it in `NotificationList::new`, which `Root` calls for every window, and ticked every 50 ms for the window's life, waking the main thread twenty times a second in a window that never showed a notification.
-
-64. `crates/ui/src/inspector.rs` (`init`): the inspector's element registered as gpui from zed `0eda7703` asks, a factory called once a window that makes the window's renderer. Upstream's closure, built for the earlier gpui, does not compile against it. The pin is at that revision for its fix of a window that kept its view, its Metal layer and its drawing surface after it closed, as the comment at the gpui dependency in the app crate's `Cargo.toml` says.

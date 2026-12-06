@@ -466,12 +466,16 @@ impl Shell {
             .hover(|s| s.bg(theme.foreground.opacity(0.06)))
             // A press on it is not a drag of the window's top.
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .relative()
+            .child(crate::widgets::anchor(&self.anchors, "language-pill"))
             .on_click(cx.listener(move |this, ev: &ClickEvent, _, cx| {
-                let at = ev.position() + point(px(-60.), px(16.));
                 let chosen = crate::i18n::chosen(&this.cfg.app.language);
                 let mut entries = vec![Entry::Choice { id: "system".into(), icon: "icons/globe.svg", label: t("System").into(), picture: false, chosen: chosen == "system" }, Entry::Rule];
                 entries.extend(crate::i18n::CHOICES.iter().map(|(code, flag, letters)| Entry::Choice { id: (*code).into(), icon: flag, label: (*letters).into(), picture: true, chosen: chosen == *code }));
-                this.menus.show("language", at, entries);
+                match this.anchors.borrow().get("language-pill").copied() {
+                    Some(b) => this.menus.show_under("language", b, entries),
+                    None => this.menus.show("language", ev.position(), entries),
+                }
                 cx.notify();
             }))
             .map(|d| if picture { d.child(img(icon).w(px(17.)).h(px(12.))) } else { d.child(Icon::default().path(icon).with_size(px(14.))) })

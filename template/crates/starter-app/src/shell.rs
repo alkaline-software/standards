@@ -63,6 +63,8 @@ pub struct Shell {
     pub(crate) motion: Motion,
     scrollers: Scrollers,
     pub(crate) menus: Menus,
+    /// Where each control that drops a menu was last drawn (`widgets::anchor`).
+    pub(crate) anchors: crate::widgets::Anchors,
     focus: FocusHandle,
     ambient: Entity<Ambient>,
     /// The native window's ground as last set: AppKit is told of a change
@@ -126,6 +128,7 @@ impl Shell {
             motion: Motion::default(),
             scrollers: Scrollers::default(),
             menus: Menus::default(),
+            anchors: Default::default(),
             focus: cx.focus_handle(),
             ambient: cx.new(|_| Ambient::default()),
             ground: Cell::new(None),
