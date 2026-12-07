@@ -2,7 +2,7 @@
 
 ## What this is
 
-**Starter** is the template every Alkaline Software app begins from: a Rust and GPUI desktop app for macOS, Windows and Linux with the studio's window, settings, motion, languages, icons and release already in place. Its page (`Shell::render_page`) is a sample of every pattern; a product replaces it and keeps the rest.
+**Starter** is the template every Alkaline Software app begins from: a Rust and GPUI desktop app for macOS, Windows and Linux with the studio's window, settings, motion, languages, icons and release already in place. An iPhone and an iPad build is added only when the person decides the product goes to the App Store for them, once and for good: from then on every round includes them, and everything of theirs is in a `docs/ios.md` of its own. Its page (`Shell::render_page`) is a sample of every pattern; a product replaces it and keeps the rest.
 
 ## Rules that hold everywhere
 

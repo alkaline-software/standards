@@ -1,6 +1,6 @@
 # Platforms
 
-How a product works on macOS, Windows and Linux, each on Intel-class and ARM machines: what each system needs, what is gated, and how each is checked before a release. The template builds for all six, and its CI tests on all six. A Mac-only product (a menu bar app) reads the Mac part and the rules, and keeps the code ready for the others: nothing in it assumes the Mac where a gate would do.
+How a product works on macOS, Windows and Linux, each on Intel-class and ARM machines: what each system needs, what is gated, and how each is checked before a release. The template builds for all six, and its CI tests on all six. A Mac-only product (a menu bar app) reads the Mac part and the rules, and keeps the code ready for the others: nothing in it assumes the Mac where a gate would do. An iPhone and an iPad, which the template does not build for, are `docs/ios.md`.
 
 ## Rules
 

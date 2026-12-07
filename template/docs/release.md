@@ -31,11 +31,13 @@ The names never change, so `releases/latest/download/<name>` links stay valid. T
 
 ### 1. Bump the version
 
-`version = "X.Y.Z"` in the root `Cargo.toml`; both crates inherit it. Refresh the lock and commit it with the rest:
+`version = "X.Y.Z"` in the root `Cargo.toml`; both crates inherit it. Write the same number in the lock's two entries, `starter-app` and `starter-core`, by hand, before anything builds, then check that the lock agrees with the manifests without letting Cargo change it (`--locked` stops with an error where it would) and that nothing else moved:
 
 ```
-cargo check -p starter-app
+cargo metadata --locked --format-version 1 >/dev/null && git diff --stat Cargo.lock
 ```
+
+Left to Cargo, a member's new version unlocks the members' own dependencies, and the gpui named by its repository alone is fetched again at its newest commit, which need not build.
 
 ### 2. Write the changelog section
 
@@ -164,6 +166,7 @@ The client secret expires within two years. `Get-AuthenticodeSignature .\Starter
 
 ## The stores
 
+- **App Store**: the template has no iPhone or iPad build. Only when the person decides the product goes to the App Store for them is one added; from then on every release includes it, and the product keeps everything of it in a `docs/ios.md` of its own, and sends its build, its page and its review from the tagged commit, before step 9.
 - **Microsoft Store**: reserve the name in Partner Center, then `gh variable set STORE_IDENTITY_NAME`, `STORE_PUBLISHER` and `STORE_PUBLISHER_NAME` from Product identity. After step 7, `gh run download <run-id> --pattern 'store-*' --dir dist/store` and submit both packages; give the reason for `unvirtualizedResources`.
 - **Snap Store**: register the name at snapcraft.io and ask for classic confinement on the forum. Then `snapcraft export-login --snaps=starter --acls package_access,package_push,package_update,package_release - | gh secret set SNAPCRAFT_STORE_CREDENTIALS` and `gh variable set SNAP_CHANNEL --body stable`; every release run uploads both snaps from then on.
 
@@ -172,6 +175,7 @@ The client secret expires within two years. `Get-AuthenticodeSignature .\Starter
 Every failure met while cutting a release gets a line here once it is solved, with what would have caught it.
 
 - **"No Keychain password item found for profile"** while the profile is in place: the screen is locked, and the profile's keychain opens only while it is unlocked. Keep the display on (step 3) and notarize while the person is at the Mac.
+- **gpui's build fails, or the lock names other commits, after a version bump**: Cargo re-resolved the members' dependencies and fetched gpui's newest commit. Put back the lock as the last commit has it and write the new version in its two entries by hand (step 1).
 - **A test passes here and fails on Windows or Linux**: wait for `rust.yml` before tagging (step 4).
 - **The Windows job cannot find a type**: a line used on every platform leans on something gated for Unix; `release-check.sh` runs the type check that finds it.
 - **`hdiutil create` fails with "Resource busy"** on a runner: `release-mac.sh` tries five times; re-run only that job with `gh run rerun <run-id> --failed`.

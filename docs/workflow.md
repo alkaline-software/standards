@@ -64,7 +64,7 @@ What a product's repository carries for this, as the template has it:
 
 The template's `docs/release.md` has each step's commands. In short, and why each is there:
 
-1. **Bump the version** in `Cargo.toml` and refresh the lock, since CI builds `--locked`.
+1. **Bump the version** in `Cargo.toml` and in the lock's entries for the two crates, by hand, since CI builds `--locked` and Cargo left to itself fetches gpui again (When something fails).
 2. **Write the changelog section**, which is the release's notes. A release that changes what the README's picture shows draws the picture again in the same pass (`docs/design.md`, The README's picture).
 3. **Keep the display on and run `release-check.sh`.** The notary credential is out of reach while the screen is locked, and the check holds the commit to everything the tag will be held to, so a tag is not redone for a mistake a minute's check finds.
 4. **Push, wait for the tests on all six runners, then tag.** CI is the only place the tests run on Windows and Linux.
@@ -72,7 +72,7 @@ The template's `docs/release.md` has each step's commands. In short, and why eac
 6. **Install and run the draft's installers on Windows and Linux**, in VMs: CI builds and tests the code, and nothing else installs what a person downloads.
 7. **Publish with `release-publish.sh`**, which puts the notarized images over CI's ad-hoc ones and checks them from the outside before the draft goes public.
 8. **Install the release build** beside the old bundle and rename it into place, never copied over a running app.
-9. **Delete the compiled files** with `release-clean.sh`, every time, without being asked.
+9. **Delete the compiled files** with `release-clean.sh`, every time, without being asked. A product the person has sent to the App Store sends its iPhone's and iPad's build from the same commit before this (`docs/ios.md`, Each version).
 
 Redoing a release under the same tag deletes the release and the tag on both sides and repeats from step 3 with the new commit.
 
@@ -109,6 +109,8 @@ SmartScreen stops an unsigned installer with "Windows protected your PC". `relea
 
 ## The stores
 
+- **The App Store** takes an iPhone's and an iPad's build, with its page and review written through its API (`docs/ios.md`). Only for a product the person has said goes there, from that decision on. One with its own Mac app keeps the iPad copy off Macs there.
+- **The Mac App Store** is the person's choice for each product. Its sandbox confines a shell and every folder the person has not opened through the app, and a product there leaves out its own update; a product sold from GitHub's releases alone does neither.
 - **The Microsoft Store** signs what it sells, so its copy never meets SmartScreen, and updates it. Every release run keeps an `.msix` an architecture once the Store's identity is set; it is submitted by hand. It asks for `runFullTrust` and `unvirtualizedResources`, so a shell or a tool started in the app installs into the real AppData.
 - **The Snap Store** installs with no warning, where App Center warns "Potentially unsafe" about every `.deb` opened from a file, whoever made it, and snapd keeps it current. Classic confinement is asked for on the snapcraft forum (days to weeks), since a product that runs the person's shell or reads their files in their home cannot be strict. Once its credentials are a secret, every release run uploads both snaps.
 
@@ -116,6 +118,7 @@ SmartScreen stops an unsigned installer with "Windows protected your PC". `relea
 
 Every failure met while cutting a release gets a line in the product's `docs/release.md` once it is solved, with what would have caught it, and the steps are changed so it is caught before the tag next time. The ones met so far, worth carrying into a new product:
 
+- **gpui's build fails, or the lock names other commits, after a version bump**: the crates name gpui by its repository alone, and a member's new version lets Cargo re-resolve the members' dependencies and fetch gpui's newest commit, which need not build. The bump writes the new version in the lock's two entries by hand, and `git diff --stat Cargo.lock` shows only those lines.
 - **A tag pushed with the tests still running** went red on another system (a file name's trailing dot, ignored on Windows): wait for the test workflow before tagging.
 - **A line that compiles only on one platform** (something gated for Unix used everywhere): the Windows type check in `release-check.sh`.
 - **A test passes on a Mac and fails on Windows** on a line end (`core.autocrlf`), a drive letter read as a host, or a stack overflow (one megabyte to a thread): `docs/platforms.md`, Windows.
