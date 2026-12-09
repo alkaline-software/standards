@@ -26,6 +26,7 @@ use crate::ambient::{self, Ambient};
 use crate::i18n::{count, t, tf};
 use crate::menu::{Entry, Menus};
 use crate::scroll::Scrollers;
+use crate::settings::Said;
 use crate::ui_state::{Rect, UiState};
 use crate::widgets::{choice_pill, page_in, round_corners, small_pill, tip, Motion, Press, FOLD_ANIM, SLIDE};
 
@@ -106,9 +107,9 @@ pub(crate) struct UpdateRow {
     /// How the last check the person asked for, or the last install,
     /// ended, until the next.
     pub outcome: Option<Outcome>,
-    /// When the note beside "Updates" was first drawn, for the time it
-    /// stands (`settings::NOTE_FOR`); none again at each new answer.
-    pub said: Cell<Option<Instant>>,
+    /// Where the note beside "Updates" is in its time
+    /// (`settings::passing`); `New` again at each new answer.
+    pub said: Cell<Said>,
 }
 
 /// How a check or an install ended, for the note beside the row's name;
@@ -560,7 +561,7 @@ impl Shell {
     pub(crate) fn check_updates(&mut self, asked: bool, cx: &mut Context<Self>) {
         self.update.checking = true;
         self.update.outcome = None;
-        self.update.said.set(None);
+        self.update.said.set(Said::New);
         cx.notify();
         let task = cx.background_executor().spawn(async { update::latest() });
         cx.spawn(async move |this, cx| {
@@ -580,7 +581,7 @@ impl Shell {
                     }
                     Err(e) => this.update.outcome = Some(Outcome::CheckFailed(tf("The check did not go through: {why}", &[("why", &e)]))),
                 }
-                this.update.said.set(None);
+                this.update.said.set(Said::New);
                 cx.notify();
             });
         })
@@ -594,7 +595,7 @@ impl Shell {
         self.update.installing = true;
         self.update.progress = Some(0);
         self.update.outcome = None;
-        self.update.said.set(None);
+        self.update.said.set(Said::New);
         cx.notify();
         // How far the download is, and none once it is being put in place.
         let (tx, rx) = std::sync::mpsc::channel::<Option<u32>>();
@@ -630,7 +631,7 @@ impl Shell {
                     Ok(()) => cx.quit(),
                     Err(e) => this.update.outcome = Some(Outcome::InstallFailed(tf("The update did not go through: {e}", &[("e", &e)]))),
                 }
-                this.update.said.set(None);
+                this.update.said.set(Said::New);
                 cx.notify();
             });
         })
