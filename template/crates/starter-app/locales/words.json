@@ -152,6 +152,15 @@
     "de": "Namen kopieren",
     "es": "Copiar nombre"
   },
+  "Could not reach GitHub.": {
+    "zh-Hans": "无法连接 GitHub。",
+    "zh-Hant": "無法連線 GitHub。",
+    "ja": "GitHub に接続できませんでした。",
+    "ko": "GitHub에 연결할 수 없습니다.",
+    "fr": "Impossible de joindre GitHub.",
+    "de": "GitHub ist nicht erreichbar.",
+    "es": "No se pudo conectar con GitHub."
+  },
   "Cut": {
     "zh-Hans": "剪切",
     "zh-Hant": "剪下",
@@ -250,6 +259,15 @@
     "fr": "Masquer Starter",
     "de": "Starter ausblenden",
     "es": "Ocultar Starter"
+  },
+  "Installing… Starter restarts by itself.": {
+    "zh-Hans": "正在安装… Starter 会自动重新启动。",
+    "zh-Hant": "正在安裝… Starter 會自動重新啟動。",
+    "ja": "インストール中… Starter は自動で再起動します。",
+    "ko": "설치 중… Starter가 자동으로 다시 시작됩니다.",
+    "fr": "Installation… Starter redémarre tout seul.",
+    "de": "Installiere … Starter startet von selbst neu.",
+    "es": "Instalando… Starter se reiniciará solo."
   },
   "Item {n}": {
     "zh-Hans": "项目 {n}",
@@ -378,6 +396,15 @@
     "es": "Rehacer"
   },
   "Release Notes": {
+    "zh-Hans": "更新说明",
+    "zh-Hant": "更新說明",
+    "ja": "リリースノート",
+    "ko": "릴리스 노트",
+    "fr": "Notes de version",
+    "de": "Versionshinweise",
+    "es": "Notas de la versión"
+  },
+  "Release notes": {
     "zh-Hans": "更新说明",
     "zh-Hant": "更新說明",
     "ja": "リリースノート",
@@ -611,6 +638,15 @@
     "de": "Widerrufen",
     "es": "Deshacer"
   },
+  "Up to date.": {
+    "zh-Hans": "已是最新版本。",
+    "zh-Hant": "已是最新版本。",
+    "ja": "最新です。",
+    "ko": "최신 버전입니다.",
+    "fr": "À jour.",
+    "de": "Auf dem neuesten Stand.",
+    "es": "Está al día."
+  },
   "Update to {version}": {
     "zh-Hans": "更新到 {version}",
     "zh-Hant": "更新到 {version}",
@@ -628,6 +664,15 @@
     "fr": "Mises à jour",
     "de": "Updates",
     "es": "Actualizaciones"
+  },
+  "Updating…": {
+    "zh-Hans": "正在更新…",
+    "zh-Hant": "正在更新…",
+    "ja": "アップデート中…",
+    "ko": "업데이트 중…",
+    "fr": "Mise à jour…",
+    "de": "Aktualisiere …",
+    "es": "Actualizando…"
   },
   "Version {version}": {
     "zh-Hans": "版本 {version}",
@@ -719,15 +764,6 @@
     "de": "Website",
     "es": "Sitio web"
   },
-  "Up to date": {
-    "zh-Hans": "已是最新版本",
-    "zh-Hant": "已是最新版本",
-    "ja": "最新です",
-    "ko": "최신 버전",
-    "fr": "À jour",
-    "de": "Aktuell",
-    "es": "Al día"
-  },
   "Checking…": {
     "zh-Hans": "正在检查…",
     "zh-Hant": "正在檢查…",
@@ -736,23 +772,5 @@
     "fr": "Recherche…",
     "de": "Wird gesucht…",
     "es": "Buscando…"
-  },
-  "Check failed": {
-    "zh-Hans": "检查失败",
-    "zh-Hant": "檢查失敗",
-    "ja": "確認できませんでした",
-    "ko": "확인 실패",
-    "fr": "Échec de la recherche",
-    "de": "Suche fehlgeschlagen",
-    "es": "Error al buscar"
-  },
-  "Update failed": {
-    "zh-Hans": "更新失败",
-    "zh-Hant": "更新失敗",
-    "ja": "アップデートできませんでした",
-    "ko": "업데이트 실패",
-    "fr": "Échec de la mise à jour",
-    "de": "Update fehlgeschlagen",
-    "es": "Error al actualizar"
   }
 }

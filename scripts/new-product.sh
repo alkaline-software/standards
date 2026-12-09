@@ -7,7 +7,7 @@
 #
 # <Name> is the app's name as a person reads it (one word, a capital
 # first). The crates become <name>-core and <name>-app, the binary <Name>,
-# the home folder ~/.<name>, the environment's variables <NAME>_*, the
+# the data folder ~/.alkaline/<name>, the environment's variables <NAME>_*, the
 # Velopack pack id AlkalineSoftware.<Name>. The vendored crates are copied
 # as they are. The folder must not exist yet.
 set -eu

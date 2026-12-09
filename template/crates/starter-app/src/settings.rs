@@ -9,8 +9,9 @@
 //! and a change shows in both windows at once. Every section fits the
 //! window as it opens; the page scrolls only for a window made smaller.
 
+use std::cell::Cell;
 use std::rc::Rc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use gpui::prelude::FluentBuilder as _;
 use gpui::*;
@@ -51,6 +52,10 @@ const CONTROL_H: Pixels = px(28.);
 const UPDATE_W: Pixels = px(224.);
 const LANG_W: Pixels = px(128.);
 const CARD_R: Pixels = px(12.);
+/// How long a note a press leaves stands before it goes, and how long it
+/// takes to come and to go (`passing`).
+pub const NOTE_FOR: Duration = Duration::from_secs(6);
+const NOTE_FADE: Duration = Duration::from_millis(400);
 pub const SETTINGS_CONTEXT: &str = "Settings";
 
 /// The sections in the rail's order: key, name, icon. About is last.
@@ -179,6 +184,57 @@ fn line(title: SharedString, detail: Option<SharedString>, control: AnyElement, 
         .child(v_flex().flex_1().min_w_0().gap(px(1.)).child(div().text_size(px(13.)).child(title)).children(detail.map(|d| div().text_size(px(11.5)).line_height(px(15.)).text_color(theme.muted_foreground).child(d))))
         .child(div().flex_shrink_0().child(control))
         .into_any_element()
+}
+
+/// A row whose name has a note beside it, on the name's own line, in room
+/// the row has in every state: the row is one height with the note or
+/// without it. A line that came under the name after a press grew the row
+/// and moved the card under it (`docs/design.md`, A press moves nothing).
+fn line_noted(title: SharedString, note: Option<AnyElement>, control: AnyElement, theme: &gpui_component::Theme) -> AnyElement {
+    h_flex()
+        .min_h(px(46.))
+        .px(px(14.))
+        .py(px(8.))
+        .gap(px(16.))
+        .items_center()
+        .child(
+            h_flex()
+                .flex_1()
+                .min_w_0()
+                .gap(px(10.))
+                .items_baseline()
+                .child(div().flex_shrink_0().text_size(px(13.)).child(title))
+                .children(note.map(|n| div().min_w_0().flex().text_size(px(11.5)).text_color(theme.muted_foreground).child(n))),
+        )
+        .child(div().flex_shrink_0().child(control))
+        .into_any_element()
+}
+
+/// A note a press left, standing `NOTE_FOR` from when it is first drawn
+/// (`said`, none again at each new saying), fading in and out where it
+/// stands over `NOTE_FADE`; none once it has gone. A frame is asked for
+/// at each end, since nothing else moves then.
+fn passing(id: &str, note: impl IntoElement, said: &Cell<Option<Instant>>, cx: &mut Context<Shell>) -> Option<AnyElement> {
+    let since = said.get().unwrap_or_else(|| {
+        let now = Instant::now();
+        said.set(Some(now));
+        for wait in [NOTE_FOR, NOTE_FOR + NOTE_FADE] {
+            cx.spawn(async move |this, cx| {
+                cx.background_executor().timer(wait).await;
+                this.update(cx, |_, cx| cx.notify()).ok();
+            })
+            .detach();
+        }
+        now
+    });
+    let shown = since.elapsed();
+    if shown >= NOTE_FOR + NOTE_FADE {
+        return None;
+    }
+    let out = shown >= NOTE_FOR;
+    let key = ElementId::Name(format!("{id}-{}", if out { "out" } else { "in" }).into());
+    // It may shrink, so words cut to the room there is end in an ellipsis.
+    Some(div().min_w_0().child(note).with_animation(key, Animation::new(NOTE_FADE).with_easing(ease_out_quint()), move |d, t| d.opacity(if out { 1. - t } else { t })).into_any_element())
 }
 
 impl Shell {
@@ -394,33 +450,67 @@ impl Shell {
             .when_some(SITE, |d, url| d.child(small_pill("about-site", "icons/globe.svg", t("Website"), Press::Quiet, false, &theme).h(px(28.)).on_click(move |_, _, _| crate::sys::open(url))))
             .child(small_pill("about-source", "icons/github.svg", "GitHub", Press::Quiet, false, &theme).h(px(28.)).on_click(|_, _, _| crate::sys::open(&update::repo_page())))
             .child(small_pill("about-notes", "icons/file-text.svg", t("Release Notes"), Press::Quiet, false, &theme).h(px(28.)).on_click(|_, _, _| crate::sys::open(&update::release_page(update::current_version()))));
-        // Every state of the check is the button's own label, in one
-        // width: a line under the row's name grew the card at the press. A
-        // failure's reason is in the button's tooltip.
-        let u = self.update.clone();
-        let (icon, words, kind) = match (&u.found, u.downloading, u.checking, &u.outcome) {
-            (_, Some(p), _, _) => ("icons/download.svg", tf("Downloading… {percent}%", &[("percent", &p)]), Press::Primary),
-            (_, None, true, _) => ("icons/refresh.svg", t("Checking…").to_string(), Press::Quiet),
-            (Some(_), None, false, Some(Outcome::InstallFailed(_))) => ("icons/triangle-alert.svg", t("Update failed").to_string(), Press::Primary),
-            (Some(v), None, false, _) => ("icons/download.svg", tf("Update to {version}", &[("version", v)]), Press::Primary),
-            (None, None, false, Some(Outcome::UpToDate)) => ("icons/check.svg", t("Up to date").to_string(), Press::Quiet),
-            (None, None, false, Some(Outcome::CheckFailed(_))) => ("icons/triangle-alert.svg", t("Check failed").to_string(), Press::Quiet),
-            (None, None, false, _) => ("icons/refresh.svg", t("Check for updates").to_string(), Press::Quiet),
+        // The button's words are where the update stands: "Check for
+        // updates", then "Update to x" once a newer version waits, in one
+        // width. What a check or an install found stands beside the row's
+        // name, in room the row has in every state, and goes after
+        // `NOTE_FOR`; a download's progress stays while it runs.
+        let u = &self.update;
+        let (said, why): (Option<String>, Option<String>) = if u.installing {
+            (Some(match u.progress {
+                Some(p) => tf("Downloading… {percent}%", &[("percent", &p)]),
+                None => t("Installing… Starter restarts by itself.").to_string(),
+            }), None)
+        } else {
+            match &u.outcome {
+                Some(Outcome::InstallFailed(e)) => (Some(e.clone()), None),
+                Some(Outcome::CheckFailed(why)) => (Some(t("Could not reach GitHub.").to_string()), Some(why.clone())),
+                Some(Outcome::UpToDate) => (Some(t("Up to date.").to_string()), None),
+                None => (None, None),
+            }
         };
-        let reason = match &u.outcome {
-            Some(Outcome::CheckFailed(why) | Outcome::InstallFailed(why)) if !u.checking && u.downloading.is_none() => Some(SharedString::from(why.clone())),
-            _ => None,
+        let note: Option<AnyElement> = match (said, u.found.clone()) {
+            // Cut to the room there is; the tooltip has its whole words, or
+            // a failed check's reason.
+            (Some(w), _) => {
+                let whole = SharedString::from(why.unwrap_or_else(|| w.clone()));
+                Some(div().id("update-said").min_w_0().truncate().managed_tooltip(move |window, cx| tip(whole.clone(), window, cx)).child(w).into_any_element())
+            }
+            (None, Some(v)) => {
+                let (ink, hover) = (theme.muted_foreground, theme.link);
+                Some(
+                    div()
+                        .id("update-notes")
+                        .flex_shrink_0()
+                        .cursor_pointer()
+                        .text_color(ink)
+                        .text_decoration_1()
+                        .text_decoration_color(ink.opacity(0.6))
+                        .hover(move |s| s.text_color(hover).text_decoration_color(hover))
+                        .on_click(move |_, _, _| crate::sys::open(&update::release_page(&v)))
+                        .child(t("Release notes"))
+                        .into_any_element(),
+                )
+            }
+            (None, None) => None,
         };
-        let busy = u.checking || u.downloading.is_some();
-        let button = choice_pill("update", icon, words, kind, busy, &theme).w(UPDATE_W).justify_center().when_some(reason, |d, why| d.managed_tooltip(move |window, cx| tip(why.clone(), window, cx))).when(!busy, |d| {
-            d.on_click(cx.listener(|this, _, _, cx| {
-                if this.update.found.is_some() {
-                    this.install_update(cx);
-                } else {
-                    this.check_updates(cx);
-                }
-            }))
-        });
+        let note = match note {
+            Some(n) if u.installing => Some(n),
+            Some(n) => passing("update-note", n, &u.said, cx),
+            None => None,
+        };
+        let button = if u.installing {
+            choice_pill("update", "icons/download.svg", t("Updating…"), Press::Quiet, true, &theme).w(UPDATE_W).justify_center().into_any_element()
+        } else if let Some(v) = &u.found {
+            choice_pill("update", "icons/download.svg", tf("Update to {version}", &[("version", v)]), Press::Primary, false, &theme).w(UPDATE_W).justify_center().on_click(cx.listener(|this, _, _, cx| this.install_update(cx))).into_any_element()
+        } else {
+            let checking = u.checking;
+            choice_pill("update", "icons/refresh.svg", if checking { t("Checking…") } else { t("Check for updates") }, Press::Quiet, checking, &theme)
+                .w(UPDATE_W)
+                .justify_center()
+                .when(!checking, |d| d.on_click(cx.listener(|this, _, _, cx| this.check_updates(true, cx))))
+                .into_any_element()
+        };
         let check = self.motion.switch(
             "check-updates",
             self.cfg.app.check_updates,
@@ -433,7 +523,7 @@ impl Shell {
         );
         let mut rows = vec![group(None, None, vec![title.into_any_element()], &theme), pills.into_any_element()];
         if !update::from_store() {
-            rows.push(div().w_full().pt(px(12.)).child(group(None, None, vec![line(t("Updates").into(), None, button.into_any_element(), &theme), line(t("Check automatically").into(), None, check, &theme)], &theme)).into_any_element());
+            rows.push(div().w_full().pt(px(12.)).child(group(None, None, vec![line_noted(t("Updates").into(), note, button, &theme), line(t("Check automatically").into(), None, check, &theme)], &theme)).into_any_element());
         }
         rows
     }

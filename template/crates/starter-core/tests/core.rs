@@ -67,3 +67,47 @@ fn every_system_has_an_installer_name() {
     let name = update::asset_name().expect("this system has an installer");
     assert!(name.starts_with(update::APP), "{name}");
 }
+
+/// A folder of its own under the system's temporary one; never a home.
+fn scratch() -> tempfile::TempDir {
+    tempfile::tempdir().unwrap()
+}
+
+#[test]
+fn settle_moves_an_old_folder_whole() {
+    let dir = scratch();
+    let (new, old) = (dir.path().join(".alkaline/starter"), dir.path().join(".starter"));
+    std::fs::create_dir_all(old.join("state")).unwrap();
+    std::fs::write(old.join("config.json"), "{}").unwrap();
+    assert_eq!(starter_core::paths::settle(&new, &[old.clone()]), new);
+    assert_eq!(std::fs::read_to_string(new.join("config.json")).unwrap(), "{}");
+    assert!(new.join("state").is_dir() && !old.exists());
+}
+
+#[test]
+fn settle_keeps_a_new_folder_and_leaves_the_old() {
+    let dir = scratch();
+    let (new, old) = (dir.path().join("new"), dir.path().join("old"));
+    std::fs::create_dir_all(&new).unwrap();
+    std::fs::create_dir_all(&old).unwrap();
+    assert_eq!(starter_core::paths::settle(&new, &[old.clone()]), new);
+    assert!(old.exists());
+}
+
+#[test]
+fn settle_with_nothing_to_move_is_the_new_folder() {
+    let dir = scratch();
+    let new = dir.path().join(".alkaline/starter");
+    assert_eq!(starter_core::paths::settle(&new, &[dir.path().join(".starter")]), new);
+    assert!(!new.exists());
+}
+
+#[test]
+fn settle_uses_the_old_folder_when_the_move_fails() {
+    let dir = scratch();
+    // The studio's folder is a file, so nothing can be made in it.
+    std::fs::write(dir.path().join(".alkaline"), "").unwrap();
+    let (new, old) = (dir.path().join(".alkaline/starter"), dir.path().join(".starter"));
+    std::fs::create_dir_all(&old).unwrap();
+    assert_eq!(starter_core::paths::settle(&new, &[old.clone()]), old);
+}

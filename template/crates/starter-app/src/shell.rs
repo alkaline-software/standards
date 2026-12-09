@@ -91,20 +91,28 @@ pub struct Shell {
     pub(crate) update: UpdateRow,
 }
 
-/// What the Updates row's button says and does. Every state is a label
-/// on the one button, in its fixed width: nothing is added under the row.
-#[derive(Default, Clone)]
+/// What the Updates row says: the button's words, in its fixed width, and
+/// the note beside the row's name (`settings::line_noted`).
+#[derive(Default)]
 pub(crate) struct UpdateRow {
     pub checking: bool,
     pub found: Option<String>,
-    /// While a download runs: how far, from 0 to 100.
-    pub downloading: Option<u32>,
-    /// How the last check or install ended, until the next press.
+    /// An update is being fetched and put in place, from the press to the
+    /// quit.
+    pub installing: bool,
+    /// While the download runs: how far, from 0 to 100; none once it is
+    /// being put in place.
+    pub progress: Option<u32>,
+    /// How the last check the person asked for, or the last install,
+    /// ended, until the next.
     pub outcome: Option<Outcome>,
+    /// When the note beside "Updates" was first drawn, for the time it
+    /// stands (`settings::NOTE_FOR`); none again at each new answer.
+    pub said: Cell<Option<Instant>>,
 }
 
-/// How a check or an install ended: the button's label, and on a failure
-/// the reason, in its tooltip.
+/// How a check or an install ended, for the note beside the row's name;
+/// a check's reason is in the note's tooltip.
 #[derive(Clone)]
 pub(crate) enum Outcome {
     UpToDate,
@@ -540,15 +548,19 @@ impl Shell {
             return;
         }
         cx.spawn(async move |this, cx| {
-            let _ = this.update(cx, |this, cx| this.check_updates(cx));
+            let _ = this.update(cx, |this, cx| this.check_updates(false, cx));
         })
         .detach();
     }
 
-    /// Ask for the newest version, off the main thread.
-    pub(crate) fn check_updates(&mut self, cx: &mut Context<Self>) {
+    /// Ask for the newest version, off the main thread. What a check the
+    /// person `asked` for found is said beside the row's name; the daily
+    /// one says only that a version waits, or that GitHub could not be
+    /// reached.
+    pub(crate) fn check_updates(&mut self, asked: bool, cx: &mut Context<Self>) {
         self.update.checking = true;
         self.update.outcome = None;
+        self.update.said.set(None);
         cx.notify();
         let task = cx.background_executor().spawn(async { update::latest() });
         cx.spawn(async move |this, cx| {
@@ -563,11 +575,12 @@ impl Shell {
                             this.update.found = Some(latest);
                         } else {
                             this.update.found = None;
-                            this.update.outcome = Some(Outcome::UpToDate);
+                            this.update.outcome = asked.then_some(Outcome::UpToDate);
                         }
                     }
                     Err(e) => this.update.outcome = Some(Outcome::CheckFailed(tf("The check did not go through: {why}", &[("why", &e)]))),
                 }
+                this.update.said.set(None);
                 cx.notify();
             });
         })
@@ -578,17 +591,21 @@ impl Shell {
     /// app opens once this one has gone.
     pub(crate) fn install_update(&mut self, cx: &mut Context<Self>) {
         let Some(version) = self.update.found.clone() else { return };
-        self.update.downloading = Some(0);
+        self.update.installing = true;
+        self.update.progress = Some(0);
         self.update.outcome = None;
+        self.update.said.set(None);
         cx.notify();
-        let (tx, rx) = std::sync::mpsc::channel::<u32>();
+        // How far the download is, and none once it is being put in place.
+        let (tx, rx) = std::sync::mpsc::channel::<Option<u32>>();
         let task = cx.background_executor().spawn(async move {
-            update::download(&version, &|done, total| {
+            let file = update::download(&version, &|done, total| {
                 if let Some(total) = total.filter(|t| *t > 0) {
-                    let _ = tx.send((done * 100 / total) as u32);
+                    let _ = tx.send(Some((done * 100 / total) as u32));
                 }
-            })
-            .and_then(|file| update::install(&file))
+            })?;
+            let _ = tx.send(None);
+            update::install(&file)
         });
         cx.spawn(async move |this, cx| {
             let ticker = async {
@@ -596,8 +613,8 @@ impl Shell {
                     cx.background_executor().timer(Duration::from_millis(200)).await;
                     let p = rx.try_iter().last();
                     if this.update(cx, |this, cx| {
-                        if let Some(p) = p {
-                            this.update.downloading = Some(p);
+                        if let Some(p) = p.filter(|p| *p != this.update.progress) {
+                            this.update.progress = p;
                             cx.notify();
                         }
                     }).is_err() {
@@ -607,11 +624,13 @@ impl Shell {
             };
             let done = futures_lite_select(task, ticker).await;
             let _ = this.update(cx, |this, cx| {
-                this.update.downloading = None;
+                this.update.installing = false;
+                this.update.progress = None;
                 match done {
                     Ok(()) => cx.quit(),
                     Err(e) => this.update.outcome = Some(Outcome::InstallFailed(tf("The update did not go through: {e}", &[("e", &e)]))),
                 }
+                this.update.said.set(None);
                 cx.notify();
             });
         })
@@ -764,11 +783,13 @@ impl Shell {
         cx.notify();
     }
 
-    /// For a script: a picture of the window once it is drawn, then quit.
-    /// The settings window when it is open, else the main one.
+    /// For a script: a picture of the window once it is drawn, or after
+    /// `STARTER_SHOT_WAIT` milliseconds (a note gone), then quit. The
+    /// settings window when it is open, else the main one.
     pub fn shoot_later(&self, path: std::path::PathBuf, window: &mut Window, cx: &mut Context<Self>) {
+        let wait = std::env::var("STARTER_SHOT_WAIT").ok().and_then(|w| w.parse::<u64>().ok()).unwrap_or(900);
         cx.spawn_in(window, async move |this, cx| {
-            cx.background_executor().timer(Duration::from_millis(900)).await;
+            cx.background_executor().timer(Duration::from_millis(wait)).await;
             let settings = this.update(cx, |s, _| s.settings).ok().flatten();
             let _ = cx.update(|window, cx| {
                 let shot = match settings {
@@ -793,18 +814,20 @@ impl Shell {
                 "sidebar" => self.toggle_sidebar(window, cx),
                 "work" => self.working = true,
                 // A newer version waits, as a check finding one says: the
-                // gear's and About's dots. Nothing is fetched.
+                // gear's and About's dots, the button and the link to its
+                // notes. Nothing is fetched.
                 "updatefound" => self.update.found = Some("9.9.9".into()),
                 // The Updates button's own press: a real check, fetched.
-                "check" => self.check_updates(cx),
-                // Each state the Updates button comes to after a press;
+                "check" => self.check_updates(true, cx),
+                // Each state the Updates row comes to after a press;
                 // nothing is fetched.
                 "checking" => self.update.checking = true,
                 "uptodate" => self.update.outcome = Some(Outcome::UpToDate),
                 "checkfailed" => self.update.outcome = Some(Outcome::CheckFailed(tf("The check did not go through: {why}", &[("why", &"GitHub answered 404")]))),
-                "downloading" => {
+                "downloading" | "installing" => {
                     self.update.found = Some("9.9.9".into());
-                    self.update.downloading = Some(100);
+                    self.update.installing = true;
+                    self.update.progress = (step == "downloading").then_some(100);
                 }
                 "installfailed" => {
                     self.update.found = Some("9.9.9".into());

@@ -50,7 +50,7 @@ The template's files, each with one job; a product keeps the names, so a reader 
 |---|---|
 | `main.rs` | the menus, the key bindings, the main window opened at its remembered place, the probe's variables |
 | `shell.rs` | the main view: the frame, the sliding sidebar, the card, the strip's buttons; the page, which a product replaces |
-| `settings.rs` | the settings window: the rail, `group`, `line`, the sections, About with the updates |
+| `settings.rs` | the settings window: the rail, `group`, `line`, `line_noted` and `passing`, the sections, About with the updates |
 | `widgets.rs` | the shared drawing: `choice_pill`, `small_pill`, `key_text`, `kbd_hint`, `tip`, `page_in`, `fade_in`, `float_shadow`, `wordmark`, `press_off`, `anchor`, `dimmed`, and `Motion` (`presence`, `switch`, `segmented`) |
 | `menu.rs` | the app's own menu, coming in and going out in motion |
 | `scroll.rs` | the router that keeps a gesture in the scroller it began in |
@@ -71,7 +71,7 @@ The template's files, each with one job; a product keeps the names, so a reader 
 ## The core crate
 
 - **A CLI over every part** (`<app>-core paths | config | update | …`), so a part can be run and timed without the window, by a person or an agent. A timing subcommand over the largest inputs is how a product learns whether a speed-up is needed before building one.
-- **State in one folder**, `~/.<app>`, from `paths.rs`, overridden by `<APP>_HOME`.
+- **State in one folder**, `~/.alkaline/<app>`, from `paths.rs`, overridden by `<APP>_HOME`. Every product keeps its folder in `~/.alkaline`, the studio's one folder in the home, so a person with several of them has one more folder in the home, not one each. A product that kept its folder elsewhere before lists the old places in `paths::before` and moves it there whole at its first launch (`paths::settle`): a rename, never a copy, so the data is never half in each, and a move that fails leaves the data where it was and the app uses it there. A move waits while another copy of the app runs on the old folder (`paths::other_copy_running`: the installed app beside a dev build, or the copy a new launch is about to end): moved under it, that copy makes an empty folder at the old place and writes there.
 - **Writes are a temp file and a rename** (`paths::write_atomic`). A file the window reads is never seen half written.
 - **Update** in `update.rs` (`docs/workflow.md`, The update inside the app).
 - **A local model is run off the main thread and asked no more than it must.** Its lock is held for all of a load or a run, so nothing on the main thread takes it, even to look (`docs/design.md`, Frames). What is the same in every prompt is read once: the instructions before the last turn took three quarters of a short request, 685 ms of 900. A copy of the model's memory is kept once that part is read, and each request goes on from it while that part is the same. A rollback is no way to it: a model with a recurrent state refuses one. Such a change must leave what the model writes as it was, word for word.
