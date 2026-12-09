@@ -562,3 +562,14 @@ pub fn anchor(anchors: &Anchors, id: &'static str) -> AnyElement {
     let anchors = anchors.clone();
     canvas(move |b, _, _| { anchors.borrow_mut().insert(id, b); }, |_, _, _, _| ()).absolute().top_0().left_0().size_full().into_any_element()
 }
+
+/// A control that does not apply here, dimmed in its place and dead to the
+/// pointer: a layer over it occludes, since an element's own `occlude`
+/// hides only what was drawn before it, never its children.
+#[allow(dead_code)] // for a product's control that does not always apply; the sample has none
+pub fn dimmed(el: impl IntoElement, off: bool) -> AnyElement {
+    if !off {
+        return el.into_any_element();
+    }
+    div().relative().opacity(0.45).child(el).child(div().absolute().inset_0().occlude()).into_any_element()
+}
