@@ -22,7 +22,7 @@ How an Alkaline Software product is put together: the stack, the workspace, the 
 
 | Path | What it is |
 |---|---|
-| `AGENTS.md` | what the product is, the rules every session follows, where to read next (`docs/docs.md`) |
+| `AGENTS.md` | the map: what the product is, the rules every session follows in a line each, where to read next (`docs/docs.md`) |
 | `CLAUDE.md` | only for an agent that reads no `AGENTS.md`: a symlink to it, or one line importing it |
 | `README.md` | a short introduction for GitHub that sends the reader to the product's site |
 | `CHANGELOG.md` | one section per release, for the person installing it (`docs/docs.md`) |
@@ -36,7 +36,7 @@ How an Alkaline Software product is put together: the stack, the workspace, the 
 | `crates/<app>-app/locales/words.json` | every phrase in every language |
 | `crates/<app>-app/macos/`, `windows/`, `linux/` | what each system's package needs: the `Info.plist` additions, the Store's manifest and tiles, the snap's metadata and desktop file |
 | `vendor/` | the toolkit and any crate that had to be changed, each with an `UPSTREAM.md` |
-| `docs/` | how each part works and its traps, one file a part (`docs/docs.md`); `release.md`, how to cut a release; `probing.md`, how to look at the window from a script |
+| `docs/` | how each part works and its traps, one file a part (`docs/docs.md`); `principles.md`, the rules whole; `layout.md`, the tree; `running.md`, the dev build; `release.md`, how to cut a release; `probing.md`, how to look at the window from a script |
 | `scripts/` | the dev build, the icon, the README's picture, the release (`docs/workflow.md`), and the checks on a press and a corner (`press-diff.R`, `corners.R`) |
 | `.github/workflows/` | `rust.yml` on every push, `release.yml` on a tag |
 

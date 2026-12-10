@@ -4,25 +4,27 @@ How a product's repository keeps its words: which files there are, what each is 
 
 ## Rules
 
-- **Each document has one job.** `AGENTS.md` is what the product is, the rules every session follows, and where to read next. `docs/<part>.md` is how one part works and why, with its traps. `docs/release.md` is how to cut a release. `CHANGELOG.md` is what each release changed for the person installing it. `docs/probing.md` is how to look at the window from a script: the variables, the steps, and the rules a probe copy keeps (`docs/structure.md`, Probing). `docs/optimize.md` is how the product is kept fast and light, with the log of every optimization pass. `docs/ios.md`, for a product on an iPhone and an iPad, is everything of theirs in one place: the setup, the build, what differs, checking there and the App Store. `README.md` is a short introduction for GitHub, headed by the product's moving picture (`docs/design.md`, The README's picture), that sends the reader to the product's site. Nothing else is kept as a file: a plan, a roadmap or a list of tasks is out of date within weeks and then misleads whoever reads it.
+- **Each document has one job.** `AGENTS.md` is the map: what the product is, the rules every session follows in a line each, and where to read next. `docs/principles.md` is the one idea, the standard and those rules whole, each with why. `docs/layout.md` is the repository's tree, a line a file. `docs/running.md` is the dev build, the relaunch after a change and the clean-up after a release. `docs/<part>.md` is how one part works and why, with its traps. `docs/release.md` is how to cut a release. `CHANGELOG.md` is what each release changed for the person installing it. `docs/probing.md` is how to look at the window from a script: the variables, the steps, and the rules a probe copy keeps (`docs/structure.md`, Probing). `docs/optimize.md` is how the product is kept fast and light, with the log of every optimization pass. `docs/ios.md`, for a product on an iPhone and an iPad, is everything of theirs in one place: the setup, the build, what differs, checking there and the App Store. `README.md` is a short introduction for GitHub, headed by the product's moving picture (`docs/design.md`, The README's picture), that sends the reader to the product's site. Nothing else is kept as a file: a plan, a roadmap or a list of tasks is out of date within weeks and then misleads whoever reads it.
 - **Read the doc before the code.** `AGENTS.md` has a table of what is about to be touched and the doc to read first, and the doc is read even for a small change, since the traps are there and nowhere else. A subagent handed work on a file is told to read its doc too.
-- **A fact goes where its code is.** How a feature works, a trap, a fact learned about the toolkit or another program goes in that part's doc, under `## Rules` when breaking it loses data or brings back a bug. `AGENTS.md` gets a line only for a rule every session follows whatever it works on, or a row in its table. Keep it under 300 lines.
+- **A fact goes where its code is.** How a feature works, a trap, a fact learned about the toolkit or another program goes in that part's doc, under `## Rules` when breaking it loses data or brings back a bug. `AGENTS.md` gets a line only for a rule every session follows whatever it works on, or a row in its table, and that line is one sentence and the doc to read: the story goes in the doc. **`AGENTS.md` stays short** because every session reads all of it before anything else, Claude Code at every start, and Codex reads at most 32 KB of instruction files, the product's and its own global ones together, and cuts the rest off without a word: a long one loses its last sections, the testing and the branches, in every Codex session.
 - **What is so now, and why.** Not the history of how it got there. An approach tried and dropped gets one sentence, and only where someone might try it again ("Tried and dropped: …"). What was checked and how belongs in the reply to the person, not in a doc.
 - **Not what the code says by itself:** a constant's value, a pixel size, a list of function names. Name the function so a reader can find it; leave its body to say what it does.
 - **No private memory in place of the doc.** A lesson an agent learns goes in the repository's docs, where every agent and person reads it.
 
 ## AGENTS.md
 
-In this order:
+The map, in this order, a few kilobytes and never the detail:
 
-1. **What this is**, a paragraph, then the one idea the product stands on, with why.
-2. **The standard**: the design bar and the rules of it every change meets unasked (`docs/design.md`).
+1. **What this is**, a paragraph, then the one idea the product stands on in a sentence or two, and a line saying this file is the map.
+2. **The standard**: the design bar in a sentence, then its rules a line each (`docs/design.md`).
 3. **Rules that hold everywhere**, one line each with the doc that has the story in brackets. Each is there because breaking it lost data or brought back a fixed bug.
-4. **Before you edit, read**: the table of file or part, and doc.
-5. **Layout**: the tree of the repository with a few words a file, so a reader knows where a thing is before they search.
-6. **Running it**: the dev build, one at a time, how it is relaunched after a change, how a release is cleaned up.
-7. **Writing things down**: this file's rules, in the product's words.
+4. **Before you edit, read**: the table of file or part, and doc, with rows for `docs/layout.md` and `docs/running.md`.
+5. **Layout**: a line pointing to `docs/layout.md`.
+6. **Running it**: the relaunch after a change, one dev build at a time, the clean-up after a release, a line each, with `docs/running.md` for the rest.
+7. **Writing things down**: this file's rules, in the product's words, the short-map rule among them.
 8. **Testing**: the commands, and what isolates the tests from the person's data.
+
+What the first three say in a line each is whole in `docs/principles.md`: the one idea with why, each rule of the standard and each rule with its reason and its trap. A rule changed is changed in both.
 
 ## A part's doc
 

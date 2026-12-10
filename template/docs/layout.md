@@ -1,0 +1,29 @@
+# Layout
+
+Where each part is, a line a file.
+
+```
+Cargo.toml                 the workspace and the one version
+crates/starter-core/       everything without a window: paths, config, process, update, the CLI
+crates/starter-app/        the window
+  src/main.rs                menus, key bindings, the main window
+  src/shell.rs               the main view: frame, sidebar, card, the sample page
+  src/settings.rs            the settings window: rail, group, line, line_noted, passing
+  src/widgets.rs             the shared drawing: choice_pill, key_text, tip, page_in, round_corners, Motion
+  src/menu.rs                the app's own menu, in and out in motion
+  src/scroll.rs              a gesture stays in the scroller it began in
+  src/ambient.rs             the window's clock
+  src/look.rs                appearance, accents, code's inks
+  src/fonts.rs               the faces carried
+  src/assets.rs              the icons and pictures built in
+  src/file_icons.rs          Catppuccin's file icons
+  src/i18n.rs                the window's words in eight languages
+  src/sys.rs                 per-system calls
+  src/csd.rs                 the window's own buttons where the system draws none
+  src/ui_state.rs            what the window remembers
+  assets/ themes/ locales/   icons, fonts, the app icon; the palette; the words
+  macos/ windows/ linux/     what each system's package needs
+vendor/                    the toolkit and the blocks crate, each with an UPSTREAM.md
+scripts/                   the dev build, the icon, the README's picture (make-readme-gif.sh, readme/), the release, the checks on a press and a corner (press-diff.R, corners.R)
+docs/                      principles.md (the rules whole), layout.md, running.md, release.md, probing.md, optimize.md (the optimization passes and their log)
+```
