@@ -39,6 +39,8 @@ const KANJI: Option<&str> = None;
 const SITE: Option<&str> = None;
 const SETTINGS_MIN: Size<Pixels> = Size { width: SETTINGS_W, height: px(460.) };
 const RAIL_W: Pixels = px(190.);
+/// How long the settings take to fade into a new language.
+const LANG_FADE: Duration = Duration::from_millis(240);
 const PAGE_X: Pixels = px(36.);
 /// The window's top, clear for the traffic lights and dragged by.
 const TOP_H: Pixels = px(52.);
@@ -260,6 +262,7 @@ fn passing(id: &str, note: impl IntoElement, said: &Cell<Said>, cx: &mut Context
 impl Shell {
     pub(crate) fn render_settings(&mut self, focus: FocusHandle, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let theme = cx.theme().clone();
+        let lang_fade = self.lang_at.map(|at| at.elapsed().as_secs_f32() / LANG_FADE.as_secs_f32()).filter(|run| *run < 1.).map(|run| ease_out_quint()(run));
         let section = self.settings_section;
         let rows = match section {
             "general" => self.general_rows(cx),
@@ -299,8 +302,12 @@ impl Shell {
                 h_flex()
                     .size_full()
                     .items_stretch()
-                    // A new language is faded into, rail and page alike.
-                    .with_animation(ElementId::NamedInteger("settings-lang".into(), self.lang_serial as u64), Animation::new(Duration::from_millis(240)).with_easing(ease_out_quint()), |d, t| d.opacity(t))
+                    // A new language is faded into, rail and page alike, off
+                    // the change's own clock: an animation keyed on it gave
+                    // every element of the settings a new id, and the page's
+                    // own coming played again under the fade (`docs/design.md`,
+                    // A motion keeps no id).
+                    .when_some(lang_fade, |d, t| d.opacity(t).child(crate::widgets::next_frame()))
                     .child(self.settings_rail(cx))
                     .child(
                         v_flex()
@@ -604,7 +611,7 @@ impl Shell {
             crate::sys::set_own_language(if code == "system" { None } else { crate::i18n::LANGS.iter().find(|(c, _, _)| *c == code).map(|(_, _, bundle)| *bundle).or(Some("en")) });
             crate::i18n::set(&code);
             cx.set_menus(crate::app_menus());
-            self.lang_serial += 1;
+            self.lang_at = Some(Instant::now());
             let _ = window;
         }
         self.menus.close(cx);

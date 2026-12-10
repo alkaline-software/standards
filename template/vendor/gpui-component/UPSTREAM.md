@@ -347,6 +347,8 @@ upstream revision finds them.
 
 66. `crates/base/src/scrollbar.rs` (paint, the bar's press listener): the frame after a scroll's last step is asked for with `request_animation_frame`, not a notify of the view, which gpui drops while it draws: after a finger's scroll on an iPhone nothing else drew, and the bar stayed shown and never faded. A press lands on the bar only while the bar's own hitbox is hovered, so a press on a menu or a card over it does not move the scroller under it. Marked `(Studio change.)` and `(Studio addition.)`.
 
+67. `crates/ui/src/input/search.rs` (`SearchPanel::render`): the panel keeps one animation id from its opening to the end of its close (`search-panel-{opened}`), and its close is drawn off `SearchSession::closed_at`; the replace row's turn is drawn off `replace_turn`'s time on a box with no id; the frames for both are asked for in `render`. Keyed on the way it went, the panel's id changed as it began to close, every element in it had a new one and lost its state, and a chevron turned in the session played its turn again as the panel went. Marked `(Studio addition.)`.
+
 ## Updating
 
 Check out the new upstream revision, copy the four crates over these, re-apply

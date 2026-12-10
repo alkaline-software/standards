@@ -28,7 +28,7 @@ use crate::menu::{Entry, Menus};
 use crate::scroll::Scrollers;
 use crate::settings::Said;
 use crate::ui_state::{Rect, UiState};
-use crate::widgets::{choice_pill, page_in, round_corners, small_pill, tip, Motion, Press, FOLD_ANIM, SLIDE};
+use crate::widgets::{choice_pill, page_in, round_corners, small_pill, tip, Motion, Press, SLIDE};
 
 actions!(starter, [ToggleSidebar, OpenSettings, Escape]);
 
@@ -88,7 +88,8 @@ pub struct Shell {
     pub(crate) settings: Option<AnyWindowHandle>,
     pub(crate) settings_section: &'static str,
     pub(crate) settings_scroll: ScrollHandle,
-    pub(crate) lang_serial: u32,
+    /// When the language was last changed: the settings fade into it.
+    pub(crate) lang_at: Option<Instant>,
     pub(crate) update: UpdateRow,
 }
 
@@ -155,7 +156,7 @@ impl Shell {
             settings: None,
             settings_section: crate::settings::section_named(ui.settings_section.as_deref().unwrap_or("appearance")),
             settings_scroll: ScrollHandle::new(),
-            lang_serial: 0,
+            lang_at: None,
             update: UpdateRow::default(),
         };
         if shell.cfg.app.check_updates {
@@ -350,7 +351,7 @@ impl Shell {
     /// nothing.
     fn render_fold(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let theme = cx.theme().clone();
-        let moving = self.motion.presence("fold", self.fold_open, cx);
+        let moving = self.motion.amount("fold", self.fold_open, cx);
         if !self.fold_open && moving.is_none() {
             return None;
         }
@@ -382,14 +383,12 @@ impl Shell {
                 .inset_0(),
             );
         let tall = self.fold_h.clone();
+        // The box has no id, moving or at rest, so what is in it keeps its
+        // own ids when the motion starts and ends (`docs/design.md`, A
+        // motion keeps no id).
         let wrap = v_flex().overflow_hidden().child(content);
         Some(match moving {
-            Some((opening, n)) => wrap
-                .with_animation(ElementId::NamedInteger("fold".into(), n as u64), Animation::new(FOLD_ANIM).with_easing(ease_out_quint()), move |d, t| {
-                    let t = if opening { t } else { 1. - t };
-                    d.h(px(tall.get() * t)).opacity(t)
-                })
-                .into_any_element(),
+            Some(at) => wrap.h(px(tall.get() * at)).opacity(at).child(crate::widgets::next_frame()).into_any_element(),
             None => wrap.into_any_element(),
         })
     }
