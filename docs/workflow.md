@@ -67,7 +67,7 @@ The template's `docs/release.md` has each step's commands. In short, and why eac
 1. **Bump the version** in `Cargo.toml` and in the lock's entries for the two crates, by hand, since CI builds `--locked` and Cargo left to itself fetches gpui again (When something fails).
 2. **Write the changelog section**, which is the release's notes. A release that changes what the README's picture shows draws the picture again in the same pass (`docs/design.md`, The README's picture).
 3. **Keep the display on and run `release-check.sh`.** The notary credential is out of reach while the screen is locked, and the check holds the commit to everything the tag will be held to, so a tag is not redone for a mistake a minute's check finds.
-4. **Push, wait for the tests on all six runners, then tag.** CI is the only place the tests run on Windows and Linux.
+4. **Push, wait for the tests on all six runners, then tag.** CI is the only place the tests run on Windows and Linux. A run is watched once a minute (`gh run watch <run-id> --interval 60`), never at `gh`'s 3 seconds, which spends the account's 5,000 requests an hour.
 5. **Build, sign and notarize the Mac images on the signer's Mac**, from the tagged commit, while CI builds the rest.
 6. **Install and run the draft's installers on Windows and Linux**, in VMs: CI builds and tests the code, and nothing else installs what a person downloads.
 7. **Publish with `release-publish.sh`**, which puts the notarized images over CI's ad-hoc ones and checks them from the outside before the draft goes public.
@@ -120,6 +120,7 @@ Every failure met while cutting a release gets a line in the product's `docs/rel
 
 - **gpui's build fails, or the lock names other commits, after a version bump**: the crates name gpui by its repository alone, and a member's new version lets Cargo re-resolve the members' dependencies and fetch gpui's newest commit, which need not build. The bump writes the new version in the lock's two entries by hand, and `git diff --stat Cargo.lock` shows only those lines.
 - **A tag pushed with the tests still running** went red on another system (a file name's trailing dot, ignored on Windows): wait for the test workflow before tagging.
+- **"API rate limit exceeded" from `gh`** (Emaki v0.7.0 and Kotoba v0.2.0, released together): GitHub allows an account 5,000 requests an hour, shared by every tool signed in to it (`gh`, each agent's session, GitHub Desktop), and `gh run watch` asks every 3 seconds unless told otherwise, several requests each time, so two releases watched at once spent the hour and publishing was refused until it reset. Step 4 in a product's `docs/release.md` watches once a minute (`--interval 60`); keep to one watcher a run, and a loop of your own that asks GitHub waits a minute between asks too. `gh api rate_limit` says what is left and does not count against it.
 - **A line that compiles only on one platform** (something gated for Unix used everywhere): the Windows type check in `release-check.sh`.
 - **A test passes on a Mac and fails on Windows** on a line end (`core.autocrlf`), a drive letter read as a host, or a stack overflow (one megabyte to a thread): `docs/platforms.md`, Windows.
 - **The window opened lower at each launch on Windows**, saved from the wrong bounds: step 6 closes and opens the window twice.
