@@ -9,7 +9,8 @@ crates/starter-app/        the window
   src/main.rs                menus, key bindings, the main window
   src/shell.rs               the main view: frame, sidebar and its rail, card, the sample page
   src/settings.rs            the settings window: rail, group, line, line_noted, passing
-  src/widgets.rs             the shared drawing: choice_pill, key_text, tip, page_in, round_corners, Motion
+  src/widgets.rs             the shared drawing: choice_pill, key_text, tip, page_in, round_corners, Motion, Fig
+  src/empty.rs               what stands behind the sidebar's list while it is empty
   src/menu.rs                the app's own menu, in and out in motion
   src/scroll.rs              a gesture stays in the scroller it began in
   src/ambient.rs             the window's clock

@@ -772,5 +772,23 @@
     "fr": "Recherche…",
     "de": "Wird gesucht…",
     "es": "Buscando…"
+  },
+  "List": {
+    "zh-Hans": "列表",
+    "zh-Hant": "列表",
+    "ja": "リスト",
+    "ko": "목록",
+    "fr": "Liste",
+    "de": "Liste",
+    "es": "Lista"
+  },
+  "Items go here…": {
+    "zh-Hans": "项目会出现在这里……",
+    "zh-Hant": "項目會出現在這裡……",
+    "ja": "項目がここに並びます…",
+    "ko": "항목이 여기에 표시됩니다…",
+    "fr": "Les éléments apparaîtront ici…",
+    "de": "Hier erscheinen die Einträge …",
+    "es": "Aquí aparecerán los elementos…"
   }
 }

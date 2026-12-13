@@ -9,7 +9,7 @@
 //! keeps its own scroll gesture, and a right-click menu. A product
 //! replaces the page and keeps the frame.
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
@@ -28,7 +28,7 @@ use crate::menu::{Entry, Menus};
 use crate::scroll::Scrollers;
 use crate::settings::Said;
 use crate::ui_state::{Rect, UiState};
-use crate::widgets::{choice_pill, page_in, round_corners, small_pill, tip, Motion, Press, SLIDE};
+use crate::widgets::{choice_pill, page_in, round_corners, small_pill, tip, Fig, Motion, Press, SLIDE};
 
 actions!(starter, [ToggleSidebar, OpenSettings, Escape]);
 
@@ -99,6 +99,10 @@ pub struct Shell {
     /// The sidebar held this far out, for a picture of the fold half way.
     side_held: Option<f32>,
     side_scroll: ScrollHandle,
+    /// Whether the sample's list is there; without it the sidebar shows
+    /// what stands behind it (`empty.rs`).
+    listed: bool,
+    side_fig: Rc<RefCell<Fig>>,
     page_scroll: ScrollHandle,
     box_scroll: ScrollHandle,
     choice: &'static str,
@@ -170,6 +174,8 @@ impl Shell {
             side_anim: None,
             side_held: None,
             side_scroll: ScrollHandle::new(),
+            listed: true,
+            side_fig: Default::default(),
             page_scroll: ScrollHandle::new(),
             box_scroll: ScrollHandle::new(),
             choice: "week",
@@ -291,6 +297,12 @@ impl Shell {
                 .child(icon("icons/file-text.svg"))
                 .child(tf("Item {n}", &[("n", &n)]))
         });
+        // With nothing in the list the card is never blank: a drawing and
+        // what goes there, each fading as the other comes.
+        let coming = self.motion.amount("side-nothing", !self.listed, cx);
+        let bare = coming.unwrap_or(if self.listed { 0. } else { 1. });
+        let nothing = (bare > 0.).then(|| crate::empty::nothing_in(&self.side_fig, t("Items go here…").into(), bare, ground, &theme, cx.entity_id()));
+        let list = (bare < 1.).then(|| v_flex().id("side-list").size_full().overflow_y_scroll().track_scroll(&self.side_scroll).opacity(1. - bare).children(rows));
         let band = h_flex().h(px(SIDE_BAND)).flex_shrink_0().px(px(SIDE_LEAD)).gap(px(SIDE_GAP)).items_center().border_b_1().border_color(edge).text_size(px(13.)).font_weight(FontWeight::SEMIBOLD).text_color(theme.foreground).child(icon("icons/folder.svg")).child(t("Sidebar")).child(div().flex_1()).child(crate::widgets::kbd_hint("⌘B", &theme));
         let card = v_flex().mx(px(SIDE_GUTTER)).my(px(SIDE_GUTTER)).flex_1().min_h_0().rounded(px(10.)).border_1().border_color(edge).bg(ground).child(band).child(
             div()
@@ -298,12 +310,12 @@ impl Shell {
                 .flex_1()
                 .min_h_0()
                 .my(px(SIDE_INSET))
-                .child(v_flex().id("side-list").size_full().overflow_y_scroll().track_scroll(&self.side_scroll).children(rows))
+                .children(nothing)
+                .children(list)
+                .when(coming.is_some(), |d| d.child(crate::widgets::next_frame()))
                 // What is cut says so: the list fades into the card at an
                 // edge with more beyond it.
-                .children(edge_fade(&self.side_scroll, ground, true))
-                .children(edge_fade(&self.side_scroll, ground, false))
-                .vertical_scrollbar(&self.side_scroll),
+                .when(self.listed, |d| d.children(edge_fade(&self.side_scroll, ground, true)).children(edge_fade(&self.side_scroll, ground, false)).vertical_scrollbar(&self.side_scroll)),
         );
         // The picture's middle on the middle of the cards' icon column, by
         // the column's own measures, so the two never part.
@@ -799,6 +811,22 @@ impl Render for Shell {
         let side_shown = ((t_side - 0.375) / 0.625).clamp(0., 1.);
         self.scrollers.name(&self.page_scroll);
         let page = self.render_page(window, cx);
+        // The strip and its two ends are there on every page. The sample's
+        // left button shows the sidebar's list and puts it away; the right
+        // one has nothing to act on, so it is pale.
+        let left = self.motion.strip_button(
+            "strip-list",
+            "icons/list-bullets.svg",
+            t("List"),
+            self.listed,
+            true,
+            |this: &mut Self, _, cx| {
+                this.listed = !this.listed;
+                cx.notify();
+            },
+            cx,
+        );
+        let right = self.motion.strip_button("strip-details", "icons/info.svg", t("Details"), false, false, |_: &mut Self, _, _| {}, cx);
         let card = v_flex()
             .flex_1()
             .min_w_0()
@@ -807,7 +835,7 @@ impl Render for Shell {
             .bg(theme.background)
             .text_color(theme.foreground)
             .overflow_hidden()
-            .child(Self::drag_region(h_flex().h(TITLEBAR_H - FRAME).flex_shrink_0().px(px(12.)).items_center()).child(div().flex_1()))
+            .child(Self::drag_region(h_flex().h(TITLEBAR_H - FRAME).flex_shrink_0().px(px(8.)).items_center()).child(left).child(div().flex_1()).child(right))
             .child(
                 div()
                     .relative()
@@ -933,6 +961,7 @@ impl Shell {
                 "sidebar" => self.toggle_sidebar(window, cx),
                 s if s.starts_with("sidebar=") => self.side_held = s["sidebar=".len()..].parse().ok(),
                 "work" => self.working = true,
+                "empty" => self.listed = false,
                 // A newer version waits, as a check finding one says: the
                 // gear's and About's dots, the button and the link to its
                 // notes. Nothing is fetched.

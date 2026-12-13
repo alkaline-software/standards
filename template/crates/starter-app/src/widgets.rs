@@ -4,7 +4,9 @@
 //! key is drawn on caps by `key_text`; a hover's label is `tip`; a page's
 //! content comes in by `page_in`; something over the window comes in by
 //! `fade_in`; something small that is there or is not plays its change by
-//! `Motion::presence`; a rounded box whose content reaches its corners
+//! `Motion::presence`; a button at an end of the card's strip is
+//! `Motion::strip_button`; a drawing that answers the pointer goes by
+//! `Fig`; a rounded box whose content reaches its corners
 //! keeps them round by `round_corners`.
 //!
 //! The timings are the studio's (the standards' `docs/design.md`,
@@ -17,6 +19,7 @@ use std::time::{Duration, Instant};
 
 use gpui::prelude::FluentBuilder as _;
 use gpui::*;
+use gpui_component::tooltip::ManagedTooltipExt as _;
 use gpui_component::{h_flex, ActiveTheme as _, Icon, Sizable as _};
 
 /// A menu or a list coming in, and going out.
@@ -29,6 +32,9 @@ pub const FOLD_ANIM: Duration = Duration::from_millis(200);
 pub const SLIDE: Duration = Duration::from_millis(220);
 /// A page's content fading and rising in.
 pub const PAGE_IN: Duration = Duration::from_millis(240);
+
+/// How strong a strip's button stands where it has nothing to act on.
+const PALE: f32 = 0.4;
 
 /// What a button is, which is how its pill is drawn.
 #[derive(Clone, Copy, PartialEq)]
@@ -393,6 +399,51 @@ impl Motion {
         Some(if coming { t } else { 1. - t })
     }
 
+    /// A button at an end of the card's strip, which shows something and
+    /// puts it away: an icon alone, gray and washed under the pointer, in
+    /// the ink while it is `on`, with a short line of the accent under it
+    /// that grows out from its middle and shrinks back. It is there on
+    /// every page. Not `live`, it has nothing to act on in this one: pale
+    /// in its place and deaf, fading between the two.
+    #[allow(clippy::too_many_arguments)]
+    pub fn strip_button<V: 'static>(&self, id: &'static str, icon: &'static str, words: &'static str, on: bool, live: bool, press: fn(&mut V, &mut Window, &mut Context<V>), cx: &mut Context<V>) -> AnyElement {
+        const SIDE: f32 = 28.;
+        const MARK: f32 = 14.;
+        let theme = cx.theme().clone();
+        let (lit, wash) = (theme.foreground, theme.foreground.opacity(0.07));
+        let fading = self.amount(&format!("{id}-live"), live, cx);
+        let drawing = self.amount(&format!("{id}-on"), on && live, cx);
+        let at = |moving: Option<f32>, there: bool| moving.unwrap_or(if there { 1. } else { 0. });
+        let line = MARK * at(drawing, on && live);
+        h_flex()
+            .id(id)
+            .relative()
+            .size(px(SIDE))
+            .flex_shrink_0()
+            .items_center()
+            .justify_center()
+            .rounded(px(7.))
+            .text_color(if on && live { lit } else { theme.muted_foreground.opacity(PALE + (1. - PALE) * at(fading, live)) })
+            // Pale too, a press on it is no press on the strip, which
+            // moves the window.
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .on_mouse_move(|ev, _, cx| {
+                if ev.pressed_button == Some(MouseButton::Left) {
+                    cx.stop_propagation();
+                }
+            })
+            .when(live, |d| {
+                d.cursor_pointer().hover(move |s| s.bg(wash).text_color(lit)).managed_tooltip(move |window, cx| tip(words, window, cx)).on_click(cx.listener(move |this, _, window, cx| {
+                    swallow_click(window, cx);
+                    press(this, window, cx);
+                }))
+            })
+            .child(Icon::default().path(icon).with_size(px(15.)))
+            .when(line > 0., |d| d.child(div().absolute().bottom(px(1.)).left(px((SIDE - line) / 2.)).w(px(line)).h(px(2.)).rounded(px(1.)).bg(theme.primary)))
+            .when(fading.is_some() || drawing.is_some(), |d| d.child(next_frame()))
+            .into_any_element()
+    }
+
     /// A switch, for what is on or off: the track fills with the accent
     /// and the knob slides to its end, both over a moment. A press
     /// anywhere on it turns it.
@@ -586,6 +637,56 @@ pub type Anchors = Rc<RefCell<HashMap<&'static str, Bounds<Pixels>>>>;
 pub fn anchor(anchors: &Anchors, id: &'static str) -> AnyElement {
     let anchors = anchors.clone();
     canvas(move |b, _, _| { anchors.borrow_mut().insert(id, b); }, |_, _, _, _| ()).absolute().top_0().left_0().size_full().into_any_element()
+}
+
+/// Where a drawing is in its answer to the pointer: how far it is drawn to
+/// one side and how high, each from -1 to 1 with rest at 0. Both follow the
+/// pointer on a spring, a little past and back, and go to rest once it has
+/// left. The drawing moves its parts by the two, each by its own measure.
+#[derive(Default)]
+pub struct Fig {
+    at: (f32, f32),
+    speed: (f32, f32),
+    to: (f32, f32),
+    stepped: Option<Instant>,
+    /// Where the drawing was last laid out, for the pointer's place on it.
+    pub bounds: Bounds<Pixels>,
+}
+
+impl Fig {
+    /// The pointer's place on the drawing, or none when it has left.
+    pub fn ask(&mut self, at: Option<Point<Pixels>>) {
+        let b = self.bounds;
+        self.to = match at {
+            Some(at) if b.size.width > px(0.) && b.size.height > px(0.) => (((at.x - b.left()) / b.size.width * 2. - 1.).clamp(-1., 1.), ((at.y - b.top()) / b.size.height * 2. - 1.).clamp(-1., 1.)),
+            _ => (0., 0.),
+        };
+    }
+
+    /// A frame's worth of the spring: how far across and how high it
+    /// stands, and whether it is still moving, when the next frame is asked
+    /// for. At rest none is.
+    pub fn step(&mut self) -> (f32, f32, bool) {
+        const STIFF: f32 = 90.;
+        const DAMP: f32 = 13.;
+        let now = Instant::now();
+        let dt = self.stepped.map(|at| now.duration_since(at).as_secs_f32()).unwrap_or(0.).min(1. / 30.) / 2.;
+        self.stepped = Some(now);
+        let pull = |at: &mut f32, speed: &mut f32, to: f32| {
+            for _ in 0..2 {
+                *speed += (STIFF * (to - *at) - DAMP * *speed) * dt;
+                *at += *speed * dt;
+            }
+            (*at - to).abs() < 0.002 && speed.abs() < 0.01
+        };
+        let across = pull(&mut self.at.0, &mut self.speed.0, self.to.0);
+        let high = pull(&mut self.at.1, &mut self.speed.1, self.to.1);
+        let still = across && high;
+        if still {
+            (self.at, self.speed, self.stepped) = (self.to, (0., 0.), None);
+        }
+        (self.at.0, self.at.1, !still)
+    }
 }
 
 /// A control that does not apply here, dimmed in its place and dead to the
