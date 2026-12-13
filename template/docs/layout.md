@@ -7,7 +7,7 @@ Cargo.toml                 the workspace and the one version
 crates/starter-core/       everything without a window: paths, config, process, update, the CLI
 crates/starter-app/        the window
   src/main.rs                menus, key bindings, the main window
-  src/shell.rs               the main view: frame, sidebar, card, the sample page
+  src/shell.rs               the main view: frame, sidebar and its rail, card, the sample page
   src/settings.rs            the settings window: rail, group, line, line_noted, passing
   src/widgets.rs             the shared drawing: choice_pill, key_text, tip, page_in, round_corners, Motion
   src/menu.rs                the app's own menu, in and out in motion

@@ -49,7 +49,7 @@ The template's files, each with one job; a product keeps the names, so a reader 
 | File | Job |
 |---|---|
 | `main.rs` | the menus, the key bindings, the main window opened at its remembered place, the probe's variables |
-| `shell.rs` | the main view: the frame, the sliding sidebar, the card, the strip's buttons; the page, which a product replaces |
+| `shell.rs` | the main view: the frame, the sidebar and the rail it folds to, the card, the strip's buttons; the page, which a product replaces |
 | `settings.rs` | the settings window: the rail, `group`, `line`, `line_noted` and `passing`, the sections, About with the updates |
 | `widgets.rs` | the shared drawing: `choice_pill`, `small_pill`, `key_text`, `kbd_hint`, `tip`, `page_in`, `fade_in`, `float_shadow`, `wordmark`, `press_off`, `anchor`, `dimmed`, and `Motion` (`presence`, `switch`, `segmented`) |
 | `menu.rs` | the app's own menu, coming in and going out in motion |

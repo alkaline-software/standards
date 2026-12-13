@@ -15,6 +15,7 @@ This file is the map: what the product is, the rules in a line each, and which d
 - A motion that repeats runs on the window's clock (`ambient::phase`), never `Animation::repeat`.
 - A motion keeps no id.
 - A sidebar stands on one grid, counted from a card's inner edge, the same in every card and row.
+- A sidebar folds to a rail, and only what the two share moves: the traffic lights and the strip's buttons.
 - Nothing slow is asked while a frame is built, and the main thread never waits. (`docs/probing.md`, `docs/optimize.md`)
 - Every scroller that goes up and down names itself to the router as it is drawn (`Scrollers::name`), or a flick in it scrolls whatever the pointer reaches next.
 - A button is `choice_pill`, a pill with an icon before its word.

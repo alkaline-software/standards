@@ -113,7 +113,7 @@ fn remembered_bounds(cx: &App) -> Option<Bounds<Pixels>> {
 fn open_main_window(cx: &mut App) -> anyhow::Result<WindowHandle<Root>> {
     let bounds = remembered_bounds(cx).unwrap_or_else(|| Bounds::centered(None, size(px(1080.), px(720.)), cx));
     let titlebar = if cfg!(target_os = "macos") {
-        TitlebarOptions { title: None, appears_transparent: true, traffic_light_position: Some(point(px(17.), px(20.))) }
+        TitlebarOptions { title: None, appears_transparent: true, traffic_light_position: Some(point(px(sys::LIGHTS_ROW.0), px(sys::LIGHTS_ROW.1))) }
     } else {
         TitlebarOptions { title: Some("Starter".into()), appears_transparent: false, traffic_light_position: None }
     };

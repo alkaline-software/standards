@@ -43,10 +43,32 @@ pub const CARD_R: Pixels = px(if cfg!(target_os = "macos") { 12. } else { 4. });
 /// The card's top strip, where the traffic lights and the strip's buttons
 /// stand on one line.
 pub const TITLEBAR_H: Pixels = px(48.);
-/// The room the traffic lights take at the window's left.
+/// The room the traffic lights take at the window's left, in their row.
 const TRAFFIC_W: Pixels = px(85.);
 const STRIP_BTN: Pixels = px(26.);
-pub const SIDEBAR_W: Pixels = px(240.);
+pub const SIDEBAR_W: Pixels = px(268.);
+/// The rail, the sidebar folded: a column at the window's left with the
+/// traffic lights stacked at its head on a Mac, then the strip's buttons,
+/// a rule and the sidebar's own, each a square on one pitch, and the
+/// person's picture at its foot.
+pub const RAIL_W: Pixels = px(56.);
+const RAIL_ENTRY: Pixels = px(36.);
+const RAIL_GAP: Pixels = px(4.);
+/// The first rail button's top: under the lights' column on a Mac;
+/// elsewhere, with no lights to clear, as far down as the strip's row.
+const RAIL_TOP: Pixels = px(if cfg!(target_os = "macos") { 92. } else { 9. });
+/// The sidebar's grid (the standard's design document, The sidebar's
+/// columns), from a card's inner edge: the gutter around the cards, the icon
+/// column and how far in it is, the room before a row's words, and how far
+/// in a row's plate is.
+const SIDE_GUTTER: f32 = 8.;
+const SIDE_LEAD: f32 = 7.;
+const SIDE_COL: f32 = 22.;
+const SIDE_GAP: f32 = 6.;
+const SIDE_INSET: f32 = 4.;
+const SIDE_BAND: f32 = 36.;
+/// The person's picture, at the sidebar's foot and at the rail's.
+const PICTURE: f32 = 28.;
 /// Everything readable sits in one column this wide, centered.
 const CONTENT_W: Pixels = px(640.);
 /// The least the window is dragged to.
@@ -74,6 +96,8 @@ pub struct Shell {
     sidebar_open: bool,
     /// The sidebar's coming or going: which, and when it began.
     side_anim: Option<(bool, Instant)>,
+    /// The sidebar held this far out, for a picture of the fold half way.
+    side_held: Option<f32>,
     side_scroll: ScrollHandle,
     page_scroll: ScrollHandle,
     box_scroll: ScrollHandle,
@@ -144,6 +168,7 @@ impl Shell {
             ground: Cell::new(None),
             sidebar_open: ui.sidebar_open.unwrap_or(true),
             side_anim: None,
+            side_held: None,
             side_scroll: ScrollHandle::new(),
             page_scroll: ScrollHandle::new(),
             box_scroll: ScrollHandle::new(),
@@ -199,6 +224,9 @@ impl Shell {
     /// How much of the sidebar is beside the content, from 0 to 1, on one
     /// eased clock that every term of the row's layout goes by.
     fn side_t(&self) -> f32 {
+        if let Some(held) = self.side_held {
+            return held;
+        }
         match self.side_anim {
             Some((coming, at)) if at.elapsed() < SLIDE => {
                 let t = ease_out_quint()(at.elapsed().as_secs_f32() / SLIDE.as_secs_f32());
@@ -232,93 +260,172 @@ impl Shell {
         theme
     }
 
-    fn render_sidebar(&self, width: Pixels, cx: &mut Context<Self>) -> AnyElement {
+    /// The person's picture: here a mark in its place, on the accent.
+    fn picture(theme: &gpui_component::Theme) -> Div {
+        div().size(px(PICTURE)).flex_shrink_0().rounded_full().bg(theme.primary).flex().items_center().justify_center().child(Icon::default().path("icons/circle-user.svg").with_size(px(18.)).text_color(theme.primary_foreground))
+    }
+
+    /// The sidebar, at its own width whatever room it has in the row: the
+    /// title row with the app's icon and name at its right, a card with a
+    /// band and the list, and the foot with the person's picture and name.
+    fn render_sidebar(&self, cx: &mut Context<Self>) -> AnyElement {
         let theme = self.frame_theme(cx);
         let frame = cx.theme().title_bar;
+        let edge = theme.foreground.opacity(0.1);
+        let ground = frame.blend(theme.foreground.opacity(0.03));
         self.scrollers.name(&self.side_scroll);
+        // An icon centered in its column, and a row's words after it.
+        let icon = |path: &'static str| div().w(px(SIDE_COL)).flex_shrink_0().flex().justify_center().child(Icon::default().path(path).with_size(px(15.)).text_color(theme.muted_foreground));
         let rows = (1..=30).map(|n| {
             h_flex()
                 .id(("side-row", n as usize))
                 .h(px(28.))
-                .px(px(10.))
-                .gap(px(8.))
+                .mx(px(SIDE_INSET))
+                .px(px(SIDE_LEAD - SIDE_INSET))
+                .gap(px(SIDE_GAP))
                 .items_center()
                 .rounded(px(7.))
                 .text_size(px(13.))
                 .text_color(theme.foreground.opacity(0.9))
                 .hover(|s| s.bg(theme.foreground.opacity(0.08)))
-                .child(Icon::default().path("icons/file-text.svg").with_size(px(15.)).text_color(theme.muted_foreground))
+                .child(icon("icons/file-text.svg"))
                 .child(tf("Item {n}", &[("n", &n)]))
         });
-        // The room it takes of the row is `width`; the sidebar keeps its
-        // own width inside it and slides in from the window's edge.
-        div()
-            .w(width)
-            .h_full()
+        let band = h_flex().h(px(SIDE_BAND)).flex_shrink_0().px(px(SIDE_LEAD)).gap(px(SIDE_GAP)).items_center().border_b_1().border_color(edge).text_size(px(13.)).font_weight(FontWeight::SEMIBOLD).text_color(theme.foreground).child(icon("icons/folder.svg")).child(t("Sidebar")).child(div().flex_1()).child(crate::widgets::kbd_hint("⌘B", &theme));
+        let card = v_flex().mx(px(SIDE_GUTTER)).my(px(SIDE_GUTTER)).flex_1().min_h_0().rounded(px(10.)).border_1().border_color(edge).bg(ground).child(band).child(
+            div()
+                .relative()
+                .flex_1()
+                .min_h_0()
+                .my(px(SIDE_INSET))
+                .child(v_flex().id("side-list").size_full().overflow_y_scroll().track_scroll(&self.side_scroll).children(rows))
+                // What is cut says so: the list fades into the card at an
+                // edge with more beyond it.
+                .children(edge_fade(&self.side_scroll, ground, true))
+                .children(edge_fade(&self.side_scroll, ground, false))
+                .vertical_scrollbar(&self.side_scroll),
+        );
+        // The picture's middle on the middle of the cards' icon column, by
+        // the column's own measures, so the two never part.
+        let foot = h_flex()
             .flex_shrink_0()
-            .overflow_hidden()
-            .child(
-                v_flex()
-                    .w(SIDEBAR_W)
-                    .h_full()
-                    .ml(width - SIDEBAR_W)
-                    .pt(TITLEBAR_H + FRAME)
-                    .child(div().px(px(16.)).pb(px(10.)).child(crate::widgets::wordmark("Starter", 20., theme.primary, cx)))
-                    .child(
-                        div()
-                            .relative()
-                            .flex_1()
-                            .min_h_0()
-                            .child(v_flex().id("side-list").size_full().px(px(8.)).pb(px(12.)).overflow_y_scroll().track_scroll(&self.side_scroll).children(rows))
-                            // What is cut says so: the list fades into the
-                            // frame at an edge with more beyond it.
-                            .children(edge_fade(&self.side_scroll, frame, true))
-                            .children(edge_fade(&self.side_scroll, frame, false))
-                            .vertical_scrollbar(&self.side_scroll),
-                    )
-                    .child(h_flex().h(px(40.)).px(px(16.)).gap(px(8.)).items_center().text_size(px(12.)).text_color(theme.muted_foreground).child(t("Sidebar")).child(div().flex_1()).child(crate::widgets::kbd_hint("⌘B", &theme))),
-            )
+            .pl(px(SIDE_GUTTER + 1. + SIDE_LEAD + SIDE_COL / 2. - PICTURE / 2.))
+            .pr(px(14.))
+            .py(px(10.))
+            .gap(px(10.))
+            .items_center()
+            .border_t_1()
+            .border_color(edge)
+            .child(Self::picture(&theme).id("side-picture").cursor_pointer().hover(|s| s.opacity(0.85)).managed_tooltip(|window, cx| tip(t("Settings (⌘,)"), window, cx)).on_click(cx.listener(|this, _, window, cx| {
+                crate::widgets::swallow_click(window, cx);
+                this.open_settings(None, window, cx)
+            })))
+            .child(crate::widgets::wordmark("Starter", 16., theme.foreground, cx));
+        let brand = h_flex().gap(px(5.)).items_center().child(img("icon/icon-128.png").size(px(31.)).flex_shrink_0()).child(crate::widgets::wordmark("Starter", 23.5, theme.primary, cx));
+        v_flex()
+            .w(SIDEBAR_W)
+            .h_full()
+            .child(Self::drag_region(h_flex().h(TITLEBAR_H).flex_shrink_0().pt(px(2.) + FRAME).pr(px(16.)).justify_end().items_center()).child(brand))
+            .child(card)
+            .child(foot)
             .into_any_element()
+    }
+
+    /// The sidebar folded: what it has, each an entry with its tip at the
+    /// right, under the lights and the strip's buttons. It is gone before
+    /// the sidebar is half there, so the two are never read at once.
+    fn render_rail(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let shown = (1. - self.side_t() * 1.6).max(0.);
+        if shown <= 0. {
+            return None;
+        }
+        let theme = self.frame_theme(cx);
+        let lit = theme.foreground.opacity(0.1);
+        let mid = RAIL_W / 2.;
+        let top = RAIL_TOP + (RAIL_ENTRY + RAIL_GAP) * 2. + px(12.);
+        let rule = div().absolute().left(mid - px(12.)).top(top - px(7.)).w(px(24.)).h(px(1.)).bg(lit);
+        let list = div()
+            .id("rail-list")
+            .absolute()
+            .left(mid - RAIL_ENTRY / 2.)
+            .top(top)
+            .size(RAIL_ENTRY)
+            .rounded(px(9.))
+            .flex()
+            .items_center()
+            .justify_center()
+            .cursor_pointer()
+            .hover(move |s| s.bg(lit))
+            .managed_tooltip_at(gpui_component::Placement::Right, |window, cx| tip(t("Sidebar"), window, cx))
+            .on_click(cx.listener(|this, _, window, cx| {
+                crate::widgets::swallow_click(window, cx);
+                this.toggle_sidebar(window, cx)
+            }))
+            .child(Icon::default().path("icons/folder.svg").with_size(px(18.)).text_color(theme.muted_foreground));
+        // Its middle on the rail's, as far from the foot as from the sides
+        // and a little more.
+        let picture = Self::picture(&theme)
+            .id("rail-picture")
+            .absolute()
+            .left(mid - px(PICTURE / 2.))
+            .bottom(px(18.))
+            .cursor_pointer()
+            .hover(|s| s.opacity(0.85))
+            .managed_tooltip_at(gpui_component::Placement::Right, |window, cx| tip(t("Settings (⌘,)"), window, cx))
+            .on_click(cx.listener(|this, _, window, cx| {
+                crate::widgets::swallow_click(window, cx);
+                this.open_settings(None, window, cx)
+            }));
+        Some(Self::drag_region(div()).absolute().top_0().left_0().h_full().w(RAIL_W).opacity(shown).child(rule).child(list).child(picture).into_any_element())
     }
 
     // -- the strip --------------------------------------------------------------
 
-    /// The two buttons beside the traffic lights, drawn once over the
-    /// window's corner, so neither moves whether the sidebar is there or
-    /// not. Their centers are on the traffic lights'.
+    /// The strip's two buttons, drawn once over the window and never in the
+    /// sidebar or the rail: beside the traffic lights on the sidebar's title
+    /// row while the sidebar is there, and at the rail's head, a size larger,
+    /// while it is folded. Between the two each slides on a line, on the
+    /// sidebar's own clock, as the lights do (`sys::fold_lights`).
     fn render_strip(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let over_side = self.side_t() > 0.5;
-        let theme = if over_side { self.frame_theme(cx) } else { cx.theme().clone() };
-        let button = |id: &'static str, icon: IconName, label: SharedString| {
+        let k = self.side_t();
+        let theme = self.frame_theme(cx);
+        let size = STRIP_BTN + (RAIL_ENTRY - STRIP_BTN) * (1. - k);
+        let icon_size = px(16. + 2. * (1. - k));
+        let folded = k < 0.5;
+        let left = if cfg!(target_os = "macos") { TRAFFIC_W + px(2.) } else { px(10.) };
+        let row = px(1.) + FRAME / 2. + (TITLEBAR_H - STRIP_BTN) / 2.;
+        let button = |ix: f32, id: &'static str, icon: IconName, label: SharedString| {
             let hover = theme.foreground.opacity(0.07);
+            let (x, y) = (left + STRIP_BTN * ix, row);
+            let (rx, ry) = (RAIL_W / 2. - RAIL_ENTRY / 2., RAIL_TOP + (RAIL_ENTRY + RAIL_GAP) * ix);
             div()
                 .id(id)
-                .size(STRIP_BTN)
-                .rounded(px(6.))
+                .absolute()
+                .left(rx + (x - rx) * k)
+                .top(ry + (y - ry) * k)
+                .size(size)
+                .rounded(px(6. + 2. * (1. - k)))
                 .flex()
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
                 .hover(move |s| s.bg(hover))
-                .managed_tooltip(move |window, cx| tip(label.clone(), window, cx))
-                .child(Icon::new(icon).with_size(px(16.)).text_color(theme.muted_foreground))
+                .map(|d| if folded { d.managed_tooltip_at(gpui_component::Placement::Right, move |window, cx| tip(label.clone(), window, cx)) } else { d.managed_tooltip(move |window, cx| tip(label.clone(), window, cx)) })
+                .child(Icon::new(icon).with_size(icon_size).text_color(theme.muted_foreground))
         };
-        let left = if cfg!(target_os = "macos") { TRAFFIC_W } else { px(10.) };
         // A newer version waiting: a dot on the gear, seen with the settings
         // shut, as About's in the rail is with them open.
         let waiting = self.update.found.is_some();
         let gear_dot = self.motion.presence("gear-dot", waiting, cx);
-        h_flex()
+        div()
             .absolute()
-            .top(px(1.) + FRAME / 2.)
-            .left(left)
-            .h(TITLEBAR_H)
-            .items_center()
-            .child(button("strip-sidebar", IconName::PanelLeft, t("Sidebar (⌘B)").into()).on_click(cx.listener(|this, _, window, cx| {
+            .top_0()
+            .left_0()
+            .child(button(0., "strip-sidebar", IconName::PanelLeft, t("Sidebar (⌘B)").into()).on_click(cx.listener(|this, _, window, cx| {
                 crate::widgets::swallow_click(window, cx);
                 this.toggle_sidebar(window, cx)
             })))
-            .child(button("strip-settings", IconName::Settings, t("Settings (⌘,)").into()).relative().children(crate::widgets::waiting_dot(waiting, gear_dot, theme.primary)).on_click(cx.listener(|this, _, window, cx| {
+            .child(button(1., "strip-settings", IconName::Settings, t("Settings (⌘,)").into()).children(crate::widgets::waiting_dot(waiting, gear_dot, theme.primary)).on_click(cx.listener(|this, _, window, cx| {
                 crate::widgets::swallow_click(window, cx);
                 this.open_settings(None, window, cx)
             })))
@@ -685,10 +792,11 @@ impl Render for Shell {
             window.request_animation_frame();
         }
         let t_side = self.side_t();
-        let side_w = SIDEBAR_W * t_side;
-        // The strip leaves room for the traffic lights and its buttons
-        // while the sidebar is away, in proportion to the same clock.
-        let strip_room = (if cfg!(target_os = "macos") { TRAFFIC_W } else { px(10.) } + STRIP_BTN * 2. + px(8.)) * (1. - t_side);
+        let side_w = (SIDEBAR_W * t_side).round();
+        // The lights go between their row and the rail's head on the same
+        // clock, and the sidebar fades in over the last part of the way.
+        crate::sys::fold_lights(window, t_side, f32::from(RAIL_W / 2.));
+        let side_shown = ((t_side - 0.375) / 0.625).clamp(0., 1.);
         self.scrollers.name(&self.page_scroll);
         let page = self.render_page(window, cx);
         let card = v_flex()
@@ -699,7 +807,7 @@ impl Render for Shell {
             .bg(theme.background)
             .text_color(theme.foreground)
             .overflow_hidden()
-            .child(Self::drag_region(h_flex().h(TITLEBAR_H - FRAME).flex_shrink_0().pl(strip_room).pr(px(12.)).items_center()).child(div().flex_1()))
+            .child(Self::drag_region(h_flex().h(TITLEBAR_H - FRAME).flex_shrink_0().px(px(12.)).items_center()).child(div().flex_1()))
             .child(
                 div()
                     .relative()
@@ -764,7 +872,17 @@ impl Render for Shell {
                 .absolute()
                 .size_0(),
             )
-            .child(h_flex().size_full().items_stretch().child(self.render_sidebar(side_w, cx)).child(div().flex_1().min_w_0().h_full().p(FRAME).pl(if side_w > FRAME { px(0.) } else { FRAME - side_w }).child(card)))
+            // The sidebar's room in the row grows from nothing to its width
+            // while the sidebar stays where it stands in it, and the card's
+            // left edge waits at the rail's until that room is past it.
+            .child(
+                h_flex()
+                    .size_full()
+                    .items_stretch()
+                    .when(t_side > 0., |d| d.child(div().h_full().flex_shrink_0().w(side_w).overflow_hidden().child(div().h_full().w(SIDEBAR_W).opacity(side_shown).child(self.render_sidebar(cx)))))
+                    .child(div().flex_1().min_w_0().h_full().pt(FRAME).pb(FRAME).pr(FRAME).pl((RAIL_W - side_w).max(px(0.))).child(card)),
+            )
+            .children(self.render_rail(cx))
             .child(self.render_strip(cx))
             .children(crate::csd::chrome(window, px(1.) + FRAME / 2. + TITLEBAR_H / 2. - px(12.), |window, _| window.remove_window(), cx))
             .children(menu)
@@ -806,12 +924,14 @@ impl Shell {
     }
 
     /// For a script: a fold opened, the sidebar folded, or the settings
-    /// shown, by name (`STARTER_GO=fold;sidebar;settings`).
+    /// shown, by name (`STARTER_GO=fold;sidebar;settings`), or the sidebar held part way
+    /// out (`sidebar=0.5`).
     pub fn go(&mut self, steps: &str, window: &mut Window, cx: &mut Context<Self>) {
         for step in steps.split(';') {
             match step {
                 "fold" => self.fold_open = true,
                 "sidebar" => self.toggle_sidebar(window, cx),
+                s if s.starts_with("sidebar=") => self.side_held = s["sidebar=".len()..].parse().ok(),
                 "work" => self.working = true,
                 // A newer version waits, as a check finding one says: the
                 // gear's and About's dots, the button and the link to its

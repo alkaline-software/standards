@@ -2,7 +2,7 @@
 # A press checked for what it moves: each picture of a state a press leads
 # to, against the picture of the state before it, both taken by the probe
 # (STARTER_SHOT) at the same size. For the left column (the settings' rail,
-# or the sidebar with --split 240) and the page apart, it prints the box, in
+# or the sidebar with --split 268) and the page apart, it prints the box, in
 # points, that holds every pixel that differs. A press that moves nothing
 # differs only inside what it changed: a box that reaches a card's or a
 # row's edge, or the page under the control, is a press that moved the
