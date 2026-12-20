@@ -31,6 +31,8 @@ rust-embed = { version = "8", features = ["debug-embed", "include-exclude"] }
 opener = "0.7"
 # The system's preferred languages, for the window's (`i18n::pick`).
 sys-locale = "0.3"
+# A fetched face's file, read in place (`fonts.rs`).
+memmap2 = "0.9"
 
 [target.'cfg(windows)'.dependencies]
 # Velopack's installer runs the app with a hook to answer at start (`main`).

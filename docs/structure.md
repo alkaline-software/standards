@@ -31,7 +31,7 @@ How an Alkaline Software product is put together: the stack, the workspace, the 
 | `.cargo/config.toml` | Windows links the C runtime in (`+crt-static`, `docs/platforms.md`) |
 | `crates/<app>-core/` | everything without a window, its CLI in `src/bin/<app>-core.rs`, its tests in `tests/` |
 | `crates/<app>-app/` | the window |
-| `crates/<app>-app/assets/` | `icons/` (Tabler's under the toolkit's names, and the ones drawn by hand), `fonts/` (each face with its license), `icon/` (the app icon in every size), `catppuccin/` for a file tree |
+| `crates/<app>-app/assets/` | `icons/` (Tabler's under the toolkit's names, and the ones drawn by hand), `fonts/` (the faces a new install is drawn with, each with its license; `docs/fonts.md`), `icon/` (the app icon in every size), `catppuccin/` for a file tree |
 | `crates/<app>-app/themes/<app>.json` | the palette, one config per appearance |
 | `crates/<app>-app/locales/words.json` | every phrase in every language |
 | `crates/<app>-app/macos/`, `windows/`, `linux/` | what each system's package needs: the `Info.plist` additions, the Store's manifest and tiles, the snap's metadata and desktop file |
@@ -57,7 +57,7 @@ The template's files, each with one job; a product keeps the names, so a reader 
 | `scroll.rs` | the router that keeps a gesture in the scroller it began in |
 | `ambient.rs` | the window's clock for whatever moves while something works |
 | `look.rs` | the appearance, the accents (`ACCENTS`), code's inks |
-| `fonts.rs` | the faces carried, and which face each place uses |
+| `fonts.rs` | the faces carried and fetched, and which face each place uses |
 | `assets.rs` | the icons and pictures built in, before the toolkit's own |
 | `file_icons.rs` | Catppuccin's icon for a file or folder by its name |
 | `i18n.rs` | `t`, `tf`, `count`, `phrase`, `weave`, and the language chosen |

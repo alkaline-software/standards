@@ -13,6 +13,9 @@ serde_json.workspace = true
 dirs.workspace = true
 # The update check and download: plain HTTPS, no GitHub API.
 ureq = { version = "2", default-features = false, features = ["tls"] }
+# A fetched face's pack: its sum, and the zip it is (`faces.rs`).
+sha2 = "0.10"
+zip = { version = "8", default-features = false, features = ["deflate"] }
 
 [target.'cfg(windows)'.dependencies]
 # The installer and updater on Windows; pinned to the version release.yml's vpk uses.

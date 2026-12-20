@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# A face and its license are kept byte for byte: their packs are known by
+# their sums.
+assets/fonts/*/* -text

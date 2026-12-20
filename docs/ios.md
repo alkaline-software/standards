@@ -115,7 +115,7 @@ From the commit the Mac's release is tagged at, with the same number, before the
 
 ## The size
 
-Apple's limit for a download over a phone's network is 200 MB, counted on the package as Apple sends it: the executable encrypted, which no longer compresses, and the rest compressed. Anything built into the executable counts whole: faces for Chinese alone are about 90 MB. So the app carries only what a new install uses and fetches the rest when asked, from a release of the repository's own, each file's SHA-256 written into the build, and a published file is never replaced by other bytes, or every copy out there refuses it. Apple's email after an upload says the size when a build is past the limit.
+Apple's limit for a download over a phone's network is 200 MB, counted on the package as Apple sends it: the executable encrypted, which no longer compresses, and the rest compressed. Anything built into the executable counts whole: faces for Chinese alone are about 90 MB. So the app carries only what a new install uses and fetches the rest when asked (`docs/fonts.md`). Apple's email after an upload says the size when a build is past the limit.
 
 ## When something fails
 

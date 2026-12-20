@@ -1,15 +1,18 @@
 # The Alkaline Software standards
 
-The standards the studio's products are built to: six documents under `docs/`, and `template/`, a product that holds them as code.
+The standards the studio's products are built to: eight documents under `docs/`, `template/`, a product that holds them as code, and `assets/fonts/`, the faces every product draws from.
 
 | File | What it holds |
 |---|---|
 | [`docs/design.md`](docs/design.md) | everything a person sees: the palette, the accents and code's inks, the faces, the icons (Tabler, Catppuccin, and drawing one neither has), the app icon and how it is made, the window, its settings, controls and scrollers, the menu bar, motion and frames, languages, how a change is checked |
 | [`docs/structure.md`](docs/structure.md) | how a product is put together: Rust and GPUI, the core and app crates, the vendored toolkit, the repository's folders, what each file of the app does, probing from a script |
 | [`docs/platforms.md`](docs/platforms.md) | macOS, Windows and Linux, each on Intel and ARM: what each system needs, what is gated, the installers, checking off a Mac |
+| [`docs/ios.md`](docs/ios.md) | what an iPhone and an iPad add, for a product that goes to the App Store for them |
 | [`docs/docs.md`](docs/docs.md) | how a product keeps its words: `AGENTS.md`, a doc a part, the changelog, how a doc is written |
+| [`docs/fonts.md`](docs/fonts.md) | the faces: where each is kept, the packs products fetch them in, adding one, moving a product to them |
 | [`docs/optimize.md`](docs/optimize.md) | how a product is kept fast and light: the three aims of a pass (the best speed, the least use, nothing lost), how one is done, the rules passes left, and the log each product keeps so the next pass covers only what is new |
 | [`docs/workflow.md`](docs/workflow.md) | how a product is built and released: the dev build, the version, the checks before a tag, CI, signing and notarizing, trying the installers in VMs, the stores, the update inside the app, cleaning up, and what went wrong before |
+| [`assets/fonts/`](assets/fonts) | the eighteen faces, each with its license, and `fonts.json`, the manifest |
 | [`template/`](template) | **Starter**, a Rust and GPUI app for the three systems with every pattern above in working code: the window, the settings window, the buttons, the choices, the switch, the fold, the menu, the scroll router, the window's clock, the accents, eight languages, the icons and the app icon's pipeline, the release scripts and CI |
 
 The bar is the work that wins Awwwards, the Webbys and the FWA: minimal, calm, intuitive, finished in every state.
@@ -22,7 +25,7 @@ The bar is the work that wins Awwwards, the Webbys and the FWA: minimal, calm, i
 scripts/new-product.sh ../<folder> <Name> <bundle id> <owner/repo>
 ```
 
-copies `template/` to a folder of its own and renames every name Starter has. Then: replace the sample page (`Shell::render_page` in `shell.rs`), draw the product's icon in `scripts/icon/icon.html` and run `scripts/make-icon.sh`, and write the product's `docs/design.md` and `docs/platform.md` from this repository's, in the product's own terms (its accent, its icon's subject, its window, its parts), with what does not apply left out. From then on the product's own docs are its standard, and nothing in the product points back here: this is a template, not a dependency.
+copies `template/` to a folder of its own and renames every name Starter has. Then: replace the sample page (`Shell::render_page` in `shell.rs`), draw the product's icon in `scripts/icon/icon.html` and run `scripts/make-icon.sh`, and write the product's `docs/design.md` and `docs/platform.md` from this repository's, in the product's own terms (its accent, its icon's subject, its window, its parts), with what does not apply left out. From then on the product's own docs are its standard, and nothing in the product points back here: this is a template, not a dependency. The fonts are the exception: a product fetches those from this repository's releases (`docs/fonts.md`).
 
 **With an agent.** Point it at this repository and at the folder to start in ("make a product called X from the standards, then build Y in it"). The documents are written for someone who can build software, with the reason beside each rule, so an agent applies them without being told what each is for.
 

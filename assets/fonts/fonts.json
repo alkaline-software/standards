@@ -1,0 +1,723 @@
+{
+  "release": "fonts-v1",
+  "faces": [
+    {
+      "key": "source-serif",
+      "name": "Source Serif",
+      "family": "Source Serif 4",
+      "kind": "serif",
+      "version": "4.004",
+      "license": "OFL-1.1",
+      "source": "https://github.com/adobe-fonts/source-serif",
+      "files": [
+        {
+          "file": "SourceSerif4-Regular.ttf",
+          "weight": 400,
+          "style": "normal",
+          "bytes": 194464,
+          "sha256": "f01900495012279f1e95d721c59363395eeffb79ef806eaa4dfa8bd923ccec0b"
+        },
+        {
+          "file": "SourceSerif4-Italic.ttf",
+          "weight": 400,
+          "style": "italic",
+          "bytes": 183552,
+          "sha256": "eb04ae6974781ab7145f7ea57838bf0248b6fc0280a5a5e803c1b56f687e7621"
+        },
+        {
+          "file": "SourceSerif4-SemiBold.ttf",
+          "weight": 600,
+          "style": "normal",
+          "bytes": 194800,
+          "sha256": "0b03b227d7edf5addbf0094b88c3aa1d66d9448b2b501ed686eb4818b691c247"
+        },
+        {
+          "file": "SourceSerif4-Bold.ttf",
+          "weight": 700,
+          "style": "normal",
+          "bytes": 194760,
+          "sha256": "0efc0b44578e439999fc8654670925d7abc22d17b557588487acd673ff07c068"
+        }
+      ],
+      "pack": {
+        "file": "source-serif.zip",
+        "bytes": 304775,
+        "sha256": "f704031b8bd3ae94409da4f219fadf15a1248669c8e59949ba4dde2a399b3e73"
+      }
+    },
+    {
+      "key": "literata",
+      "name": "Literata",
+      "family": "Literata",
+      "kind": "serif",
+      "version": "3.103",
+      "license": "OFL-1.1",
+      "source": "https://github.com/googlefonts/literata",
+      "files": [
+        {
+          "file": "Literata-Regular.ttf",
+          "weight": 400,
+          "style": "normal",
+          "bytes": 170668,
+          "sha256": "1d6eafdc620333fcc3d573c115fc62ea78d0965d1f72a8f549fc9660fef556b3"
+        },
+        {
+          "file": "Literata-Italic.ttf",
+          "weight": 400,
+          "style": "italic",
+          "bytes": 166072,
+          "sha256": "bad55524c5f792c2796e2e62f2edd100506cd108b2456c34dea7afa4f297ab88"
+        },
+        {
+          "file": "Literata-SemiBold.ttf",
+          "weight": 600,
+          "style": "normal",
+          "bytes": 170948,
+          "sha256": "1bc8575bc9f4b7ed93f594924f6639e58d78dbc9bc10491414c4684f69264b92"
+        },
+        {
+          "file": "Literata-Bold.ttf",
+          "weight": 700,
+          "style": "normal",
+          "bytes": 173948,
+          "sha256": "752bd45b08e48848cd2bd30c969f1ad52742c6a519665cedabf3cf29164823ac"
+        }
+      ],
+      "pack": {
+        "file": "literata.zip",
+        "bytes": 330416,
+        "sha256": "9dbb1ac0c0fba0d88ed557d1c46c46d44c858c22342bf57c6de44ced4bafa2de"
+      }
+    },
+    {
+      "key": "newsreader",
+      "name": "Newsreader",
+      "family": "Newsreader",
+      "kind": "serif",
+      "version": "1.003",
+      "license": "OFL-1.1",
+      "source": "https://github.com/productiontype/Newsreader",
+      "files": [
+        {
+          "file": "Newsreader-Regular.ttf",
+          "weight": 400,
+          "style": "normal",
+          "bytes": 109472,
+          "sha256": "b8f5e0a8bdd6a12c722ca5635d9da87e77ccbb2d0172112e34e00c4e55f2cd5a"
+        },
+        {
+          "file": "Newsreader-Italic.ttf",
+          "weight": 400,
+          "style": "italic",
+          "bytes": 119892,
+          "sha256": "a7a0a9114e29fbf6e83a339ed930d5d8ae69fe4217c34fdd95386d995929d6e8"
+        },
+        {
+          "file": "Newsreader-SemiBold.ttf",
+          "weight": 600,
+          "style": "normal",
+          "bytes": 111628,
+          "sha256": "04188d5295f4e1100ce91a96b864f15b7af5be976e9fb9cc279af737be804272"
+        },
+        {
+          "file": "Newsreader-Bold.ttf",
+          "weight": 700,
+          "style": "normal",
+          "bytes": 111520,
+          "sha256": "81d90be46eec4aefac9cf507352f96c4890dbbcb0f7a390091545c1df06f16c6"
+        }
+      ],
+      "pack": {
+        "file": "newsreader.zip",
+        "bytes": 246170,
+        "sha256": "e802e7c64c0347a80b305bce3d77b615f4684c754f1333d048b58eb8989fcf83"
+      }
+    },
+    {
+      "key": "lora",
+      "name": "Lora",
+      "family": "Lora",
+      "kind": "serif",
+      "version": "3.008",
+      "license": "OFL-1.1",
+      "source": "https://github.com/cyrealtype/Lora-Cyrillic",
+      "files": [
+        {
+          "file": "Lora-Regular.ttf",
+          "weight": 400,
+          "style": "normal",
+          "bytes": 132188,
+          "sha256": "1d37d1e34c77be80f0119754ad78df9aad30d5b1c78132a4cbdac0fe567f5d4f"
+        },
+        {
+          "file": "Lora-Italic.ttf",
+          "weight": 400,
+          "style": "italic",
+          "bytes": 137328,
+          "sha256": "26243fda8cd938cc2734f46d20d7464822d89378c7f375e187e39f9ed3f20907"
+        },
+        {
+          "file": "Lora-SemiBold.ttf",
+          "weight": 600,
+          "style": "normal",
+          "bytes": 132672,
+          "sha256": "36120862013ba0d8059ee03b3f6155d6420cabbf0743ccf5542f22ef918c20a2"
+        },
+        {
+          "file": "Lora-Bold.ttf",
+          "weight": 700,
+          "style": "normal",
+          "bytes": 132124,
+          "sha256": "ac3145cd8846b6ab3522ac0579a4f5378271f6a93896cb800d27f301fa9f7758"
+        }
+      ],
+      "pack": {
+        "file": "lora.zip",
+        "bytes": 271604,
+        "sha256": "d7fae96e03a7135fc940eaed76083db04e4abbe0857d84c92607f99058f096d6"
+      }
+    },
+    {
+      "key": "source-sans",
+      "name": "Source Sans",
+      "family": "Source Sans 3",
+      "kind": "sans",
+      "version": "3.052",
+      "license": "OFL-1.1",
+      "source": "https://github.com/adobe-fonts/source-sans",
+      "files": [
+        {
+          "file": "SourceSans3-Regular.ttf",
+          "weight": 400,
+          "style": "normal",
+          "bytes": 234708,
+          "sha256": "20ab9752bd19a373dba627393b6c142e6cf8fc2f219119a8e0cb1442ef679ec5"
+        },
+        {
+          "file": "SourceSans3-Italic.ttf",
+          "weight": 400,
+          "style": "italic",
+          "bytes": 209376,
+          "sha256": "4c51c2a49d1bd7046376443c1577b76f251944a6366f5f7918a8377e20e50c1f"
+        },
+        {
+          "file": "SourceSans3-SemiBold.ttf",
+          "weight": 600,
+          "style": "normal",
+          "bytes": 234680,
+          "sha256": "950e66c48e5e60c9407421d0fa601047176f17e0d22a598bbd084dde45a98be2"
+        },
+        {
+          "file": "SourceSans3-Bold.ttf",
+          "weight": 700,
+          "style": "normal",
+          "bytes": 234640,
+          "sha256": "83a72786970a93a8c48eaead886c995676d512c0ee7164138f8ea76ea847d75c"
+        }
+      ],
+      "pack": {
+        "file": "source-sans.zip",
+        "bytes": 414429,
+        "sha256": "9cc9bcbddc564a6cb2577e45cfe24457eb0668d411d4150e284fda397af0fa88"
+      }
+    },
+    {
+      "key": "inter",
+      "name": "Inter",
+      "family": "Inter",
+      "kind": "sans",
+      "version": "4.001",
+      "license": "OFL-1.1",
+      "source": "https://github.com/rsms/inter",
+      "files": [
+        {
+          "file": "Inter-Regular.ttf",
+          "weight": 400,
+          "style": "normal",
+          "bytes": 324820,
+          "sha256": "1b08e7fc267a5c7e1d614100f604b83e7e8a0be241f0f288faa2b3ac93a683ba"
+        },
+        {
+          "file": "Inter-Italic.ttf",
+          "weight": 400,
+          "style": "italic",
+          "bytes": 328252,
+          "sha256": "ef8f755d933b9310804cc9152f1f18cb2ac460d6b05054ec913d889c9f11f79e"
+        },
+        {
+          "file": "Inter-SemiBold.ttf",
+          "weight": 600,
+          "style": "normal",
+          "bytes": 326048,
+          "sha256": "e7a1aaf7eda9f2fad4131725fa556265ec75ca7b2d756260173a040363e8d4f7"
+        },
+        {
+          "file": "Inter-Bold.ttf",
+          "weight": 700,
+          "style": "normal",
+          "bytes": 326468,
+          "sha256": "b37284b5701b6b168dfc770aa1a4ac492106422fd3ba76bc7641e37434e8019c"
+        }
+      ],
+      "pack": {
+        "file": "inter.zip",
+        "bytes": 637450,
+        "sha256": "0544297443182d9416e9c456ad55583fcaae53231a3003e0ce6e154f0d47ce15"
+      }
+    },
+    {
+      "key": "plex-sans",
+      "name": "IBM Plex Sans",
+      "family": "IBM Plex Sans",
+      "kind": "sans",
+      "version": "3.201",
+      "license": "OFL-1.1",
+      "source": "https://github.com/IBM/plex",
+      "files": [
+        {
+          "file": "IBMPlexSans-Regular.ttf",
+          "weight": 400,
+          "style": "normal",
+          "bytes": 205252,
+          "sha256": "6dbe082463cf749cfa057d45c3048c90f4df031496498e5b5bdfd0b6babb9d16"
+        },
+        {
+          "file": "IBMPlexSans-Italic.ttf",
+          "weight": 400,
+          "style": "italic",
+          "bytes": 220108,
+          "sha256": "20cce584e83aebf7f7188abf9e3b47c20d84d7cfdd3450b2f97063c187a85aae"
+        },
+        {
+          "file": "IBMPlexSans-SemiBold.ttf",
+          "weight": 600,
+          "style": "normal",
+          "bytes": 205284,
+          "sha256": "5311c66fd6d04ae45671236f7eae667b671c06c1dc7e88d52c206e5fadd0fb21"
+        },
+        {
+          "file": "IBMPlexSans-Bold.ttf",
+          "weight": 700,
+          "style": "normal",
+          "bytes": 205220,
+          "sha256": "e129a20e8ff7c907ffd07124b573e88c323b7b18afc934d4aa539a3e0f2fe100"
+        }
+      ],
+      "pack": {
+        "file": "plex-sans.zip",
+        "bytes": 410800,
+        "sha256": "607e35f4512da5c31102bb6415ef5c0331a16177225031c641d9d225145cac5c"
+      }
+    },
+    {
+      "key": "geist",
+      "name": "Geist",
+      "family": "Geist",
+      "kind": "sans",
+      "version": "1.800",
+      "license": "OFL-1.1",
+      "source": "https://github.com/vercel/geist-font",
+      "files": [
+        {
+          "file": "Geist-Regular.ttf",
+          "weight": 400,
+          "style": "normal",
+          "bytes": 72916,
+          "sha256": "ccce59465ae5c61930ada5453834f60500fbd95084d85db63e0e65fad0125455"
+        },
+        {
+          "file": "Geist-Italic.ttf",
+          "weight": 400,
+          "style": "italic",
+          "bytes": 74364,
+          "sha256": "7b28fb7b7db4e2dbff1eee20ab37bd52a99b2936aa34873b7a3a6e13cd266f76"
+        },
+        {
+          "file": "Geist-SemiBold.ttf",
+          "weight": 600,
+          "style": "normal",
+          "bytes": 73048,
+          "sha256": "7171f481b121803d007f5c6c76cd9988c0d41cce4202db9a18dff9945505d36d"
+        },
+        {
+          "file": "Geist-Bold.ttf",
+          "weight": 700,
+          "style": "normal",
+          "bytes": 72984,
+          "sha256": "1a9874b3be0fc168692a3d2327bccb4d28835653d3b91537a755296a467a83e3"
+        }
+      ],
+      "pack": {
+        "file": "geist.zip",
+        "bytes": 152662,
+        "sha256": "350f4c0e4a0dadecd3d16b187c7db78aaa0fe8d084b3e8714ff244874ba8497c"
+      }
+    },
+    {
+      "key": "noto-serif-sc",
+      "name": "Noto Serif SC",
+      "native": "<U+601D><U+6E90><U+5B8B><U+4F53>",
+      "family": "Noto Serif SC",
+      "kind": "cjk-serif",
+      "version": "1.001",
+      "license": "OFL-1.1",
+      "source": "https://github.com/notofonts/noto-cjk",
+      "files": [
+        {
+          "file": "NotoSerifSC-Regular.otf",
+          "weight": 400,
+          "style": "normal",
+          "bytes": 11214632,
+          "sha256": "4f05a61b6543b1e595cfdf98b915b8e80ae804d5d0df5aa6ab0ca75bac296699"
+        },
+        {
+          "file": "NotoSerifSC-Bold.otf",
+          "weight": 700,
+          "style": "normal",
+          "bytes": 11728184,
+          "sha256": "fbb49fb1f7851e663b683d85d1cc8e81cda8c0a227f24964d067b188b8cba946"
+        }
+      ],
+      "pack": {
+        "file": "noto-serif-sc.zip",
+        "bytes": 19545980,
+        "sha256": "0b6165c4562d53d1f22aba1d29c2a1fe5f6fd19668a53135aeee038ede59cb2e"
+      }
+    },
+    {
+      "key": "noto-sans-sc",
+      "name": "Noto Sans SC",
+      "native": "<U+601D><U+6E90><U+9ED1><U+4F53>",
+      "family": "Noto Sans SC",
+      "kind": "cjk-sans",
+      "version": "2.004",
+      "license": "OFL-1.1",
+      "source": "https://github.com/notofonts/noto-cjk",
+      "files": [
+        {
+          "file": "NotoSansSC-Regular.otf",
+          "weight": 400,
+          "style": "normal",
+          "bytes": 8331336,
+          "sha256": "faa6c9df652116dde789d351359f3d7e5d2285a2b2a1f04a2d7244df706d5ea9"
+        },
+        {
+          "file": "NotoSansSC-Bold.otf",
+          "weight": 700,
+          "style": "normal",
+          "bytes": 8543168,
+          "sha256": "c6cb5a93abaa9edc8ee7463b7ebb7f42d618d40e6ed2f7a5371c97b0b64767c0"
+        }
+      ],
+      "pack": {
+        "file": "noto-sans-sc.zip",
+        "bytes": 14652506,
+        "sha256": "df645c5b6f2a3336349f44f44278c1eb1858abe629dd7b259fabfecb951145ec"
+      }
+    },
+    {
+      "key": "wenkai",
+      "name": "LXGW WenKai",
+      "native": "<U+971E><U+9E5C><U+6587><U+6977>",
+      "family": "LXGW WenKai",
+      "kind": "cjk-kai",
+      "version": "1.530",
+      "license": "OFL-1.1",
+      "source": "https://github.com/lxgw/LxgwWenKai",
+      "files": [
+        {
+          "file": "LXGWWenKai-Regular.ttf",
+          "weight": 400,
+          "style": "normal",
+          "bytes": 25928940,
+          "sha256": "2d73eea94ad808999d90c0000c239a84a33b09d4bc6ab6c5b8bbf1eda8a7fc8b"
+        },
+        {
+          "file": "LXGWWenKai-Medium.ttf",
+          "weight": 500,
+          "style": "normal",
+          "bytes": 25800076,
+          "sha256": "f4b8a34d1f838fe411540cb7c97b1c384ac9738a876c4104500bc42508b2312a"
+        }
+      ],
+      "pack": {
+        "file": "wenkai.zip",
+        "bytes": 26174298,
+        "sha256": "5b17df3bd91f7de9743295cd96e3356f9cd0d12ffd682627b8e3b9a18688b118"
+      }
+    },
+    {
+      "key": "jetbrains",
+      "name": "JetBrains Mono",
+      "family": "JetBrains Mono",
+      "kind": "mono",
+      "version": "2.304",
+      "license": "OFL-1.1",
+      "source": "https://github.com/JetBrains/JetBrainsMono",
+      "files": [
+        {
+          "file": "JetBrainsMono-Light.ttf",
+          "weight": 300,
+          "style": "normal",
+          "bytes": 276452,
+          "sha256": "60c18d7dd58d81b3bbd12e8ce32744a8771bfe2b5280574082b0eaed46c60d24"
+        },
+        {
+          "file": "JetBrainsMono-Regular.ttf",
+          "weight": 400,
+          "style": "normal",
+          "bytes": 273900,
+          "sha256": "a0bf60ef0f83c5ed4d7a75d45838548b1f6873372dfac88f71804491898d138f"
+        },
+        {
+          "file": "JetBrainsMono-Medium.ttf",
+          "weight": 500,
+          "style": "normal",
+          "bytes": 273860,
+          "sha256": "31c92d01a8a08528b718a43addf0ad3df0af2ca4b7b3290a452f70f358e14d3d"
+        },
+        {
+          "file": "JetBrainsMono-SemiBold.ttf",
+          "weight": 600,
+          "style": "normal",
+          "bytes": 277092,
+          "sha256": "1b3bfa1ed5665a4ce3f9feb68d2d4e40e70bf8b4b7d9a3edd418f321b4e166a0"
+        }
+      ],
+      "pack": {
+        "file": "jetbrains.zip",
+        "bytes": 523077,
+        "sha256": "ccc97bec199926679feec857d82a6c2f2f2d3c3f4941a650e41e7696e41a3d58"
+      }
+    },
+    {
+      "key": "geist-mono",
+      "name": "Geist Mono",
+      "family": "Geist Mono",
+      "kind": "mono",
+      "version": "1.701",
+      "license": "OFL-1.1",
+      "source": "https://github.com/vercel/geist-font",
+      "files": [
+        {
+          "file": "GeistMono-Light.ttf",
+          "weight": 300,
+          "style": "normal",
+          "bytes": 147756,
+          "sha256": "6b46aec3f2b91bf224ba7922029bde4d5d453c0217b53b2e65019582549c3023"
+        },
+        {
+          "file": "GeistMono-Regular.ttf",
+          "weight": 400,
+          "style": "normal",
+          "bytes": 71160,
+          "sha256": "7022da390e9b401ea35b722f8ed2376948e70add10954bc798839b4bfe17ef3f"
+        },
+        {
+          "file": "GeistMono-Italic.ttf",
+          "weight": 400,
+          "style": "italic",
+          "bytes": 74188,
+          "sha256": "6ba473558209a25056e1ded05ae1371c19417f1e844d5a6b212c270d7ce6f969"
+        },
+        {
+          "file": "GeistMono-Medium.ttf",
+          "weight": 500,
+          "style": "normal",
+          "bytes": 71212,
+          "sha256": "5c1b7b77c2d6132460f03b60c175adc80da1ebd0b418c785135b1aed27a28b30"
+        },
+        {
+          "file": "GeistMono-SemiBold.ttf",
+          "weight": 600,
+          "style": "normal",
+          "bytes": 71148,
+          "sha256": "fc769c5ca65bd787040f8c6fa273d8fc882eed881110de880b0911c5d8e8bc68"
+        },
+        {
+          "file": "GeistMono-Bold.ttf",
+          "weight": 700,
+          "style": "normal",
+          "bytes": 71064,
+          "sha256": "cc5aed02985feb352698b1963ce9234546ace8e46eceb61e1128f4e2a3bb9fec"
+        }
+      ],
+      "pack": {
+        "file": "geist-mono.zip",
+        "bytes": 251607,
+        "sha256": "cf08cd9c93923bd6b6d185597342871d02cbf6de037c925cae5cae41e005ca5d"
+      }
+    },
+    {
+      "key": "plex-mono",
+      "name": "IBM Plex Mono",
+      "family": "IBM Plex Mono",
+      "kind": "mono",
+      "version": "2.3",
+      "license": "OFL-1.1",
+      "source": "https://github.com/IBM/plex",
+      "files": [
+        {
+          "file": "IBMPlexMono-Light.ttf",
+          "weight": 300,
+          "style": "normal",
+          "bytes": 135216,
+          "sha256": "780bcf65509d72a35ec114b57bcbe220dc6b77d8ea2e9b25e294be3c570c5025"
+        },
+        {
+          "file": "IBMPlexMono-Regular.ttf",
+          "weight": 400,
+          "style": "normal",
+          "bytes": 128812,
+          "sha256": "a7fdc993f9f0387caedba4e42521136fa97e4c0837ae6239bf0413ccf8af00c2"
+        },
+        {
+          "file": "IBMPlexMono-Italic.ttf",
+          "weight": 400,
+          "style": "italic",
+          "bytes": 136412,
+          "sha256": "b8282cd74fb0321912a5f74aae7c0a50ef94af598fae65e6e8c4ad941d9a1fa9"
+        },
+        {
+          "file": "IBMPlexMono-Bold.ttf",
+          "weight": 700,
+          "style": "normal",
+          "bytes": 131040,
+          "sha256": "5b2232ff598dd39860f606526399f64be06f0c286a638bad8a83e98c44c41ff6"
+        }
+      ],
+      "pack": {
+        "file": "plex-mono.zip",
+        "bytes": 227825,
+        "sha256": "3f610dcb935ff7dfd8686c4c9068291714a458f76997cecfa1eba1ac1d1d0ee3"
+      }
+    },
+    {
+      "key": "maple",
+      "name": "Maple Mono",
+      "family": "Maple Mono",
+      "kind": "mono",
+      "version": "7.900",
+      "license": "OFL-1.1",
+      "source": "https://github.com/subframe7536/maple-font",
+      "files": [
+        {
+          "file": "MapleMono-Light.ttf",
+          "weight": 300,
+          "style": "normal",
+          "bytes": 265968,
+          "sha256": "84935834facfb18b913d59fedb4b167d4694df822a46ff7f7cc95e92a3f27764"
+        },
+        {
+          "file": "MapleMono-Regular.ttf",
+          "weight": 400,
+          "style": "normal",
+          "bytes": 265024,
+          "sha256": "369583f0b555f33bdb6fdbcc2a6840a7a61a1d72c008a57a665baa36d7d5adf6"
+        },
+        {
+          "file": "MapleMono-Italic.ttf",
+          "weight": 400,
+          "style": "italic",
+          "bytes": 291308,
+          "sha256": "fde2a23a7062923761ac0e3c718718c181bdb9865325430175819eb55a495e90"
+        },
+        {
+          "file": "MapleMono-Medium.ttf",
+          "weight": 500,
+          "style": "normal",
+          "bytes": 265680,
+          "sha256": "4d888c94b6b1c63e1091f9fc730da4561f26fc4e8e30f8c8b1c2902447ec5263"
+        },
+        {
+          "file": "MapleMono-SemiBold.ttf",
+          "weight": 600,
+          "style": "normal",
+          "bytes": 265684,
+          "sha256": "1003eb7746252aee65b4aca540598ca7850d264805c6bb3d3645bd9c0a8bd423"
+        },
+        {
+          "file": "MapleMono-Bold.ttf",
+          "weight": 700,
+          "style": "normal",
+          "bytes": 265532,
+          "sha256": "e0623db6219886ce8906f440b9668acc7fab96b94e4036ac7a27809cd4bb72d7"
+        }
+      ],
+      "pack": {
+        "file": "maple.zip",
+        "bytes": 655716,
+        "sha256": "27be13b9d6d0cd233dbd240be0abfc3894185ee56c2a5136bba913f3d7923be1"
+      }
+    },
+    {
+      "key": "nerd-symbols",
+      "name": "Symbols Nerd Font",
+      "family": "Symbols Nerd Font Mono",
+      "kind": "symbols",
+      "version": "3.3.0",
+      "license": "various",
+      "source": "https://github.com/ryanoasis/nerd-fonts",
+      "files": [
+        {
+          "file": "SymbolsNerdFontMono-Regular.ttf",
+          "weight": 400,
+          "style": "normal",
+          "bytes": 2333488,
+          "sha256": "7f14415832a929155c3d6d1c7d404fae00dfbfe4f1b29940e3736e6e790e3312"
+        }
+      ],
+      "pack": {
+        "file": "nerd-symbols.zip",
+        "bytes": 1419202,
+        "sha256": "e6a1f9b24d066c6526c1ff67f7411ef09006600eb2636ff165af56f9f8b17f3d"
+      }
+    },
+    {
+      "key": "new-cm-math",
+      "name": "New Computer Modern Math",
+      "family": "NewComputerModern Math",
+      "kind": "math",
+      "version": "4.0",
+      "license": "GFL-1.0",
+      "source": "https://ctan.org/pkg/newcomputermodern",
+      "files": [
+        {
+          "file": "NewCMMath-Regular.otf",
+          "weight": 400,
+          "style": "normal",
+          "bytes": 1306268,
+          "sha256": "d66ac1cc91c55c24d3636ae2df1238076debdff51841f9893fc5419cc2df3df7"
+        }
+      ],
+      "pack": {
+        "file": "new-cm-math.zip",
+        "bytes": 864111,
+        "sha256": "4411129aad5f3acad179ee3936e4e9ad6865ccb9b2460269b0fe45346811e380"
+      }
+    },
+    {
+      "key": "belleza",
+      "name": "Belleza",
+      "family": "Belleza",
+      "kind": "wordmark",
+      "version": "1.003",
+      "license": "OFL-1.1",
+      "source": "https://fonts.google.com/specimen/Belleza",
+      "files": [
+        {
+          "file": "Belleza-Regular.ttf",
+          "weight": 400,
+          "style": "normal",
+          "bytes": 54268,
+          "sha256": "5c28aacbdd080343ce561ae94d425d3846574a95f9c623b50733b4cc633d1f20"
+        }
+      ],
+      "pack": {
+        "file": "belleza.zip",
+        "bytes": 32659,
+        "sha256": "26017bb5524e6fd17fe0711a1d270896562fe67f4a9d64b1655fc92b5d60d45e"
+      }
+    }
+  ]
+}

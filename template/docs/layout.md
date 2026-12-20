@@ -4,7 +4,7 @@ Where each part is, a line a file.
 
 ```
 Cargo.toml                 the workspace and the one version
-crates/starter-core/       everything without a window: paths, config, process, update, the CLI
+crates/starter-core/       everything without a window: paths, config, process, update, the faces fetched (faces.rs, packs.rs), the CLI
 crates/starter-app/        the window
   src/main.rs                menus, key bindings, the main window
   src/shell.rs               the main view: frame, sidebar and its rail, card, the sample page
@@ -15,7 +15,7 @@ crates/starter-app/        the window
   src/scroll.rs              a gesture stays in the scroller it began in
   src/ambient.rs             the window's clock
   src/look.rs                appearance, accents, code's inks
-  src/fonts.rs               the faces carried
+  src/fonts.rs               the faces carried and fetched
   src/assets.rs              the icons and pictures built in
   src/file_icons.rs          Catppuccin's file icons
   src/i18n.rs                the window's words in eight languages

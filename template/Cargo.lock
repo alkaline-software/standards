@@ -6223,6 +6223,7 @@ dependencies = [
  "gpui-component",
  "gpui-component-assets",
  "gpui_platform",
+ "memmap2",
  "objc2 0.6.4",
  "objc2-app-kit 0.3.2",
  "objc2-foundation 0.3.2",
@@ -6245,9 +6246,11 @@ dependencies = [
  "dirs 5.0.1",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "tempfile",
  "ureq 2.12.1",
  "velopack",
+ "zip",
 ]
 
 [[package]]
