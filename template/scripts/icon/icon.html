@@ -166,7 +166,11 @@ const CANDIDATES = [
       drawLines(ctx, u, small);
       if (AT_WORK) { ctx.fillStyle = VIOLET; sparkle(ctx, 37, 30, small ? 6.5 : 5.5); ctx.fill(); }
     },
-    // The silhouette and the one feature cut out of it, for the menu bar.
+    // The silhouette and the one feature cut out of it, for the menu bar. A
+    // subject that does not say what the product is that way has a
+    // `template(ctx, open)` in their place, which draws the image whole in
+    // the 100-unit box: plainer than the icon, and where `open`, as the item
+    // is while its window is open (docs/design.md, The menu bar's image).
     silhouette(ctx) { sheetPath(ctx, SHEET, 100); ctx.fill(); ctx.stroke(); },
     cut(ctx) {
       const s = SHEET;
@@ -289,12 +293,19 @@ function gradientCanvas(size, [from, to]) {
 }
 
 // The menu bar's template image, for a product with a menu bar item: the
-// subject as one black silhouette with one feature cut out of it, on a
-// transparent square, scaled to fill it. The system tints it for the bar,
-// so only its alpha counts.
-function drawTemplate(canvas, px) {
+// subject as one black silhouette with one feature cut out of it, scaled to
+// fill the square, or drawn for the bar by the subject (`template`), on a
+// transparent ground. The system tints it for the bar, so only its alpha
+// counts.
+function drawTemplate(canvas, px, open = false) {
   canvas.width = px; canvas.height = px;
   const ctx = canvas.getContext('2d');
+  if (CHOSEN.template) {
+    ctx.scale(px / 100, px / 100);
+    ctx.fillStyle = ctx.strokeStyle = '#000'; ctx.lineJoin = 'round';
+    CHOSEN.template(ctx, open);
+    return;
+  }
   const fit = templateFit();
   ctx.scale(px / 100, px / 100);
   ctx.translate(50, 50); ctx.scale(fit.k, fit.k); ctx.translate(-fit.x, -fit.y);
@@ -363,18 +374,20 @@ for (const id of ['bar-dark', 'bar-light']) {
     app.appendChild(makeCanvas(icon, 48, { bleed: true }));
     const t = document.createElement('span'); t.textContent = NAME;
     app.appendChild(t);
-    const m = document.createElement('canvas'); m.className = 'template';
-    drawTemplate(m, Math.round(18 * (window.devicePixelRatio || 1)));
-    m.style.width = '18px'; m.style.height = '18px';
-    app.appendChild(m);
+    for (const open of CHOSEN.template ? [false, true] : [false]) {
+      const m = document.createElement('canvas'); m.className = 'template';
+      drawTemplate(m, Math.round(18 * (window.devicePixelRatio || 1)), open);
+      m.style.width = '18px'; m.style.height = '18px';
+      app.appendChild(m);
+    }
     bar.appendChild(app);
   }
 }
 
 // The menu bar's image as a data URL, 36 px (18 pt at 2x) by default.
-window.exportTemplate = (px = 36) => {
+window.exportTemplate = (px = 36, open = false) => {
   const c = document.createElement('canvas');
-  drawTemplate(c, px);
+  drawTemplate(c, px, open);
   return c.toDataURL('image/png');
 };
 

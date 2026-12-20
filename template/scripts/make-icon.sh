@@ -6,11 +6,13 @@
 # (scripts/icon/render.swift), which draws every size on its own pixels, so
 # this runs on a Mac; nothing else is needed.
 #
-#   scripts/make-icon.sh [--menubar]
+#   scripts/make-icon.sh [--menubar | --menubar-open]
 #
 # --menubar also writes the menu bar's template image, for a product with a
 # menu bar item, to crates/starter-app/assets/icons: menubar.png at 36 px
-# (18 pt at 2x) and menubar-1x.png at 18.
+# (18 pt at 2x) and menubar-1x.png at 18. --menubar-open writes those and
+# menubar-open.png and menubar-open-1x.png, the item while its window is
+# open, for a subject whose `template` draws it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 SRC=scripts/icon/icon.html
@@ -18,6 +20,7 @@ OUT=crates/starter-app/assets/icon
 BAR=crates/starter-app/assets/icons
 menubar=0
 [[ "${1:-}" == --menubar ]] && menubar=1
+[[ "${1:-}" == --menubar-open ]] && menubar=2
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 SET="$TMP/icon.iconset"; mkdir -p "$SET" "$OUT"
@@ -30,6 +33,7 @@ done
 if (( menubar )); then
   mkdir -p "$BAR"
   jobs+=("$BAR/menubar.png:36:template" "$BAR/menubar-1x.png:18:template")
+  (( menubar == 2 )) && jobs+=("$BAR/menubar-open.png:36:open" "$BAR/menubar-open-1x.png:18:open")
 fi
 swift scripts/icon/render.swift "$SRC" "${jobs[@]}"
 python3 scripts/icon/ico.py "$OUT/icon.ico" "$TMP"/ico-{256,128,64,48,32,16}.png
