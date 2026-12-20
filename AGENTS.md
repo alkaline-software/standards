@@ -11,6 +11,7 @@ It is a template, not a dependency. A new product is made from `template/` by `s
 - **It stands alone.** Nothing here names or points to another repository, product or folder outside this one. A rule says what is so and why in general terms; a pattern that needs code has it in `template/`. A product's history (its versions, its names) does not appear.
 - **The documents and the template agree.** A helper, a file or a variable a document names exists in `template/` under that name. A change to one is a change to both.
 - **A published font pack is never replaced.** Every copy of every product out there takes only the bytes it was built with. (`docs/fonts.md`)
+- **What several products share is in `assets/`, a folder a kind.** `assets/fonts/` is the first. Another kind gets a folder beside it, with its own manifest, its licenses, a document in `docs/`, and, where products fetch it, a release named for it (`<kind>-v1`), so one kind changes without the others. What only one product uses stays in that product.
 - **The template builds and its tests pass** (`cargo test -p starter-core -p starter-app` in `template/`), and a product made by `scripts/new-product.sh` does too. Check both after a change to either.
 - **The template is looked at, not only built.** A change to what it draws is shot in both appearances and in a long language (`template/docs/probing.md`).
 

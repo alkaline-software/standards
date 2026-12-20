@@ -1,6 +1,6 @@
 # The Alkaline Software standards
 
-The standards the studio's products are built to: eight documents under `docs/`, `template/`, a product that holds them as code, and `assets/fonts/`, the faces every product draws from.
+The standards the studio's products are built to: eight documents under `docs/`, `template/`, a product that holds them as code, and `assets/`, what the products share, a folder a kind: the faces so far.
 
 | File | What it holds |
 |---|---|
