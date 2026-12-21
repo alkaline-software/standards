@@ -150,7 +150,7 @@ Prettier needs Node.js, rustfmt comes with Rust and gofmt with Go: their entries
 | `<app>-core/src/formatters.rs` | `named`, `Program::source` (the file for this system), `dir`, `here` and `fetch`. Copied from the template unchanged |
 | the app | in Settings, beside a language whose program is not on the machine, a pill in the formatter's name's place: Download *name*, a line along its foot as it comes; or, for one that is not fetched, its name opening the entry's page, what it needs in its tooltip. The look for the programs is a few hundred files' stats, made on a thread when the page is first drawn |
 
-The settings have a group for it: **Format on save**, a switch, and under it a line a language, its name and its formatter's ("R by Air"), each with a switch of its own, and the program's name where it is not on the machine.
+The settings have a group for it: **Format on save**, a switch, and under it a line a language, its name and its formatter's ("R by Air"), each with a switch of its own, and the program's name where it is not on the machine. While a program is not there its languages' switches are off and cannot be turned; once it comes, fetched or installed by hand, they turn on.
 
 `editing/langs.rs` for a product, every language:
 
