@@ -8,7 +8,8 @@ This file is the map: what the product is, the rules in a line each, and which d
 
 ## Rules that hold everywhere
 
-- Nothing jumps.
+- Nothing jumps, a hover and a press included: `widgets::hover_layer` and `lit`, never gpui's `hover` style.
+- A card that floats is solid before its shadow comes (`widgets::lift`).
 - Only what is on top answers the pointer.
 - A press moves nothing. (`docs/probing.md`)
 - No sharp corners. (`docs/probing.md`)

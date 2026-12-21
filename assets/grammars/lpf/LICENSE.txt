@@ -1,0 +1,4 @@
+The grammar of lpf is under the ISC license, as its repository declares in its package at db7372e60c722ca7f12ab359e57e6bf7611ab126:
+https://gitlab.com/TheZoq2/tree-sitter-lpf
+
+The license's text: https://spdx.org/licenses/ISC.html

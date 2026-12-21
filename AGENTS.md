@@ -2,16 +2,16 @@
 
 ## What this is
 
-The standards of **Alkaline Software**: what the studio's products are built to, kept in one place so the next product starts where the last one got to. Eight documents under `docs/` say what the standard is and why; `template/` is the standard as a product that builds, tests and runs.
+The standards of **Alkaline Software**: what the studio's products are built to, kept in one place so the next product starts where the last one got to. Ten documents under `docs/` say what the standard is and why; `template/` is the standard as a product that builds, tests and runs.
 
-It is a template, not a dependency. A new product is made from `template/` by `scripts/new-product.sh`; once the product has its own docs, those docs are its whole standard and nothing in the product points back here. The fonts are the exception: every product fetches its faces from this repository's releases (`docs/fonts.md`).
+It is a template, not a dependency. A new product is made from `template/` by `scripts/new-product.sh`; once the product has its own docs, those docs are its whole standard and nothing in the product points back here. The fonts and the grammars are the exceptions: every product fetches its faces, and the grammars of the languages it does not carry, from this repository's releases (`docs/fonts.md`, `docs/grammars.md`).
 
 ## Rules
 
 - **It stands alone.** Nothing here names or points to another repository, product or folder outside this one. A rule says what is so and why in general terms; a pattern that needs code has it in `template/`. A product's history (its versions, its names) does not appear.
 - **The documents and the template agree.** A helper, a file or a variable a document names exists in `template/` under that name. A change to one is a change to both.
-- **A published font pack is never replaced.** Every copy of every product out there takes only the bytes it was built with. (`docs/fonts.md`)
-- **What several products share is in `assets/`, a folder a kind.** `assets/fonts/` is the first. Another kind gets a folder beside it, with its own manifest, its licenses, a document in `docs/`, and, where products fetch it, a release named for it (`<kind>-v1`), so one kind changes without the others. What only one product uses stays in that product.
+- **A published font or grammar pack is never replaced.** Every copy of every product out there takes only the bytes it was built with. (`docs/fonts.md`, `docs/grammars.md`)
+- **What several products share is in `assets/`, a folder a kind.** `assets/fonts/` is the first, `assets/grammars/` the second, `assets/formatters/` the third. Another kind gets a folder beside it, with its own manifest, its licenses, a document in `docs/`, and, where products fetch it, a release named for it (`<kind>-v1`), so one kind changes without the others. A kind's files may be kept here whole (the faces), or the folder may be the kind's entry, saying where each thing is had and the sum it is checked by, with the things on their own projects' releases (the formatters). What only one product uses stays in that product.
 - **The template builds and its tests pass** (`cargo test -p starter-core -p starter-app` in `template/`), and a product made by `scripts/new-product.sh` does too. Check both after a change to either.
 - **The template is looked at, not only built.** A change to what it draws is shot in both appearances and in a long language (`template/docs/probing.md`).
 
@@ -21,6 +21,9 @@ It is a template, not a dependency. A new product is made from `template/` by `s
 |---|---|
 | Anything a person sees: a window, a page, a control, a button, a color, the faces, an icon (Tabler's, Catppuccin's, one drawn by hand), the app icon, the README's picture, a menu bar item, motion, scrollers, a settings window, the languages | `docs/design.md` |
 | The fonts: adding or changing a face, the packs and their release, moving a product to them | `docs/fonts.md` |
+| The grammars that color code, and editing it: taking the languages from Helix, building the packs and their release, where a new line starts, the pairs, comments, format on save, the formatters' programs and their entries, moving a product to them | `docs/grammars.md` |
+| The person's name and picture, kept once for every app (`~/.alkaline/you/`), moving a product to them | `docs/you.md` |
+| What the products share and have not all moved to yet: the fonts, the grammars and editing, the person | `TODO.md` |
 | How a product is put together: Rust and GPUI, the two crates, the vendored toolkit, the repository's folders, the files of the app crate, probing | `docs/structure.md` |
 | macOS, Windows and Linux on Intel and ARM: what each needs, what is gated, the installers, checking off a Mac | `docs/platforms.md` |
 | An iPhone and an iPad, only for a product the person has said goes to the App Store for them (a decision made once, at any point in the product's life, and kept from then on; otherwise not read): what a product adds to the template, the developer account and App Store Connect, a simulator and a device, what differs under a finger, checking there, the App Store's release and review, the 200 MB limit | `docs/ios.md` |

@@ -25,7 +25,7 @@ use starter_core::update;
 use crate::i18n::{phrase, t, tf, weave};
 use crate::menu::Entry;
 use crate::shell::{Escape, OpenSettings, Outcome, Shell};
-use crate::widgets::{choice_pill, kanji, page_in, small_pill, tip, wordmark, Press};
+use crate::widgets::{choice_pill, hover_layer, kanji, lit, mix, page_in, small_pill, tip, wordmark, Press};
 
 /// The window's size as it opens, and the least it is dragged to. It is
 /// never narrower than it opens: the rows are laid out for that width,
@@ -276,7 +276,7 @@ impl Shell {
             this.menus.close(cx);
             cx.notify();
         });
-        let menu = if self.menus.open.as_ref().is_some_and(|m| m.what == "language") || self.menus.gone.as_ref().is_some_and(|(m, _)| m.what == "language") { self.menus.render(pick, close, cx) } else { None };
+        let menu = if self.menus.drawn().is_some_and(|m| m.what == "language") { self.menus.render(pick, close, cx) } else { None };
         div()
             .id("settings-window")
             .key_context(SETTINGS_CONTEXT)
@@ -346,16 +346,23 @@ impl Shell {
             .children(SECTIONS.iter().map(|(key, label, icon)| {
                 let active = *key == current;
                 let key: &'static str = key;
+                // The chosen one's plate and the pointer's are one ground,
+                // which a press takes from the one to the other.
+                let hover = format!("set-nav-{key}");
+                let chosen = self.motion.amount(&format!("nav-{key}"), active, cx);
+                let plate = chosen.unwrap_or(if active { 1. } else { 0. }).max(0.6 * lit(&hover).0);
                 h_flex()
                     .id(SharedString::from(format!("settings-nav-{key}")))
+                    .relative()
                     .h(px(30.))
                     .px(px(10.))
                     .gap(px(9.))
                     .items_center()
                     .rounded(px(8.))
                     .cursor_pointer()
-                    .when(active, |d| d.bg(theme.sidebar_accent))
-                    .when(!active, |d| d.hover(|s| s.bg(theme.sidebar_accent.opacity(0.6))))
+                    .bg(theme.sidebar_accent.opacity(plate))
+                    .child(hover_layer(hover))
+                    .when(chosen.is_some(), |d| d.child(crate::widgets::next_frame()))
                     // A press on a section is not a drag of the window.
                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                     .on_click(cx.listener(move |this, _, window, cx| {
@@ -448,14 +455,15 @@ impl Shell {
     /// first one is, the pills to the source and the notes, and the updates.
     fn about_rows(&mut self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let theme = cx.theme().clone();
-        let hover = theme.link;
+        let studio_lit = lit("set-studio").0;
         let studio = div()
             .id("studio-link")
+            .relative()
             .cursor_pointer()
-            .text_color(theme.foreground)
+            .text_color(mix(theme.foreground, theme.link, studio_lit))
             .text_decoration_1()
-            .text_decoration_color(theme.foreground.opacity(0.35))
-            .hover(move |s| s.text_color(hover).text_decoration_color(hover))
+            .text_decoration_color(mix(theme.foreground.opacity(0.35), theme.link, studio_lit))
+            .child(hover_layer("set-studio"))
             .on_click(|_, _, _| crate::sys::open("https://github.com/alkaline-software"))
             .child("Alkaline Software")
             .into_any_element();
@@ -466,8 +474,8 @@ impl Shell {
             .pb(px(28.))
             .child(weave(&t("{studio} presents"), vec![("studio", studio)], h_flex().text_size(px(14.)).text_color(theme.muted_foreground).gap(px(0.))))
             // The icon and the name open the source, as the GitHub pill does.
-            .child(div().id("about-icon").mt(px(18.)).cursor_pointer().hover(|s| s.opacity(0.82)).on_click(|_, _, _| crate::sys::open(&update::repo_page())).child(img("icon/icon-512.png").size(px(88.))))
-            .child(h_flex().id("about-name").mt(px(6.)).items_center().cursor_pointer().hover(|s| s.opacity(0.82)).on_click(|_, _, _| crate::sys::open(&update::repo_page())).child(wordmark("Starter", 42., theme.primary, cx)).when_some(KANJI, |d, k| d.child(kanji(k, 42., theme.primary, cx))))
+            .child(div().id("about-icon").relative().mt(px(18.)).cursor_pointer().opacity(1. - 0.18 * lit("set-about-icon").0).child(hover_layer("set-about-icon")).on_click(|_, _, _| crate::sys::open(&update::repo_page())).child(img("icon/icon-512.png").size(px(88.))))
+            .child(h_flex().id("about-name").relative().mt(px(6.)).items_center().cursor_pointer().opacity(1. - 0.18 * lit("set-about-name").0).child(hover_layer("set-about-name")).on_click(|_, _, _| crate::sys::open(&update::repo_page())).child(wordmark("Starter", 42., theme.primary, cx)).when_some(KANJI, |d, k| d.child(kanji(k, 42., theme.primary, cx))))
             .child(div().mt(px(4.)).text_size(px(12.5)).text_color(theme.muted_foreground).child(tf("Version {version}", &[("version", &update::current_version())])));
         let pills = h_flex()
             .w_full()
@@ -504,16 +512,17 @@ impl Shell {
                 Some(div().id("update-said").min_w_0().truncate().managed_tooltip(move |window, cx| tip(whole.clone(), window, cx)).child(w).into_any_element())
             }
             (None, Some(v)) => {
-                let (ink, hover) = (theme.muted_foreground, theme.link);
+                let (ink, notes_lit) = (theme.muted_foreground, lit("set-update-notes").0);
                 Some(
                     div()
                         .id("update-notes")
+                        .relative()
                         .flex_shrink_0()
                         .cursor_pointer()
-                        .text_color(ink)
+                        .text_color(mix(ink, theme.link, notes_lit))
                         .text_decoration_1()
-                        .text_decoration_color(ink.opacity(0.6))
-                        .hover(move |s| s.text_color(hover).text_decoration_color(hover))
+                        .text_decoration_color(mix(ink.opacity(0.6), theme.link, notes_lit))
+                        .child(hover_layer("set-update-notes"))
                         .on_click(move |_, _, _| crate::sys::open(&update::release_page(&v)))
                         .child(t("Release notes"))
                         .into_any_element(),
@@ -580,7 +589,8 @@ impl Shell {
             .border_color(theme.foreground.opacity(0.16))
             .text_size(px(12.5))
             .cursor_pointer()
-            .hover(|s| s.bg(theme.foreground.opacity(0.06)))
+            .bg(theme.foreground.opacity(0.06 * lit("set-language").0))
+            .child(hover_layer("set-language"))
             // A press on it is not a drag of the window's top.
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .relative()

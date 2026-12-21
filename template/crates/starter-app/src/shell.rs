@@ -28,7 +28,7 @@ use crate::menu::{Entry, Menus};
 use crate::scroll::Scrollers;
 use crate::settings::Said;
 use crate::ui_state::{Rect, UiState};
-use crate::widgets::{choice_pill, page_in, round_corners, small_pill, tip, Fig, Motion, Press, SLIDE};
+use crate::widgets::{choice_pill, hover_layer, lit, page_in, round_corners, small_pill, tip, Fig, Motion, Press, SLIDE};
 
 actions!(starter, [ToggleSidebar, OpenSettings, Escape]);
 
@@ -257,6 +257,10 @@ impl Shell {
     /// whatever the page is.
     fn frame_theme(&self, cx: &App) -> gpui_component::Theme {
         let mut theme = cx.theme().clone();
+        // The ground is the frame's, so a color made to stand out from the
+        // theme's ground stands out from the frame (`docs/design.md`, The
+        // frame).
+        theme.background = theme.title_bar;
         if !theme.mode.is_dark() {
             theme.foreground = rgb(0xF3F1EA).into();
             theme.muted_foreground = rgb(0xA09D94).into();
@@ -293,7 +297,9 @@ impl Shell {
                 .rounded(px(7.))
                 .text_size(px(13.))
                 .text_color(theme.foreground.opacity(0.9))
-                .hover(|s| s.bg(theme.foreground.opacity(0.08)))
+                .relative()
+                .bg(theme.foreground.opacity(0.08 * lit(&format!("shell-side-row-{n}")).0))
+                .child(hover_layer(format!("shell-side-row-{n}")))
                 .child(icon("icons/file-text.svg"))
                 .child(tf("Item {n}", &[("n", &n)]))
         });
@@ -328,7 +334,7 @@ impl Shell {
             .items_center()
             .border_t_1()
             .border_color(edge)
-            .child(Self::picture(&theme).id("side-picture").cursor_pointer().hover(|s| s.opacity(0.85)).managed_tooltip(|window, cx| tip(t("Settings (⌘,)"), window, cx)).on_click(cx.listener(|this, _, window, cx| {
+            .child(Self::picture(&theme).id("side-picture").relative().cursor_pointer().opacity(1. - 0.15 * lit("shell-side-picture").0).child(hover_layer("shell-side-picture")).managed_tooltip(|window, cx| tip(t("Settings (⌘,)"), window, cx)).on_click(cx.listener(|this, _, window, cx| {
                 crate::widgets::swallow_click(window, cx);
                 this.open_settings(None, window, cx)
             })))
@@ -367,7 +373,8 @@ impl Shell {
             .items_center()
             .justify_center()
             .cursor_pointer()
-            .hover(move |s| s.bg(lit))
+            .bg(lit.opacity(lit.a * crate::widgets::lit("shell-rail-list").0))
+            .child(hover_layer("shell-rail-list"))
             .managed_tooltip_at(gpui_component::Placement::Right, |window, cx| tip(t("Sidebar"), window, cx))
             .on_click(cx.listener(|this, _, window, cx| {
                 crate::widgets::swallow_click(window, cx);
@@ -382,7 +389,8 @@ impl Shell {
             .left(mid - px(PICTURE / 2.))
             .bottom(px(18.))
             .cursor_pointer()
-            .hover(|s| s.opacity(0.85))
+            .opacity(1. - 0.15 * crate::widgets::lit("shell-rail-picture").0)
+            .child(hover_layer("shell-rail-picture"))
             .managed_tooltip_at(gpui_component::Placement::Right, |window, cx| tip(t("Settings (⌘,)"), window, cx))
             .on_click(cx.listener(|this, _, window, cx| {
                 crate::widgets::swallow_click(window, cx);
@@ -421,7 +429,8 @@ impl Shell {
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
-                .hover(move |s| s.bg(hover))
+                .bg(hover.opacity(hover.a * lit(&format!("shell-strip-{id}")).0))
+                .child(hover_layer(format!("shell-strip-{id}")))
                 .map(|d| if folded { d.managed_tooltip_at(gpui_component::Placement::Right, move |window, cx| tip(label.clone(), window, cx)) } else { d.managed_tooltip(move |window, cx| tip(label.clone(), window, cx)) })
                 .child(Icon::new(icon).with_size(icon_size).text_color(theme.muted_foreground))
         };
@@ -855,7 +864,7 @@ impl Render for Shell {
             this.menus.close(cx);
             cx.notify();
         });
-        let menu = if self.menus.open.as_ref().is_some_and(|m| m.what == "row") || self.menus.gone.as_ref().is_some_and(|(m, _)| m.what == "row") { self.menus.render(pick, close, cx) } else { None };
+        let menu = if self.menus.drawn().is_some_and(|m| m.what == "row") { self.menus.render(pick, close, cx) } else { None };
         let this = cx.entity().downgrade();
         let ambient = self.ambient.clone();
         div()

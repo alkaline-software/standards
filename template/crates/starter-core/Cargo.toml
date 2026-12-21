@@ -16,6 +16,13 @@ ureq = { version = "2", default-features = false, features = ["tls"] }
 # A fetched face's pack: its sum, and the zip it is (`faces.rs`).
 sha2 = "0.10"
 zip = { version = "8", default-features = false, features = ["deflate"] }
+# The person's picture, cut square and made small (`you.rs`).
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "tiff", "bmp"] }
+# A language's indent query read over the editor's tree (`editing.rs`); the toolkit's highlighter uses the same crate.
+tree-sitter = "0.26"
+# A formatter's program out of the file its release gives it in, a `.tar.gz` or a `.gz` (`formatters.rs`).
+flate2 = "1"
+tar = { version = "0.4", default-features = false }
 
 [target.'cfg(windows)'.dependencies]
 # The installer and updater on Windows; pinned to the version release.yml's vpk uses.
@@ -23,3 +30,8 @@ velopack = "=1.2.161"
 
 [dev-dependencies]
 tempfile = "3"
+# Grammars to try the indent queries on (`editing.rs`).
+tree-sitter-rust = "0.24"
+tree-sitter-python = "0.23"
+tree-sitter-javascript = "0.23"
+tree-sitter-yaml = "0.7"

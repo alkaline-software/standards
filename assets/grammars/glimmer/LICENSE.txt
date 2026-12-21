@@ -1,0 +1,4 @@
+The grammar of glimmer is under the MIT license, as its repository declares in its package at 5dc6d1040e8ff8978ff3680e818d85447bbc10aa:
+https://github.com/ember-tooling/tree-sitter-glimmer
+
+The license's text: https://spdx.org/licenses/MIT.html

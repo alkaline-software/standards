@@ -1,0 +1,4 @@
+The grammar of hyprlang is under the MIT license, as its repository declares in its package at 27af9b74acf89fa6bed4fb8cb8631994fcb2e6f3:
+https://github.com/tree-sitter-grammars/tree-sitter-hyprlang
+
+The license's text: https://spdx.org/licenses/MIT.html

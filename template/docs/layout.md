@@ -4,7 +4,7 @@ Where each part is, a line a file.
 
 ```
 Cargo.toml                 the workspace and the one version
-crates/starter-core/       everything without a window: paths, config, process, update, the faces fetched (faces.rs, packs.rs), the CLI
+crates/starter-core/       everything without a window: paths, config, process, update, the faces fetched (faces.rs, packs.rs), editing code (editing.rs, editing/langs.rs), the CLI
 crates/starter-app/        the window
   src/main.rs                menus, key bindings, the main window
   src/shell.rs               the main view: frame, sidebar and its rail, card, the sample page

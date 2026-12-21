@@ -59,6 +59,9 @@ pub struct SyntaxHighlighter {
     parser: Parser,
     /// The last parsed tree.
     tree: Option<Tree>,
+    /// Whether `tree` was parsed from `text` as it is, and not only
+    /// moved along with an edit. (Studio addition.)
+    parsed: bool,
 
     /// Parsed injection trees.
     /// These are built once in update() and queried multiple times in match_styles().
@@ -371,6 +374,7 @@ impl SyntaxHighlighter {
             text: Rope::new(),
             parser: Parser::new(),
             tree: None,
+            parsed: false,
             injection_layers: Vec::new(),
         }
     }
@@ -392,8 +396,7 @@ impl SyntaxHighlighter {
             return Ok(Self::build_inert(config.name.clone()));
         };
 
-        let mut parser = Parser::new();
-        parser.set_language(grammar).context("parse set_language")?;
+        let parser = super::parser_for(grammar)?;
 
         // Concatenate the query strings, keeping track of the start offset of each section.
         let mut query_source = String::new();
@@ -491,6 +494,7 @@ impl SyntaxHighlighter {
             text: Rope::new(),
             parser,
             tree: None,
+            parsed: false,
             injection_layers: Vec::new(),
         })
     }
@@ -504,6 +508,13 @@ impl SyntaxHighlighter {
         self.tree.as_ref()
     }
 
+    /// The tree when it was parsed from the text as it is now: none
+    /// while a parse of the latest edit is still to come. (Studio
+    /// addition.)
+    pub fn fresh_tree(&self) -> Option<&Tree> {
+        self.tree.as_ref().filter(|_| self.parsed)
+    }
+
     /// Apply only the structural `edit` to the existing tree and update the stored text,
     /// without re-parsing.
     pub fn edit_tree(&mut self, edit: Option<InputEdit>, text: &Rope) {
@@ -511,6 +522,7 @@ impl SyntaxHighlighter {
             tree.edit(&edit);
         }
         self.text = text.clone();
+        self.parsed = false;
     }
 
     /// Returns the language name for this highlighter.
@@ -544,6 +556,7 @@ impl SyntaxHighlighter {
         // If there's no grammar for the language, just update the text.
         if self.parser.language().is_none() {
             self.text = text.clone();
+            self.parsed = false;
             return true;
         }
 
@@ -595,12 +608,14 @@ impl SyntaxHighlighter {
             // Restore the old tree so highlighting continues with stale data.
             self.tree = Some(old_tree);
             self.text = text.clone();
+            self.parsed = false;
             return false;
         }
 
         let new_tree = new_tree.unwrap();
         self.tree = Some(new_tree.clone());
         self.text = text.clone();
+        self.parsed = true;
         self.parse_injection_layers(&new_tree);
         true
     }
@@ -867,8 +882,7 @@ impl SyntaxHighlighter {
             Some(start..end)
         }
         let config = LanguageRegistry::singleton().language(language_name)?;
-        let mut parser = Parser::new();
-        parser.set_language(config.language.as_ref()?).ok()?;
+        let mut parser = super::parser_for(config.language.as_ref()?).ok()?;
         parser.set_included_ranges(&ranges).ok()?;
         let parse_start = Instant::now();
         let mut timed_out = false;
@@ -924,6 +938,7 @@ impl SyntaxHighlighter {
         }
 
         self.tree = Some(tree);
+        self.parsed = true;
         self.injection_layers = injection_layers;
     }
 

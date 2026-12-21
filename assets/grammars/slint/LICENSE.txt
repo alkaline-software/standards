@@ -1,0 +1,4 @@
+The grammar of slint is under the MIT license, as its repository declares in its package at f11da7e62051ba8b9d4faa299c26de8aeedfc1cd:
+https://github.com/slint-ui/tree-sitter-slint
+
+The license's text: https://spdx.org/licenses/MIT.html

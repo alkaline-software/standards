@@ -1,0 +1,4 @@
+The grammar of supercollider is under the ISC license, as its repository declares in its package at 3b35bd0fded4423c8fb30e9585c7bacbcd0e8095:
+https://github.com/madskjeldgaard/tree-sitter-supercollider
+
+The license's text: https://spdx.org/licenses/ISC.html

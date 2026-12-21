@@ -18,7 +18,7 @@ use gpui::prelude::FluentBuilder as _;
 use gpui::*;
 use gpui_component::{h_flex, v_flex, ActiveTheme as _, Icon, Sizable as _};
 
-use crate::widgets::{float_shadow, swallow_click, MENU_IN, MENU_OUT};
+use crate::widgets::{swallow_click, MENU_IN, MENU_OUT};
 
 /// One line of a menu.
 #[derive(Clone)]
@@ -60,6 +60,8 @@ pub struct Menus {
 
 impl Menus {
     pub fn show(&mut self, what: &'static str, at: Point<Pixels>, entries: Vec<Entry>) {
+        // Its rows are dark, whatever lit in the last one.
+        crate::widgets::forget_hovers("menu-");
         self.open = Some(Menu { what, at, least: None, entries, born: Default::default() });
     }
 
@@ -86,6 +88,15 @@ impl Menus {
         }
     }
 
+    /// The menu drawn now: the open one, or the one still going out. A
+    /// place that draws only its own kind asks this whose it is, never
+    /// `open` and `gone` apart: the one gone is kept long after it went,
+    /// and asked apart, a place whose menu had once closed drew every
+    /// later one, a menu of another window's too.
+    pub fn drawn(&self) -> Option<&Menu> {
+        self.open.as_ref().or_else(|| self.gone.as_ref().filter(|(_, at)| at.elapsed() < MENU_OUT).map(|(m, _)| m))
+    }
+
     /// What to draw over the view: the open menu, or the one going out.
     /// `pick` answers a choice with the menu's `what` and the choice's id.
     #[allow(clippy::type_complexity)]
@@ -107,6 +118,7 @@ fn card<V: 'static>(m: &Menu, going: Option<Duration>, pick: std::rc::Rc<dyn Fn(
         Entry::Choice { id, icon, label, picture, chosen } => {
             let pick = pick.clone();
             let id2 = id.clone();
+            let hover = format!("menu-{what}-{id}");
             h_flex()
                 .id(ElementId::Name(format!("menu-{what}-{id}").into()))
                 .h(px(28.))
@@ -119,7 +131,9 @@ fn card<V: 'static>(m: &Menu, going: Option<Duration>, pick: std::rc::Rc<dyn Fn(
                 .cursor_pointer()
                 // In the dark appearance the palette's hover is a shade off
                 // the card and cannot be seen: a wash of the ink is.
-                .hover(|s| s.bg(theme.foreground.opacity(0.07)))
+                .relative()
+                .bg(theme.foreground.opacity(0.07 * crate::widgets::lit(&hover).0))
+                .when(going.is_none(), |d| d.child(crate::widgets::hover_layer(hover.clone())))
                 .map(|d| if picture { d.child(img(icon).w(px(17.)).h(px(12.)).flex_shrink_0()) } else { d.child(Icon::default().path(icon).with_size(px(15.)).text_color(theme.muted_foreground)) })
                 .child(div().flex_1().child(label))
                 .when(chosen, |d| d.child(Icon::default().path("icons/check.svg").with_size(px(14.)).text_color(theme.primary)))
@@ -139,29 +153,30 @@ fn card<V: 'static>(m: &Menu, going: Option<Duration>, pick: std::rc::Rc<dyn Fn(
         .border_1()
         .border_color(theme.border)
         .bg(theme.popover)
-        .shadow(float_shadow(&theme))
         .occlude()
         .children(rows);
     // Both ways drawn off the menu's own clock on the card, never in an
     // animation's box with an id, which would give every row a new id as
     // the menu came to rest or began to go (`docs/design.md`, A motion
-    // keeps no id).
-    let body = match going {
+    // keeps no id). The card is solid before its shadow comes, and the
+    // shadow goes first (`widgets::lift`).
+    let (t, rise, moving) = match going {
         None => {
             let born = m.born.get().unwrap_or_else(|| {
                 let now = Instant::now();
                 m.born.set(Some(now));
                 now
             });
-            let run = born.elapsed().as_secs_f32() / MENU_IN.as_secs_f32();
-            let t = ease_out_quint()(run.min(1.));
-            body.opacity(t).mt(px(-4. * (1. - t))).when(run < 1., |d| d.child(crate::widgets::next_frame())).into_any_element()
+            let run = (born.elapsed().as_secs_f32() / MENU_IN.as_secs_f32()).min(1.);
+            (run, -4. * (1. - ease_out_quint()(run)), run < 1.)
         }
         Some(gone) => {
             let left = 1. - (gone.as_secs_f32() / MENU_OUT.as_secs_f32()).min(1.);
-            body.opacity(ease_out_quint()(left)).when(left > 0., |d| d.child(crate::widgets::next_frame())).into_any_element()
+            (left, 0., left > 0.)
         }
     };
+    let (solid, shadow) = crate::widgets::lift(t);
+    let body = body.shadow(crate::widgets::float_shadow_at(&theme, shadow)).opacity(solid).mt(px(rise)).when(moving, |d| d.child(crate::widgets::next_frame())).into_any_element();
     let sheet = div().absolute().inset_0();
     let sheet = match going {
         // A press anywhere off the card puts it away; the pointer's hover
