@@ -8,6 +8,8 @@ About keeping Starter fast and light: the three aims of a pass, how one is done,
 - **Measured before and after,** with a stopwatch in a copy or a throwaway test, taken out when done (`docs/probing.md`, Measuring). The numbers go in the log.
 - **Incremental.** A pass reads the log's last entry and looks only at what changed since the commit it names, plus anything it left for later. With no entry, the pass covers everything.
 - **A row's call runs once a row a frame,** and a lookup made at every frame is answered from memory: the app's own writes go into the memory as they go to the disk, and the disk is looked at no more than every half second for another process's write.
+- **Made only when it is looked at.** What grows with a file (blocks, rows, pages, their pictures) is made for the pane and a little round it, its places kept as numbers. A new view of a long thing is opened with a long sample before it is done.
+- **A big file that is only read is mapped,** and what holds its bytes shares them.
 - **A path is a name, not a look at the disk.** Whatever the path's root once did to the disk is done once a run.
 
 ## A pass
