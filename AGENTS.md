@@ -23,7 +23,7 @@ It is a template, not a dependency. A new product is made from `template/` by `s
 | The fonts: adding or changing a face, the packs and their release, moving a product to them | `docs/fonts.md` |
 | The grammars that color code, and editing it: taking the languages from Helix, building the packs and their release, where a new line starts, the pairs, comments, format on save, the formatters' programs and their entries, moving a product to them | `docs/grammars.md` |
 | The person's name and picture, kept once for every app (`~/.alkaline/you/`), moving a product to them | `docs/you.md` |
-| What the products share and have not all moved to yet: the fonts, the grammars and editing, the person | `TODO.md` |
+| What the products share and have not all moved to yet: the fonts, the grammars and editing, the person, motion with no blink | `TODO.md` |
 | How a product is put together: Rust and GPUI, the two crates, the vendored toolkit, the repository's folders, the files of the app crate, probing | `docs/structure.md` |
 | macOS, Windows and Linux on Intel and ARM: what each needs, what is gated, the installers, checking off a Mac | `docs/platforms.md` |
 | An iPhone and an iPad, only for a product the person has said goes to the App Store for them (a decision made once, at any point in the product's life, and kept from then on; otherwise not read): what a product adds to the template, the developer account and App Store Connect, a simulator and a device, what differs under a finger, checking there, the App Store's release and review, the 200 MB limit | `docs/ios.md` |

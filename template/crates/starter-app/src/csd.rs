@@ -75,7 +75,7 @@ pub(crate) fn chrome(window: &Window, top: Pixels, close: impl Fn(&mut Window, &
             .justify_center()
             .rounded_full()
             .relative()
-            .bg(crate::widgets::mix(theme.muted.opacity(0.6), theme.muted, crate::widgets::lit(&format!("csd-{}", b.id())).0))
+            .bg(crate::widgets::mix(theme.muted.opacity(0.6), theme.muted, crate::widgets::lit(&format!("csd-{}", b.id()))))
             .child(crate::widgets::hover_layer(format!("csd-{}", b.id())))
             .text_color(theme.foreground)
             // The strip under it moves the window at a press: this press

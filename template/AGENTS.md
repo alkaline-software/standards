@@ -8,7 +8,7 @@ This file is the map: what the product is, the rules in a line each, and which d
 
 ## Rules that hold everywhere
 
-- Nothing jumps, a hover and a press included: `widgets::hover_layer` and `lit`, never gpui's `hover` style.
+- Nothing jumps, a hover, a press and a motion turned round part way included: `widgets::Lights`, `chosen` and `Glide`, never gpui's `hover` style or a clock of its own; `cargo test -p starter-app` fails otherwise.
 - A card that floats is solid before its shadow comes (`widgets::lift`).
 - Only what is on top answers the pointer.
 - A press moves nothing. (`docs/probing.md`)

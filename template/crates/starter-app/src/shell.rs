@@ -28,7 +28,7 @@ use crate::menu::{Entry, Menus};
 use crate::scroll::Scrollers;
 use crate::settings::Said;
 use crate::ui_state::{Rect, UiState};
-use crate::widgets::{choice_pill, hover_layer, lit, page_in, round_corners, small_pill, tip, Fig, Motion, Press, SLIDE};
+use crate::widgets::{choice_pill, hover_layer, lit, page_in, round_corners, small_pill, tip, Fig, Glide, Motion, Press, SLIDE};
 
 actions!(starter, [ToggleSidebar, OpenSettings, Escape]);
 
@@ -95,7 +95,7 @@ pub struct Shell {
     ground: Cell<Option<Hsla>>,
     sidebar_open: bool,
     /// The sidebar's coming or going: which, and when it began.
-    side_anim: Option<(bool, Instant)>,
+    side: Glide,
     /// The sidebar held this far out, for a picture of the fold half way.
     side_held: Option<f32>,
     side_scroll: ScrollHandle,
@@ -171,7 +171,7 @@ impl Shell {
             ambient: cx.new(|_| Ambient::default()),
             ground: Cell::new(None),
             sidebar_open: ui.sidebar_open.unwrap_or(true),
-            side_anim: None,
+            side: Glide::rest(if ui.sidebar_open.unwrap_or(true) { 1. } else { 0. }, SLIDE),
             side_held: None,
             side_scroll: ScrollHandle::new(),
             listed: true,
@@ -217,12 +217,8 @@ impl Shell {
     pub fn toggle_sidebar(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         // From as far as the move before had got, so a second press while
         // it moves turns it back without a jump.
-        let begun = match self.side_anim {
-            Some((_, at)) if at.elapsed() < SLIDE => Instant::now() - (SLIDE - at.elapsed()),
-            _ => Instant::now(),
-        };
         self.sidebar_open = !self.sidebar_open;
-        self.side_anim = Some((self.sidebar_open, begun));
+        self.side.head(if self.sidebar_open { 1. } else { 0. });
         self.save_ui(window);
         cx.notify();
     }
@@ -233,23 +229,11 @@ impl Shell {
         if let Some(held) = self.side_held {
             return held;
         }
-        match self.side_anim {
-            Some((coming, at)) if at.elapsed() < SLIDE => {
-                let t = ease_out_quint()(at.elapsed().as_secs_f32() / SLIDE.as_secs_f32());
-                if coming { t } else { 1. - t }
-            }
-            _ => {
-                if self.sidebar_open {
-                    1.
-                } else {
-                    0.
-                }
-            }
-        }
+        self.side.now()
     }
 
     fn sidebar_moving(&self) -> bool {
-        self.side_anim.is_some_and(|(_, at)| at.elapsed() < SLIDE)
+        !self.side.done()
     }
 
     /// The frame's theme: the sidebar stands on the frame, which is a dark
@@ -298,7 +282,7 @@ impl Shell {
                 .text_size(px(13.))
                 .text_color(theme.foreground.opacity(0.9))
                 .relative()
-                .bg(theme.foreground.opacity(0.08 * lit(&format!("shell-side-row-{n}")).0))
+                .bg(theme.foreground.opacity(0.08 * lit(&format!("shell-side-row-{n}"))))
                 .child(hover_layer(format!("shell-side-row-{n}")))
                 .child(icon("icons/file-text.svg"))
                 .child(tf("Item {n}", &[("n", &n)]))
@@ -334,7 +318,7 @@ impl Shell {
             .items_center()
             .border_t_1()
             .border_color(edge)
-            .child(Self::picture(&theme).id("side-picture").relative().cursor_pointer().opacity(1. - 0.15 * lit("shell-side-picture").0).child(hover_layer("shell-side-picture")).managed_tooltip(|window, cx| tip(t("Settings (⌘,)"), window, cx)).on_click(cx.listener(|this, _, window, cx| {
+            .child(Self::picture(&theme).id("side-picture").relative().cursor_pointer().opacity(1. - 0.15 * lit("shell-side-picture")).child(hover_layer("shell-side-picture")).managed_tooltip(|window, cx| tip(t("Settings (⌘,)"), window, cx)).on_click(cx.listener(|this, _, window, cx| {
                 crate::widgets::swallow_click(window, cx);
                 this.open_settings(None, window, cx)
             })))
@@ -373,7 +357,7 @@ impl Shell {
             .items_center()
             .justify_center()
             .cursor_pointer()
-            .bg(lit.opacity(lit.a * crate::widgets::lit("shell-rail-list").0))
+            .bg(lit.opacity(lit.a * crate::widgets::lit("shell-rail-list")))
             .child(hover_layer("shell-rail-list"))
             .managed_tooltip_at(gpui_component::Placement::Right, |window, cx| tip(t("Sidebar"), window, cx))
             .on_click(cx.listener(|this, _, window, cx| {
@@ -389,7 +373,7 @@ impl Shell {
             .left(mid - px(PICTURE / 2.))
             .bottom(px(18.))
             .cursor_pointer()
-            .opacity(1. - 0.15 * crate::widgets::lit("shell-rail-picture").0)
+            .opacity(1. - 0.15 * crate::widgets::lit("shell-rail-picture"))
             .child(hover_layer("shell-rail-picture"))
             .managed_tooltip_at(gpui_component::Placement::Right, |window, cx| tip(t("Settings (⌘,)"), window, cx))
             .on_click(cx.listener(|this, _, window, cx| {
@@ -429,7 +413,7 @@ impl Shell {
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
-                .bg(hover.opacity(hover.a * lit(&format!("shell-strip-{id}")).0))
+                .bg(hover.opacity(hover.a * lit(&format!("shell-strip-{id}"))))
                 .child(hover_layer(format!("shell-strip-{id}")))
                 .map(|d| if folded { d.managed_tooltip_at(gpui_component::Placement::Right, move |window, cx| tip(label.clone(), window, cx)) } else { d.managed_tooltip(move |window, cx| tip(label.clone(), window, cx)) })
                 .child(Icon::new(icon).with_size(icon_size).text_color(theme.muted_foreground))
@@ -437,7 +421,7 @@ impl Shell {
         // A newer version waiting: a dot on the gear, seen with the settings
         // shut, as About's in the rail is with them open.
         let waiting = self.update.found.is_some();
-        let gear_dot = self.motion.presence("gear-dot", waiting, cx);
+        let gear_dot = self.motion.amount("gear-dot", waiting, cx);
         div()
             .absolute()
             .top_0()
@@ -962,41 +946,67 @@ impl Shell {
 
     /// For a script: a fold opened, the sidebar folded, or the settings
     /// shown, by name (`STARTER_GO=fold;sidebar;settings`), or the sidebar held part way
-    /// out (`sidebar=0.5`).
+    /// out (`sidebar=0.5`). `wait=300` gives the window that long before the
+    /// next, and `shot=<path>` is a picture there and then with the window
+    /// left open: a motion looked at part way.
     pub fn go(&mut self, steps: &str, window: &mut Window, cx: &mut Context<Self>) {
-        for step in steps.split(';') {
-            match step {
-                "fold" => self.fold_open = true,
-                "sidebar" => self.toggle_sidebar(window, cx),
-                s if s.starts_with("sidebar=") => self.side_held = s["sidebar=".len()..].parse().ok(),
-                "work" => self.working = true,
-                "empty" => self.listed = false,
-                // A newer version waits, as a check finding one says: the
-                // gear's and About's dots, the button and the link to its
-                // notes. Nothing is fetched.
-                "updatefound" => self.update.found = Some("9.9.9".into()),
-                // The Updates button's own press: a real check, fetched.
-                "check" => self.check_updates(true, cx),
-                // Each state the Updates row comes to after a press;
-                // nothing is fetched.
-                "checking" => self.update.checking = true,
-                "uptodate" => self.update.outcome = Some(Outcome::UpToDate),
-                "checkfailed" => self.update.outcome = Some(Outcome::CheckFailed(tf("The check did not go through: {why}", &[("why", &"GitHub answered 404")]))),
-                "downloading" | "installing" => {
-                    self.update.found = Some("9.9.9".into());
-                    self.update.installing = true;
-                    self.update.progress = (step == "downloading").then_some(100);
+        let steps: Vec<String> = steps.split(';').map(str::to_string).collect();
+        cx.spawn_in(window, async move |this, cx| {
+            for step in steps {
+                if let Some(ms) = step.strip_prefix("wait=") {
+                    cx.background_executor().timer(Duration::from_millis(ms.parse().unwrap_or(200))).await;
+                } else if let Some(path) = step.strip_prefix("shot=") {
+                    let settings = this.update(cx, |s, _| s.settings).ok().flatten();
+                    let path = std::path::PathBuf::from(path);
+                    let _ = cx.update(|window, cx| {
+                        let shot = match settings {
+                            Some(h) => h.update(cx, |_, w, _| crate::sys::shoot_window(w, &path)).unwrap_or_else(|e| Err(e.to_string())),
+                            None => crate::sys::shoot_window(window, &path),
+                        };
+                        if let Err(e) = shot {
+                            eprintln!("starter: STARTER_GO: shot: {e}");
+                        }
+                    });
+                } else if this.update_in(cx, |this, window, cx| this.step(&step, window, cx)).is_err() {
+                    return;
                 }
-                "installfailed" => {
-                    self.update.found = Some("9.9.9".into());
-                    self.update.outcome = Some(Outcome::InstallFailed(tf("The update did not go through: {e}", &[("e", &"the disk image could not be opened")])));
-                }
-                "menu" => {
-                    self.pressed_row = Some(2);
-                    self.menus.show("row", point(px(420.), px(560.)), vec![Entry::choice("open", "icons/external-link.svg", t("Open")), Entry::Rule, Entry::choice("copy", "icons/copy.svg", t("Copy Name")), Entry::choice("delete", "icons/trash.svg", t("Delete"))]);
-                }
-                _ => {}
             }
+        })
+        .detach();
+    }
+
+    fn step(&mut self, step: &str, window: &mut Window, cx: &mut Context<Self>) {
+        match step {
+            "fold" => self.fold_open = true,
+            "sidebar" => self.toggle_sidebar(window, cx),
+            s if s.starts_with("sidebar=") => self.side_held = s["sidebar=".len()..].parse().ok(),
+            "work" => self.working = true,
+            "empty" => self.listed = false,
+            // A newer version waits, as a check finding one says: the
+            // gear's and About's dots, the button and the link to its
+            // notes. Nothing is fetched.
+            "updatefound" => self.update.found = Some("9.9.9".into()),
+            // The Updates button's own press: a real check, fetched.
+            "check" => self.check_updates(true, cx),
+            // Each state the Updates row comes to after a press;
+            // nothing is fetched.
+            "checking" => self.update.checking = true,
+            "uptodate" => self.update.outcome = Some(Outcome::UpToDate),
+            "checkfailed" => self.update.outcome = Some(Outcome::CheckFailed(tf("The check did not go through: {why}", &[("why", &"GitHub answered 404")]))),
+            "downloading" | "installing" => {
+                self.update.found = Some("9.9.9".into());
+                self.update.installing = true;
+                self.update.progress = (step == "downloading").then_some(100);
+            }
+            "installfailed" => {
+                self.update.found = Some("9.9.9".into());
+                self.update.outcome = Some(Outcome::InstallFailed(tf("The update did not go through: {e}", &[("e", &"the disk image could not be opened")])));
+            }
+            "menu" => {
+                self.pressed_row = Some(2);
+                self.menus.show("row", point(px(420.), px(560.)), vec![Entry::choice("open", "icons/external-link.svg", t("Open")), Entry::Rule, Entry::choice("copy", "icons/copy.svg", t("Copy Name")), Entry::choice("delete", "icons/trash.svg", t("Delete"))]);
+            }
+            _ => {}
         }
         cx.notify();
     }

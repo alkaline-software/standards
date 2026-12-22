@@ -25,6 +25,6 @@ crates/starter-app/        the window
   assets/ themes/ locales/   icons, fonts, the app icon; the palette; the words
   macos/ windows/ linux/     what each system's package needs
 vendor/                    the toolkit and the blocks crate, each with an UPSTREAM.md
-scripts/                   the dev build, the icon, the README's picture (make-readme-gif.sh, readme/), the release, the checks on a press and a corner (press-diff.R, corners.R)
+scripts/                   the dev build, the icon, the README's picture (make-readme-gif.sh, readme/), the release, the checks on a press, a corner and a motion (press-diff.R, corners.R, film.R)
 docs/                      principles.md (the rules whole), layout.md, running.md, release.md, probing.md, optimize.md (the optimization passes and their log)
 ```

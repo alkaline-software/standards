@@ -4,7 +4,7 @@ The standard every Alkaline Software product is held to, in everything a person 
 
 This is the template a new product's `docs/design.md` is written from: the product copies what applies, in its own terms (its accent, its icon's subject, its window's size, the parts it has), leaves out what does not, and from then on its own doc is its standard. A new product takes what applies, in its own terms (its accent, its icon's subject, its window's size, the parts it has), leaves out what does not, and from then on its own doc is its standard.
 
-The products are Rust and GPUI (Zed's toolkit) with the vendored `gpui-component`. The names in brackets are the helpers in `template/crates/starter-app/src/` that draw each pattern (`choice_pill`, `Motion::segmented`, `Motion::presence`), working in the template's window; a new product made from the template has them. A product on another stack draws the same thing by the same rule and names its own helpers.
+The products are Rust and GPUI (Zed's toolkit) with the vendored `gpui-component`. The names in brackets are the helpers in `template/crates/starter-app/src/` that draw each pattern (`choice_pill`, `Motion::segmented`, `Motion::amount`), working in the template's window; a new product made from the template has them. A product on another stack draws the same thing by the same rule and names its own helpers.
 
 ## Rules
 
@@ -377,7 +377,7 @@ Nothing in a window or on a page appears or disappears from one frame to the nex
 
 ### Timing
 
-Every motion eases with gpui's `ease_out_quint`; on the web the same curve is `cubic-bezier(0.23, 1, 0.32, 1)`.
+Every motion eases with gpui's `ease_out_quint`, but a color and a plate's slide, which take a cubic ease (Traps); on the web the same curve is `cubic-bezier(0.23, 1, 0.32, 1)`.
 
 | What | ms |
 |---|---|
@@ -395,18 +395,19 @@ Every motion eases with gpui's `ease_out_quint`; on the web the same curve is `c
 
 A fade's curve must fit its length: a curve made for a longer fade held the scrollbar at full strength and then cut it.
 
-### Three rules of every pattern
+### Four rules of every pattern
 
 - **The first sight plays nothing.** A folder drawn for the first time, a fold first seen, the window's first draw: nothing moves. A change is played once, from when it changed (a menu's first draw, a presence's change, the new choice of a segmented control), so a control drawn again later does not play its change over.
+- **A motion turned round sets off from where it is seen.** People go back and forth, and a second press comes before the first motion is done. Whatever a press moves both ways is a `widgets::Glide`: its value, where it is going and since when, and `head(to)` starts it from the value it has. Two other ways were in use and both jump. Playing the way back from its start puts the thing at the far end first. Turning the clock back by the time that was left puts it somewhere else on the curve, since `ease_out_quint` has done most of its way in the first quarter of its time: a sidebar turned round there went from almost open to almost shut between two frames.
 - **Going is drawn from what it last showed.** What was closed is kept for the moment of its going (the menu, the card, the row, the line's last words) and drawn once more, taking no click meanwhile.
 - **The room moves with the thing.** The gap under a card, the air over a line, the column's gap around a fold are inside what opens and closes, so what is around it slides and does not jump. A column's gap outlives a box shut to nothing.
 
 ### The patterns
 
-- **A hover and a press.** gpui's `hover` and `group_hover` styles are there or not from one frame to the next, so no product uses them. An element that lights under the pointer lays `widgets::hover_layer(key)` among its children (absolute, an id of its own, a hover listener that takes no press and blocks nothing, so an element whose one hover listener is its tooltip's has it too) and colors itself by `widgets::lit(key)`, which runs from wherever it stood to 0 or 1 over 180 ms, so a pointer passing over turns back with no jump. Where the pointer's wash and a chosen state color the same ground (a tab, a section's row), the two are one ground: a press takes the one into the other. Toki's tab blinked at its press before: its hover wash fell away a frame before its chosen wash rose. What a press turns on or off fades by `Motion::amount`, or `widgets::chosen` in a helper with no view; words a plate leaves go quiet as it goes. `widgets::mix` takes one color to another through how they cover what is under them, so a half clear ink and a whole one meet with nothing darker between them. A window that opens forgets what lit in it last (`widgets::forget_hovers`), and so does a menu that opens.
+- **A hover and a press.** gpui's `hover` and `group_hover` styles are there or not from one frame to the next, so no product uses them. An element that lights under the pointer takes `.lights(key, wash)` (`widgets::Lights`), or by hand lays `widgets::hover_layer(key)` among its children (absolute, a hitbox that takes no press and blocks nothing) and colors itself by `widgets::lit(key)`, which runs from wherever it stood to 0 or 1 over 180 ms, so a pointer passing over turns back with no jump. The key is the thing's own in the whole app: two things of one key light together. Where the pointer's wash and a chosen state color the same ground (a tab, a section's row), the two are one ground (`.lights_or(key, on, wash, held)`): a press takes the one into the other. Toki's tab blinked at its press before: its hover wash fell away a frame before its chosen wash rose. What a press turns on or off fades by `widgets::chosen(key, on)`, its icon and its words with its ground; words a plate leaves go quiet as it goes. Words that are heavier while they are on go from the one weight to the other by `widgets::weighted`, in the heavier one's room, since a weight that changes at once moves everything after it. `widgets::mix` takes one color to another through how they cover what is under them, so a half clear ink and a whole one meet with nothing darker between them. A light lasts as long as its element is drawn: a row scrolled away, or a menu closed under the pointer, is dark when it is seen again.
 - **A menu or a list over the window** comes in rising a few pixels into place as it fades in, and goes out fading where it was.
 - **A sheet over the window** rises as it fades in and fades out where it was. Something that lies over the window with no way out of its own (a rename, a lightbox, a question) fades in once each time it appears and goes at once.
-- **A choice that moves** (a segmented control, a strip's buttons, a row of tabs): one plate slides from the old to the new, placed by sum and never measured, on the same clock the row's widths use so it keeps its tab while they move. Between two tracks a plate fades out of one and into the other: a plate does not leave its track.
+- **A choice that moves** (a segmented control, a strip's buttons, a row of tabs): one plate slides from where it is seen to the new one, placed by sum and never measured, on the same clock the row's widths use so it keeps its tab while they move. **Whatever takes the plate's place in the row is a stop of the same plate**, a button at the row's end too: Sekai's plus is lit while the first page shows, and its plate faded in there as the tab's faded out, which between the two read as a flicker. The wash under the pointer goes as the plate comes, and never at the press: dropped there, the stop stood bare for the frames before the plate arrived. Between two tracks a plate fades out of one and into the other: a plate does not leave its track.
 - **A switch**: the knob slides as the track fills with the accent.
 - **A fold** (what opens under a row, a tool call's body, a thought): the box's height runs up from nothing and back, the content fading with it. The content keeps its own height, cut by the box, and says how tall it is as it is drawn.
 - **A card whose height is its content's** measures itself as it is drawn and takes no room until that is known. Held by its foot, it opens up from the end and closes back to it.
@@ -421,12 +422,12 @@ A fade's curve must fit its length: a curve made for a longer fade held the scro
 
   Looked at part way and not only at its ends: the template's probe holds it there (`STARTER_GO=sidebar=0.5`).
 - **A row that comes or goes in a list**: one that was not there grows in; one that is no longer is drawn a moment more where it stood, shrinking. A row that only changes place is not moved in motion.
-- **Something small that is there or is not** (a bar beside a row, a line under a group, an arrow at a strip's end): `Motion::presence`, asked at every draw, which plays a change and not the first sight, and `Motion::amount`, how far in it stands while it moves. Something whose room stays runs only its opacity.
+- **Something small that is there or is not** (a bar beside a row, a line under a group, an arrow at a strip's end): `Motion::amount`, asked at every draw, how far in it stands while it moves; it plays a change and never the first sight. Something whose room stays runs only its opacity.
 - **A line under a conversation** (the agent at work, waiting, a card left behind) opens up from the composer and closes back, the air over it part of what moves, keyed by the session so a change of tab plays nothing.
 - **A bar in the flow** (a find bar): its height opens with what is under it moving.
 - **A scroll a click starts** (an arrow, "Show", "New messages") runs from where the scroller is, a share of what is left each frame, so it slows onto the place. Never a jump straight to it.
 - **What runs past an edge of a sideways scroller** fades into the ground there, and the fade comes and goes with there being more that way. What is cut says so and can be reached.
-- **Each page's content fades in** when it arrives, keyed on the page; a section's name fades with its page; a window changing its language fades into the new one.
+- **Each page's content fades in** when it arrives, keyed on the page, and once: what a tab goes back to is there at once, off a clock the content keeps (`with_animation` starts over whenever it was not drawn the frame before, so every change of tab blinked through an empty page); a section's name fades with its page; a window changing its language fades into the new one.
 - **A notice** fades in where it stands and fades out after eight seconds; nothing around it moves. A note beside a row's name does the same after six (`passing`).
 - **A card on a site rises** as it comes into view, once; a figure winds under the pointer and follows on a spring, a little past and back, and goes to rest when the pointer leaves, asking for a frame only while it moves.
 
@@ -435,6 +436,8 @@ A fade's curve must fit its length: a curve made for a longer fade held the scro
 So that it never blinks (Rules, A motion keeps no id). A thing that comes and goes asks `Motion::amount(key, on, cx)` at every draw: how far in it stands while it moves, eased, from 0 to 1, and nothing at rest; the first sight plays nothing. That value goes on the thing itself (`opacity`, `h`, `top`) or on a box with no id around it, and `widgets::next_frame()` goes in it while the value is there, so the window keeps drawing until the motion is done; `next_frame` asks for the next frame the way `with_animation` does, and asks for nothing once it is not drawn. A motion with a clock of its own reads that clock the same way: a menu from its first draw (`Menu::born`) and its close (`Menus::gone`), a language from when it was chosen (`Shell::lang_at`). At rest the box is left out or drawn plain: with no id, whether it is there changes nothing inside.
 
 Wrong, and both blink: `match moving { Some(..) => el.with_animation(id, ..), None => el }`, which gives everything inside new ids as the motion ends; and an id that carries the state (`format!("{key}-{open}")`, `(key, serial)` around rows), which does it as the motion starts. To check one, print its value at each frame through the change and after it: it runs once from where it was to where it goes and stays there, and nothing asks for frames once it is still.
+
+**Caught before a person sees it.** A picture of either end is right in every one of these faults, so nobody who checks the ends finds them. Two checks do. `cargo test` reads the window's sources and fails at the line where a `hover` or `group_hover` style, a `repeat`, or a clock with its own arithmetic is written, and says what to use (`nothing_blinks_by_the_way_it_is_written`, in `widgets.rs`); beside it, tests turn a `Glide` and a plate round part way and hold them to where they were seen. And a control a person can press back and forth is looked at part way: there, back, and turned round before it arrives, in frames 1, 30, 60, 100, 160 and 260 ms after the press (`docs/probing.md`, A motion in frames).
 
 ### No pause at the end
 
@@ -467,7 +470,7 @@ A page's content changing (the content is the thing, and a cross-fade of two lon
 
 ### Traps
 
-- A hover style that changes the text's color is set whatever state the element is in, never under a `when`: gpui keeps the "over" flag only while a hover style is set, and a segment came back to rest lit.
+- Two copies of a word at half strength, one over the other, are paler than either: a cross-fade of two weights dims the word on its way. One of the two stays whole at every moment (`widgets::weighted`).
 - A measuring `canvas` laid over an element is `.absolute().inset_0()`; with `.size_full()` alone it stands after the element in the flow.
 - A wrapper that clips a track let out with its tab has no id (Rules, A motion keeps no id): an animation's box, taken off once the track was out, made the plate under it a new element, and the plate played its move again.
 - gpui holds an inactive window's animations to 30 frames a second to save energy. A window that animates while never active (a list over every other app, which must not take the keyboard from the app in front) opts out with `inactive_frame_interval: None` on its `WindowOptions`; at 30 a 150 ms slide was a jump with one smeared frame.
@@ -476,6 +479,15 @@ A page's content changing (the content is the thing, and a cross-fade of two lon
 - A transition is placed by time, its start against now (gpui's `with_animation`, or `Motion::amount` and a clock of the product's own, with `widgets::next_frame`), never moved a step at each frame drawn: a list did that first and the slide was rough. A motion that repeats runs on the window's clock (Frames).
 - A sheet on a scrim that closes at a click occludes (`.occlude()` on the sheet, not only on the scrim): gpui counts a click where the press and the release are both in an element's bounds, and a scrim's bounds take its sheet in, so a press in the sheet let go outside it closed the sheet.
 - A click the window swallows ends the toolkit's text drag (`swallow_click`): the selection layer begins a drag on every left press and ends it on the release, and a handler that stops the release leaves every later move extending a selection.
+
+### Moving a product to it
+
+1. Copy the lights and the clocks from the template's `widgets.rs` (`Light`, `lit`, `chosen`, `strength`, `ground`, `hover_layer`, `Lights`, `mix`, `weighted`, `Glide`, `eased`, `run`, `next_frame`, `Motion`) and its three tests: `a_glide_turns_round_with_no_jump`, `a_plate_turns_round_with_no_jump` and `nothing_blinks_by_the_way_it_is_written`. The last lets clocks be written in `src/widgets.rs` alone; a product that keeps its controls in another file names that file there.
+2. Run the last test. It fails with a line for every place to change, and that list is the work.
+3. Each `hover` and `group_hover` style becomes `lights` or `lights_or`, or `hover_layer` and `lit` where an icon or a word changes with the ground.
+4. `presence`, `progress` and `amount_of` go, and what asked them asks `Motion::amount`. A sidebar, a panel, a switch and a segmented control's plate each run on a `Glide`.
+5. Read every `with_animation` by hand, which the test does not look at: it plays again whenever its element was not drawn the frame before, so a page or a file blinks each time it is come back to. It stays only on what is new each time it is drawn.
+6. Add the `wait=` and `shot=` steps to the product's probe and copy `scripts/film.R`, then look at each control that can be pressed back and forth in frames: there, back, and turned round part way, in both appearances (the template's `docs/probing.md`, A motion in frames).
 
 ## Languages
 

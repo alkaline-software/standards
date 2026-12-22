@@ -18,6 +18,7 @@ use gpui::prelude::FluentBuilder as _;
 use gpui::*;
 use gpui_component::{h_flex, v_flex, ActiveTheme as _, Icon, Sizable as _};
 
+use crate::widgets::Lights as _;
 use crate::widgets::{swallow_click, MENU_IN, MENU_OUT};
 
 /// One line of a menu.
@@ -60,8 +61,6 @@ pub struct Menus {
 
 impl Menus {
     pub fn show(&mut self, what: &'static str, at: Point<Pixels>, entries: Vec<Entry>) {
-        // Its rows are dark, whatever lit in the last one.
-        crate::widgets::forget_hovers("menu-");
         self.open = Some(Menu { what, at, least: None, entries, born: Default::default() });
     }
 
@@ -118,7 +117,6 @@ fn card<V: 'static>(m: &Menu, going: Option<Duration>, pick: std::rc::Rc<dyn Fn(
         Entry::Choice { id, icon, label, picture, chosen } => {
             let pick = pick.clone();
             let id2 = id.clone();
-            let hover = format!("menu-{what}-{id}");
             h_flex()
                 .id(ElementId::Name(format!("menu-{what}-{id}").into()))
                 .h(px(28.))
@@ -132,8 +130,8 @@ fn card<V: 'static>(m: &Menu, going: Option<Duration>, pick: std::rc::Rc<dyn Fn(
                 // In the dark appearance the palette's hover is a shade off
                 // the card and cannot be seen: a wash of the ink is.
                 .relative()
-                .bg(theme.foreground.opacity(0.07 * crate::widgets::lit(&hover).0))
-                .when(going.is_none(), |d| d.child(crate::widgets::hover_layer(hover.clone())))
+                // On a menu going too, so the row pressed goes as it was.
+                .lights(format!("menu-{what}-{id}"), theme.foreground.opacity(0.07))
                 .map(|d| if picture { d.child(img(icon).w(px(17.)).h(px(12.)).flex_shrink_0()) } else { d.child(Icon::default().path(icon).with_size(px(15.)).text_color(theme.muted_foreground)) })
                 .child(div().flex_1().child(label))
                 .when(chosen, |d| d.child(Icon::default().path("icons/check.svg").with_size(px(14.)).text_color(theme.primary)))
@@ -167,8 +165,8 @@ fn card<V: 'static>(m: &Menu, going: Option<Duration>, pick: std::rc::Rc<dyn Fn(
                 m.born.set(Some(now));
                 now
             });
-            let run = (born.elapsed().as_secs_f32() / MENU_IN.as_secs_f32()).min(1.);
-            (run, -4. * (1. - ease_out_quint()(run)), run < 1.)
+            let (t, moving) = crate::widgets::run(born, MENU_IN);
+            (t, -4. * (1. - t), moving)
         }
         Some(gone) => {
             let left = 1. - (gone.as_secs_f32() / MENU_OUT.as_secs_f32()).min(1.);
