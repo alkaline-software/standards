@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/starter-core", "crates/starter-app"]
+members = ["crates/starter-core", "crates/starter-app", "crates/file-browser"]
 # The vendored crates are workspaces of their own; see each UPSTREAM.md.
 exclude = ["vendor"]
 
@@ -34,6 +34,11 @@ gpui-component = { path = "vendor/gpui-component/crates/ui" }
 gpui-base = { path = "vendor/gpui-component/crates/base" }
 gpui-component-macros = { path = "vendor/gpui-component/crates/macros" }
 gpui-component-assets = { path = "vendor/gpui-component/crates/assets" }
+
+# gpui itself, for where a line may break and how it is measured
+# (vendor/gpui/UPSTREAM.md).
+[patch."https://github.com/zed-industries/zed"]
+gpui = { path = "vendor/gpui/crates/gpui" }
 
 # The Objective-C blocks crate under gpui's Mac backend, changed so a
 # future Rust still compiles it without a word (vendor/block/UPSTREAM.md).

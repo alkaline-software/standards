@@ -14,6 +14,7 @@ How an Alkaline Software product is built, run while it is made, and released on
 - **Nothing personal is in the repository.** The scripts find the signing identity in the keychain and the notary credential in a keychain profile, or take them from the environment; CI signs ad-hoc unless secrets are set.
 - **The Mac images on a release are signed with the Developer ID, notarized and stapled.** CI's ad-hoc ones are replaced by the signer's before the draft is published; a release published with ad-hoc images is one macOS refuses after an update.
 - **A release ends with nothing compiled left.** `target/` and `dist/` are deleted (`scripts/release-clean.sh`), the installed copy is the only bundle on the disk, and the dev build hands over to it.
+- **A tool installed for the work stays if the work will want it again.** A toolchain, a command, a package or a browser fetched to build, test or measure is left in place when a later session would fetch it again, and what it is for and how it is had is written in the doc whose step needs it. What is taken away is what served once: a second copy of a tool already here, a toolchain another project's own files asked for and no product builds with, a scratch checkout. The reply says what was installed and what was left.
 - **One copy of a menu bar app runs at a time.** A copy opened while another runs, release or dev, asks it to quit and makes it a few seconds on; the one opened last stays. Two would each take the key.
 
 ## The assets

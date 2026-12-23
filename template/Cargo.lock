@@ -1770,6 +1770,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "file-browser"
+version = "0.1.0"
+dependencies = [
+ "block2 0.6.2",
+ "chrono",
+ "futures",
+ "gpui",
+ "gpui-base",
+ "gpui-component",
+ "objc2 0.6.4",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "raw-window-handle",
+ "serde",
+ "serde_json",
+ "usvg 0.46.0",
+]
+
+[[package]]
 name = "filedescriptor"
 version = "0.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2277,7 +2296,6 @@ dependencies = [
 [[package]]
 name = "gpui"
 version = "0.2.2"
-source = "git+https://github.com/zed-industries/zed#0eda7703f6c88aa08a25c1d2105ff1ca46f775d4"
 dependencies = [
  "accesskit",
  "anyhow",
@@ -2332,6 +2350,7 @@ dependencies = [
  "taffy",
  "thiserror 2.0.21",
  "ttf-parser",
+ "unicode-width",
  "url",
  "usvg 0.46.0",
  "util_macros",
