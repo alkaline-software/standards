@@ -1779,6 +1779,7 @@ dependencies = [
  "gpui",
  "gpui-base",
  "gpui-component",
+ "icons",
  "objc2 0.6.4",
  "objc2-app-kit 0.3.2",
  "objc2-foundation 0.3.2",
@@ -3013,6 +3014,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f31827a206f56af32e590ba56d5d2d085f558508192593743f16b2306495269f"
 dependencies = [
  "cc",
+]
+
+[[package]]
+name = "icons"
+version = "0.1.0"
+dependencies = [
+ "gpui",
+ "rust-embed",
+ "serde",
+ "serde_json",
+ "usvg 0.46.0",
 ]
 
 [[package]]
@@ -6242,6 +6254,7 @@ dependencies = [
  "gpui-component",
  "gpui-component-assets",
  "gpui_platform",
+ "icons",
  "memmap2",
  "objc2 0.6.4",
  "objc2-app-kit 0.3.2",

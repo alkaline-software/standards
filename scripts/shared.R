@@ -17,7 +17,8 @@ flag <- if (length(args) && startsWith(args[1], "--")) args[1] else ""
 products <- if (nzchar(flag)) args[-1] else args
 if (!flag %in% c("", "--give", "--take") || !length(products) || (flag == "--take" && length(products) != 1)) stop("shared: see the head of scripts/shared.R", call. = FALSE)
 
-shared <- c("file-browser")
+# In the order a product takes them: the file browser rests on the icons.
+shared <- c("icons", "file-browser")
 
 files_of <- function(dir) sort(setdiff(list.files(dir, recursive = TRUE, all.files = TRUE), list.files(dir, pattern = "^\\.DS_Store$", recursive = TRUE, all.files = TRUE)))
 same <- function(a, b) identical(unname(tools::md5sum(a)), unname(tools::md5sum(b)))

@@ -3,7 +3,7 @@
 The dev build, the relaunch after a change, and the clean-up after a release.
 
 ```
-cargo test -p starter-core -p starter-app
+cargo test -p starter-core -p starter-app -p file-browser -p icons
 cargo build -p starter-app && scripts/dev-app.sh
 ```
 

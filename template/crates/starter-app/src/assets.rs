@@ -1,16 +1,14 @@
-//! The pictures the window draws, over the set gpui-component ships.
+//! The pictures the window draws, from three places in turn.
 //!
 //! `Icon::new(IconName::…)` and `Icon::default().path(…)` resolve through
-//! the app's `AssetSource`, and this one answers first for every file it
-//! carries, then hands the rest to the toolkit's own set:
+//! the app's `AssetSource`, and this one asks:
 //!
-//! - `icons/`: Tabler's outline icons (MIT, `TABLER-LICENSE` beside them),
-//!   each under the name the toolkit asks for (`close.svg` is Tabler's
-//!   `x`), so the icons the toolkit draws by itself are Tabler's too; the
-//!   ones drawn here in Tabler's hand (`file-plus.svg`, the flags); and
-//!   nothing else.
-//! - `icon/`: the app's own icon at each size `scripts/make-icon.sh` writes.
-//! - `catppuccin/`: a file tree's icons (`file_icons.rs`).
+//! - what the product carries itself, in `assets/`: `icon/`, the app's own
+//!   icon at each size `scripts/make-icon.sh` writes, and `icons/`, what it
+//!   alone draws or draws its own way, at the path it stands in for (there
+//!   is none in the sample);
+//! - the studio's icons (`icons`), the same in every product;
+//! - the toolkit's own set.
 //!
 //! The folders are built in whole, so a file put there is served: no list
 //! to keep beside them.
@@ -23,21 +21,21 @@ use gpui::{AssetSource, Result, SharedString};
 #[folder = "assets"]
 #[include = "icons/**"]
 #[include = "icon/*.png"]
-#[include = "catppuccin/**"]
 pub struct Own;
 
 pub struct Assets;
 
 impl AssetSource for Assets {
     fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
-        if let Some(f) = Own::get(path) {
-            return Ok(Some(f.data));
+        if let Some(own) = Own::get(path).map(|f| f.data).or_else(|| icons::load(path)) {
+            return Ok(Some(own));
         }
         gpui_component_assets::Assets.load(path)
     }
 
     fn list(&self, path: &str) -> Result<Vec<SharedString>> {
         let mut v = gpui_component_assets::Assets.list(path)?;
+        v.extend(icons::list(path));
         v.extend(Own::iter().filter(|p| p.starts_with(path)).map(|p| SharedString::from(p.into_owned())));
         Ok(v)
     }
@@ -51,18 +49,15 @@ mod tests {
     /// draws nothing, and nothing says so.
     #[test]
     fn every_named_icon_is_carried() {
-        let sources = [include_str!("main.rs"), include_str!("widgets.rs"), include_str!("shell.rs"), include_str!("settings.rs"), include_str!("menu.rs"), include_str!("i18n.rs")];
-        let mut missing = Vec::new();
-        for src in sources {
-            for (at, _) in src.match_indices("\"icons/") {
-                let rest = &src[at + 1..];
-                let path = &rest[..rest.find('"').unwrap_or(0)];
-                if path.ends_with(".svg") && Own::get(path).is_none() {
-                    missing.push(path.to_string());
-                }
-            }
-        }
-        assert!(missing.is_empty(), "not in assets/: {missing:?}");
+        let missing = icons::missing(concat!(env!("CARGO_MANIFEST_DIR"), "/src"), |path| Assets.load(path).ok().flatten().is_some());
+        assert!(missing.is_empty(), "carried by nothing: {missing:?}");
+    }
+
+    /// What the toolkit draws by itself is of the studio's set too.
+    #[test]
+    fn the_toolkits_icons_are_the_studios() {
+        let theirs: Vec<_> = gpui_component_assets::Assets.list("icons/").unwrap().into_iter().filter(|p| p.ends_with(".svg") && icons::load(p).is_none()).collect();
+        assert!(theirs.is_empty(), "the toolkit's own: {theirs:?}");
     }
 
     #[test]

@@ -106,27 +106,32 @@ Faces, each with one job:
 
 ## Icons in the window
 
-### Tabler for the window
+The studio's icons are one set, a crate every product has the same copy of (`icons`, `docs/components.md`): Kubai's (icons.kubai.design, MIT), and in its hand the ones it has none of. No call site names Kubai.
 
-- **Tabler's outline icons** (tabler.io/icons), from the `@tabler/icons` package (`icons/outline/<name>.svg`, and `icons/filled` for the few that are filled), MIT, with `TABLER-LICENSE` beside them. Drawn with a stroke of 1.75 where Tabler's own is 2: at the sizes a window uses, 2 reads heavy. Phosphor's were tried; their corners read as sharp.
-- **Each file is under the name the toolkit asks for.** gpui-component ships Lucide's and asks for each by file name (`IconName::Close` is `icons/close.svg`), and the product's asset source answers for a path before the toolkit's own set does. So `assets/icons/` holds a Tabler icon under each toolkit name (`close.svg` is Tabler's `x`, `bot.svg` its `robot-face`), and the icons the toolkit draws by itself change too. Each is written on one line without Tabler's empty bounding path. The folder is built into the app whole (`assets.rs`, by rust-embed), so a file put there is served with no list to keep, and a test fails on an icon named in the code and not carried: one that is not there draws nothing, and nothing says so. No call site names Tabler.
-- **Two of Tabler's put together** are still Tabler's: a New File icon is the sheet of one and the plus of another, so New File and New Folder carry the plus in one place.
+### Which style where
 
-### Catppuccin for files
+| Where | Style | Color |
+|---|---|---|
+| A tool, a menu, a button | lines, 1.75 wide on 24 units | the ink around it |
+| A switch while it is on | the same filled in | the accent or the ink |
+| A file or a folder in a list, a tab, a row, at 14 to 22 points | two tones | one color, whole in its details and at 36% in its body |
+| A page or a card with one thing to say, from 32 points up | layered, with light and shade | amber for what waits on the person, red for what went wrong, blue for the rest |
 
-- **A file or a folder in a tree** wears Catppuccin's icon for its kind (the VS Code icon theme, `catppuccin-vsc-icons`, MIT, copied from the extension's `dist/`): Latte in the light appearance, Mocha in the dark, with the theme's table cut down to what is used, in `assets/catppuccin/`. Looked up by the whole file name, then the extensions from the longest, a folder by its name, open or closed. It is drawn with `file_browser::icon`, at the pixels it takes on the screen it is on: gpui draws an SVG given to `img` once, at twice the size the file says it is, and stretches that, so an icon of 16 points shown at 22 was soft.
-- An icon of this set has its own colors, so it is drawn as a picture (`img`), not as the one-color `Icon`.
-- A newer release of the theme is copied over the folder, and the product's own icons and table lines are put back after it.
+- **One style for each use.** Layered at 16 points is a blur, and lines at 72 are thin.
+- **Every kind of file has an icon of its own.** A known language wears its mark; what a file holds (a table, a picture, a lock) wears Kubai's own; the rest wear two or three letters on a plate. A blank page says nothing, and a list of them is a list of names. Looked up by the whole file name, then the extensions from the longest, a folder by its name, open or shut.
+- **A badge at the lower right says what is special about a file, and what a folder is for**: macros, a template, a lock. An ordinary one has none. Folders are one blue, so they stand apart from the files.
+- **An icon moves when something happens, and once.** A button that does something moves its icon as the pointer comes to any part of it (`widgets::lively`); a switch as it is turned (`widgets::turned`). Tools (bold, an alignment) and the files in tabs and lists stay still: a pointer on its way across would set a dozen going. Nothing moves for a person who asked for less motion.
+- **A file's icon is drawn at the pixels it takes** (`icons::icon`), as a picture, since it has colors of its own. gpui draws an SVG given to `img` once, at twice the size the file says it is, and stretches that, so an icon of 16 points shown at 22 was soft.
+- **Each of the window's is under the name the toolkit asks for.** gpui-component asks for its icons by file name (`IconName::Close` is `icons/close.svg`), and the product's asset source answers for a path before the toolkit does, so what the toolkit draws by itself is of the set too. A test fails on an icon named in the code and carried by nothing: one that is not there draws nothing, and nothing says so.
 
-### Drawing one that neither set has
+### Drawing one that is not there
 
-When neither Tabler nor Catppuccin has the icon a thing needs, it is drawn by hand, in the product's `assets/`:
-
-- **After the thing's own mark, in the hand of the set it stands among**: Tabler's 24-unit box, its line, round ends and 1.75 stroke in the window; Catppuccin's 16-pixel line and fills in a file tree. The template's Quarto icon (`assets/catppuccin/*/quarto.svg`) is Quarto's circle of four quarters drawn as Catppuccin draws, each quarter with a light fill: the line alone read as a wheel, the fill alone stood heavier than its neighbors.
-- **Two colors at most, and one is better**, with an accent that fits what it is (a Quarto file takes Markdown's, since it is markdown and more). A mark the window already colors wears that color: an agent's its own.
-- **A mark that only looks like the thing is not enough.** Quarto's first, two quarters filled in a ring, read as BMW's.
+- **What any product could use goes into the set**, in the template's crate, by the tables in `crates/icons/draw/` (`docs/components.md`). **What one product alone has** (its page's drawing, the parts of its weather, the shapes of its windows) is drawn by the same scripts from tables of its own, into its own assets.
+- **In the hand of the set.** The window's: 24 units, lines of 1.75 with round ends, corners of 4 or 5. A file's: 16 units, one color, its details dark and its body light, and no line around it.
+- **After the thing's own mark**, where it has one. A mark that only looks like the thing is not enough: Quarto's first, two quarters filled in a ring, read as BMW's.
+- **A direction is checked against the word beside it**: rotate, flip, sort, import and export have each been drawn the wrong way round.
 - **A config file keeps its format's icon** (`_quarto.yml` is YAML's); a name gets a mark of its own only where the file is a kind of its own (`README.md`, `AGENTS.md`).
-- It is added to the set's table under its names, and the product's doc says it is its own.
+- **Two things in one list never wear the same letters**: Jsonnet's plate said JS beside JavaScript's.
 
 ### Others
 
@@ -363,7 +368,7 @@ For a product that lives in the menu bar, and for one with a window of its own t
 - **The item** is at the menu bar's right: a template image that says what the product is at a glance (The app icon, The menu bar's image), 18 pt, drawn at 1x and 2x, which the system tints for the light bar, the dark one and the highlighted state. Where two parts of it cross, the one behind is cut back by a gap (an SVG mask), since one ink merges what overlaps; a state the item shows (a window open from it) is the same drawing turned inside out, what was solid cut and what was cut solid, so the item changes and nothing in it moves.
 - **A left click opens the settings** where they were left; a right click, or Control and a click, shows the menu. The person can swap the two clicks and can hide the item; both change at once. Opened again from Finder or Spotlight while running, the app shows the settings, which is the way back with the item hidden. The system says it was opened again only to an app it sees with no window open (gpui's `on_reopen` hears it only then), so a window of the app's own drawn over everything (a footprint, a frame round the screen) is ordered out once it has faded, never kept ordered in at no opacity: kept there, the app opened again showed nothing, and a person with the item hidden had no way back.
 - **The menu is the system's own**, never one drawn by the app: the settings' sections in the rail's order with the rail's icons, a line between the sections and Updates and About, another before Quit. The item has no menu set on it, or the system would show it for either click: the button sends both clicks to a target, which opens the settings or sets the menu, clicks the button and takes the menu off again once it closes.
-- **Its icons are the window's Tabler SVGs** rendered at one and two pixels a point into template images, so the system tints them for the light, the dark and the highlighted line. An app built on the macOS 27 SDK has its menus' images hidden unless each item asks for its own (`preferredImageVisibility`); without that the menu shows names alone.
+- **Its icons are the window's SVGs** rendered at one and two pixels a point into template images, so the system tints them for the light, the dark and the highlighted line. An app built on the macOS 27 SDK has its menus' images hidden unless each item asks for its own (`preferredImageVisibility`); without that the menu shows names alone.
 - **The menu is named again** when the window's language changes.
 - **Launch at login** is the system's to keep (`SMAppService`): read from the system when the window opens or comes back, never written to the settings. The person may turn it off in Login Items. A refusal sets the switch back and passes as a press's note does (Rules, A press moves nothing).
 - **Permissions** are asked when the person presses Allow, never on a timer, each row saying whether it is given and the one thing to do when it is not. When the system's question or System Settings are done, the settings come back in front, where the next permission is. Whether a permission is given is whether the thing it allows can be done (the tap made), tried after the press and at each change the system reports: `AXIsProcessTrusted` answers a running process with its launch-time value. For Accessibility, Allow first forgets the entry the system keeps for the app (`tccutil reset`): the system binds a grant to the signature, and an entry made for an earlier copy signed otherwise shows as on and counts for nothing.

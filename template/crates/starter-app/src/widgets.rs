@@ -14,7 +14,7 @@
 //! The timings are the studio's (the standards' `docs/design.md`,
 //! Motion, Timing), and every motion eases with `ease_out_quint`.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
@@ -213,26 +213,97 @@ impl Flyout {
 struct Light {
     hover: Glide,
     on: Option<Glide>,
+    /// When its icon set off, and how long it moves (`lively`).
+    plays: Option<(Instant, Duration)>,
+    /// The icon asked for last, whose motion a pointer coming to it starts.
+    icon: &'static str,
+    /// Whether the switch it is stood on when it was drawn last (`turned`).
+    was: Option<bool>,
     /// How many layers of it are drawn (`Drawn`).
     drawn: usize,
 }
 
+impl Light {
+    /// Its icon sets off, unless it is still under way.
+    fn play(&mut self) {
+        if let Some(len) = icons::moving::length(self.icon).filter(|_| !self.playing()) {
+            self.plays = Some((Instant::now(), len));
+        }
+    }
+
+    fn playing(&self) -> bool {
+        self.plays.is_some_and(|(at, len)| at.elapsed() < len)
+    }
+
+    fn shown(&self) -> SharedString {
+        match self.plays {
+            Some((at, _)) => icons::moving::at(self.icon, at.elapsed()),
+            None => self.icon.into(),
+        }
+    }
+}
+
 impl Default for Light {
     fn default() -> Self {
-        Self { hover: Glide::rest(0., HOVER).soft(), on: None, drawn: 0 }
+        Self { hover: Glide::rest(0., HOVER).soft(), on: None, plays: None, icon: "", was: None, drawn: 0 }
     }
 }
 
 thread_local! {
-    /// Everything that lights, by its key, for as long as it is drawn.
-    static LIGHTS: RefCell<HashMap<SharedString, Light>> = RefCell::default();
+    /// Everything that lights, by its window and its key, for as long as it
+    /// is drawn.
+    static LIGHTS: RefCell<HashMap<u64, HashMap<SharedString, Light>>> = RefCell::default();
+    /// The window being drawn.
+    static HERE: Cell<u64> = const { Cell::new(0) };
+    /// Whether the person asked for less motion.
+    static STILL: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Said by each window's root as it begins to draw: one thing has one key
+/// in every window, and lights in the one the pointer is in.
+pub fn drawing(window: &Window, cx: &App) {
+    STILL.set(cx.reduce_motion());
+    HERE.set(window.window_handle().window_id().as_u64());
 }
 
 /// How lit something under the pointer stands, from 0 to 1. It comes and
 /// goes over `HOVER` from wherever it stood, so a pointer that passes over
 /// turns back with no jump.
 pub fn lit(key: &str) -> f32 {
-    LIGHTS.with(|l| l.borrow().get(key).map_or(0., |l| l.hover.now()))
+    LIGHTS.with(|l| l.borrow().get(&HERE.get()).and_then(|l| l.get(key)).map_or(0., |l| l.hover.now()))
+}
+
+/// The icon of a button that does something when pressed: it moves once as
+/// the pointer comes to the button, all of which starts it. Asked at every
+/// draw, before the `hover_layer` of the same key, which asks for the
+/// frames.
+pub fn lively(key: &str, icon: &'static str) -> SharedString {
+    with_light(key, |l| {
+        l.icon = icon;
+        l.shown()
+    })
+}
+
+/// The icon of a switch: filled while it is on, and moving once as it is
+/// turned. The first sight plays nothing.
+pub fn turned(key: &str, icon: &'static str, on: bool) -> SharedString {
+    with_light(key, |l| {
+        let turned = l.was.replace(on).is_some_and(|was| was != on);
+        let worn = icons::moving::worn(icon, on);
+        // A pointer passing over leaves a switch be.
+        l.icon = worn;
+        if turned && !STILL.get() {
+            l.plays = None;
+            l.play();
+        }
+        let shown = l.shown();
+        l.icon = "";
+        if l.playing() { shown } else { worn.into() }
+    })
+}
+
+fn with_light<T>(key: &str, then: impl FnOnce(&mut Light) -> T) -> T {
+    LIGHTS.with(|l| then(l.borrow_mut().entry(HERE.get()).or_default().entry(key.to_string().into()).or_default()))
 }
 
 /// How far on something stands, from 0 to 1: a tool, a row chosen, the
@@ -247,7 +318,7 @@ pub fn chosen(key: &str, on: bool) -> f32 {
 pub fn strength(key: &str, to: f32) -> f32 {
     LIGHTS.with(|l| {
         let mut all = l.borrow_mut();
-        let on = all.entry(key.to_string().into()).or_default().on.get_or_insert(Glide::rest(to, HOVER).soft());
+        let on = all.entry(HERE.get()).or_default().entry(key.to_string().into()).or_default().on.get_or_insert(Glide::rest(to, HOVER).soft());
         on.head(to);
         on.now()
     })
@@ -263,12 +334,12 @@ pub fn ground(key: &str, on: bool, wash: Hsla, held: Hsla) -> Hsla {
 /// element and dropped the frame the element is no longer drawn: a row
 /// scrolled away or a menu closed under the pointer is dark when it is
 /// seen again.
-struct Drawn(SharedString);
+struct Drawn(u64, SharedString);
 
 impl Drawn {
-    fn new(key: SharedString) -> Self {
-        LIGHTS.with(|l| l.borrow_mut().entry(key.clone()).or_default().drawn += 1);
-        Self(key)
+    fn new(here: u64, key: SharedString) -> Self {
+        LIGHTS.with(|l| l.borrow_mut().entry(here).or_default().entry(key.clone()).or_default().drawn += 1);
+        Self(here, key)
     }
 }
 
@@ -276,12 +347,16 @@ impl Drop for Drawn {
     fn drop(&mut self) {
         // The app may be on its way out, and the lights gone before it.
         let _ = LIGHTS.try_with(|l| {
-            let mut all = l.borrow_mut();
-            if let Some(light) = all.get_mut(&self.0) {
+            let mut windows = l.borrow_mut();
+            let Some(all) = windows.get_mut(&self.0) else { return };
+            if let Some(light) = all.get_mut(&self.1) {
                 light.drawn = light.drawn.saturating_sub(1);
                 if light.drawn == 0 {
-                    all.remove(&self.0);
+                    all.remove(&self.1);
                 }
+            }
+            if all.is_empty() {
+                windows.remove(&self.0);
             }
         });
     }
@@ -290,16 +365,17 @@ impl Drop for Drawn {
 /// A layer under an element's own children that hears the pointer come and
 /// go, for `lit`: a hover's ground fades in and out with it, where gpui's
 /// `hover` style is there or not from one frame to the next. It takes no
-/// press and blocks nothing. The key is the thing's own in the whole app:
-/// two things of one key light together. A press held leaves it lit.
+/// press and blocks nothing. The key is the thing's own in its window: two
+/// things of one key light together. A press held leaves it lit.
 pub fn hover_layer(key: impl Into<SharedString>) -> AnyElement {
     let key: SharedString = key.into();
-    let moving = LIGHTS.with(|l| l.borrow().get(&key).is_some_and(|l| !l.hover.done() || l.on.is_some_and(|on| !on.done())));
+    let here = HERE.get();
+    let moving = LIGHTS.with(|l| l.borrow().get(&here).and_then(|l| l.get(&key)).is_some_and(|l| !l.hover.done() || l.playing() || l.on.is_some_and(|on| !on.done())));
     let held = key.clone();
     let layer = canvas(
         move |bounds, window, _| {
             window.with_global_id(ElementId::Name(format!("hover-{held}").into()), |id, window| {
-                window.with_element_state(id, |drawn: Option<Drawn>, _| ((), drawn.unwrap_or_else(|| Drawn::new(held.clone()))))
+                window.with_element_state(id, |drawn: Option<Drawn>, _| ((), drawn.unwrap_or_else(|| Drawn::new(here, held.clone()))))
             });
             window.insert_hitbox(bounds, HitboxBehavior::Normal)
         },
@@ -308,9 +384,12 @@ pub fn hover_layer(key: impl Into<SharedString>) -> AnyElement {
             let turn = move |on: bool| {
                 LIGHTS.with(|l| {
                     let mut all = l.borrow_mut();
-                    let Some(light) = all.get_mut(&key) else { return false };
+                    let Some(light) = all.get_mut(&here).and_then(|l| l.get_mut(&key)) else { return false };
                     let was = light.hover.to();
                     light.hover.head(if on { 1. } else { 0. });
+                    if on && was < 0.5 && !STILL.get() {
+                        light.play();
+                    }
                     was != light.hover.to()
                 })
             };
@@ -416,6 +495,7 @@ pub fn choice_pill(id: impl Into<ElementId>, icon: &'static str, label: impl Int
     };
     let id: ElementId = id.into();
     let key = format!("pill-{id}");
+    let icon = if off { icon.into() } else { lively(&key, icon) };
     let lit = if off { 0. } else { lit(&key) };
     let (ground, edge) = match kind {
         Press::Danger => ((lit > 0.).then(|| theme.danger.opacity(0.1 * lit)), theme.danger.opacity(0.35)),
@@ -812,7 +892,7 @@ impl Motion {
                     press(this, window, cx);
                 }))
             })
-            .child(Icon::default().path(icon).with_size(px(15.)))
+            .child(Icon::default().path(turned(&format!("strip-{id}"), icon, on && live)).with_size(px(15.)))
             .when(line > 0., |d| d.child(div().absolute().bottom(px(1.)).left(px((SIDE - line) / 2.)).w(px(line)).h(px(2.)).rounded(px(1.)).bg(theme.primary)))
             .when(fading.is_some() || drawing.is_some(), |d| d.child(next_frame()))
             .into_any_element()
@@ -904,6 +984,9 @@ impl Motion {
                 let on = on.clone();
                 let light = format!("seg-{control}-{key}");
                 let there = chosen(&light, active);
+                // The one come to moves; the one left does not.
+                let turning = turned(&light, icon, active);
+                let icon = if active { turning } else { icon.into() };
                 let quiet = mix(theme.muted_foreground, theme.foreground, lit(&light));
                 h_flex()
                     .id(SharedString::from(format!("{control}-{key}")))

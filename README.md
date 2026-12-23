@@ -4,7 +4,7 @@ The standards the studio's products are built to: ten documents under `docs/`, `
 
 | File | What it holds |
 |---|---|
-| [`docs/design.md`](docs/design.md) | everything a person sees: the palette, the accents and code's inks, the faces, the icons (Tabler, Catppuccin, and drawing one neither has), the app icon and how it is made, the window, its settings, controls and scrollers, the menu bar, motion and frames, languages, how a change is checked |
+| [`docs/design.md`](docs/design.md) | everything a person sees: the palette, the accents and code's inks, the faces, the icons (which style where, and drawing one that is not there), the app icon and how it is made, the window, its settings, controls and scrollers, the menu bar, motion and frames, languages, how a change is checked |
 | [`docs/structure.md`](docs/structure.md) | how a product is put together: Rust and GPUI, the core and app crates, the vendored toolkit, the repository's folders, what each file of the app does, probing from a script |
 | [`docs/platforms.md`](docs/platforms.md) | macOS, Windows and Linux, each on Intel and ARM: what each system needs, what is gated, the installers, checking off a Mac |
 | [`docs/ios.md`](docs/ios.md) | what an iPhone and an iPad add, for a product that goes to the App Store for them |
@@ -42,7 +42,7 @@ copies `template/` to a folder of its own and renames every name Starter has. Th
 
 ```
 cd template
-cargo test -p starter-core -p starter-app
+cargo test --locked -p starter-core -p starter-app -p file-browser -p icons
 cargo build -p starter-app && STARTER_HOME=/tmp/starter ./target/debug/Starter
 ```
 

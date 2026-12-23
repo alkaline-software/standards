@@ -30,8 +30,8 @@ cd "$dest"
 find . -depth -name '*starter*' ! -path './vendor/*' | while read -r p; do
     mv "$p" "$(dirname "$p")/$(basename "$p" | sed "s/starter/$name/g")"
 done
-find . -type f ! -path './vendor/*' ! -name '*.png' ! -name '*.ico' ! -name '*.icns' ! -name '*.ttf' ! -name '*.otf' | while read -r f; do
-    grep -Iq . "$f" 2>/dev/null || continue
+# Only the files that have the name: the icons are thousands that do not.
+LC_ALL=C grep -rlIi starter . --exclude-dir=vendor --exclude-dir=.git | while read -r f; do
     LC_ALL=C sed -i.bak \
         -e "s#com\.alkalinesoftware\.starter#$bundle#g" \
         -e "s#alkaline-software/starter#$repo#g" \
@@ -42,4 +42,4 @@ done
 
 git init -q
 echo "made $dest: $Name ($bundle, $repo)"
-echo "next: cargo test -p $name-core -p $name-app, then draw the icon (scripts/icon/icon.html) and run scripts/make-icon.sh"
+echo "next: cargo test --locked -p $name-core -p $name-app -p file-browser -p icons, then draw the icon (scripts/icon/icon.html) and run scripts/make-icon.sh"

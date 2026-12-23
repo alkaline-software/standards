@@ -256,7 +256,7 @@ impl Shell {
 
     /// The person's picture: here a mark in its place, on the accent.
     fn picture(theme: &gpui_component::Theme) -> Div {
-        div().size(px(PICTURE)).flex_shrink_0().rounded_full().bg(theme.primary).flex().items_center().justify_center().child(Icon::default().path("icons/circle-user.svg").with_size(px(18.)).text_color(theme.primary_foreground))
+        div().size(px(PICTURE)).flex_shrink_0().rounded_full().bg(theme.primary).flex().items_center().justify_center().child(Icon::default().path("icons/user.svg").with_size(px(17.)).text_color(theme.primary_foreground))
     }
 
     /// The sidebar, at its own width whatever room it has in the row: the
@@ -786,6 +786,7 @@ async fn futures_lite_select<T: 'static>(task: Task<T>, ticker: impl std::future
 
 impl Render for Shell {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        crate::widgets::drawing(window, cx);
         self.scrollers.begin();
         let theme = cx.theme().clone();
         let frame = theme.title_bar;

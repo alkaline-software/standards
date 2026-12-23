@@ -16,14 +16,14 @@ crates/starter-app/        the window
   src/ambient.rs             the window's clock
   src/look.rs                appearance, accents, code's inks
   src/fonts.rs               the faces carried and fetched
-  src/assets.rs              the icons and pictures built in
-  src/file_icons.rs          Catppuccin's file icons
+  src/assets.rs              the product's own icons and pictures, then the studio's, then the toolkit's
   src/i18n.rs                the window's words in eight languages
   src/sys.rs                 per-system calls
   src/csd.rs                 the window's own buttons where the system draws none
   src/ui_state.rs            what the window remembers
-  assets/ themes/ locales/   icons, fonts, the app icon; the palette; the words
+  assets/ themes/ locales/   fonts, the app icon; the palette; the words
   macos/ windows/ linux/     what each system's package needs
+crates/icons/              the studio's icons, the same crate in every product, and the scripts that draw them (draw/)
 crates/file-browser/       the panel files, folders and places are asked for in, the same crate in every product of the studio; not used by the sample page
 vendor/                    the toolkit, gpui and the blocks crate, each with an UPSTREAM.md
 scripts/                   the dev build, the icon, the README's picture (make-readme-gif.sh, readme/), the release, the checks on a press, a corner, a motion and the languages (press-diff.R, corners.R, film.R, languages.R)

@@ -81,6 +81,7 @@ pub struct SettingsView {
 
 impl Render for SettingsView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        crate::widgets::drawing(window, cx);
         let focus = self.focus.clone();
         match self.shell.upgrade() {
             Some(s) => s.update(cx, |s, cx| s.render_settings(focus, window, cx)),

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/starter-core", "crates/starter-app", "crates/file-browser"]
+members = ["crates/starter-core", "crates/starter-app", "crates/file-browser", "crates/icons"]
 # The vendored crates are workspaces of their own; see each UPSTREAM.md.
 exclude = ["vendor"]
 
