@@ -26,6 +26,6 @@ crates/starter-app/        the window
   macos/ windows/ linux/     what each system's package needs
 crates/file-browser/       the panel files, folders and places are asked for in, the same crate in every product of the studio; not used by the sample page
 vendor/                    the toolkit, gpui and the blocks crate, each with an UPSTREAM.md
-scripts/                   the dev build, the icon, the README's picture (make-readme-gif.sh, readme/), the release, the checks on a press, a corner and a motion (press-diff.R, corners.R, film.R)
+scripts/                   the dev build, the icon, the README's picture (make-readme-gif.sh, readme/), the release, the checks on a press, a corner, a motion and the languages (press-diff.R, corners.R, film.R, languages.R)
 docs/                      principles.md (the rules whole), layout.md, running.md, release.md, probing.md, optimize.md (the optimization passes and their log)
 ```

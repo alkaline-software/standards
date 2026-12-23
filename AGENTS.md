@@ -37,6 +37,8 @@ It is a template, not a dependency. A new product is made from `template/` by `s
 
 A standard a product learned that any product would hit (a palette rule, a motion pattern, a trap in the toolkit, a release that went wrong) is written here: the rule and its reason in the document it belongs to, in general terms, and the code in `template/` where it is code. The product's own doc is not changed for it.
 
+**A fault seen on the way is mended**, though it is outside the task (`docs/workflow.md`, Rules).
+
 **It is brought back when it is found.** Whoever meets a fault in a product asks at once whether any product could have it: it is in the toolkit, in a part taken from the template, in a rule of the design, in a tool all of them use. If so, the same piece of work does all of this, without being asked:
 
 1. The fix, in the product at hand.

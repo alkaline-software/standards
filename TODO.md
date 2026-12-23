@@ -11,6 +11,7 @@ What the studio shares and not every product has moved to yet. Each is done in a
 - **The file browser.** Every product that asks for files or folders asks in the studio's panel, one crate in all of them (`docs/components.md`, Moving a product to it). Sekai has moved. Emaki, whose panel it was made from, takes the crate in its place, with its computers through `computers` and `remote`; Onyx, whose panel is an older one, takes it with neither.
 
 - **Closed windows.** A product on a gpui before zed `0eda7703` never frees a closed window: its view, its Metal layer and its drawing surfaces stay, 24 MB an opening of the settings where it was measured (`docs/structure.md`, One copy of gpui). Sekai, the template, Mado, Onyx and Toki are past it. Emaki, Kotoba and Tabflip are to move their pin, and with it their copy of gpui to `template/vendor/gpui`.
+- **The settings' title row.** The title and what stands beside it wrap where a language leaves no room for both (`docs/design.md`, Rules, Every language), and `scripts/languages.R` shoots a section in every language. Sekai and the template have moved. Emaki, Onyx, Kotoba, Mado, Tabflip and Toki have the row at one height: each takes the row from the template's `settings.rs` and the script, and every section is looked at in every language.
 
 ## To build
 
