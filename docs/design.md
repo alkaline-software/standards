@@ -114,7 +114,7 @@ Faces, each with one job:
 
 ### Catppuccin for files
 
-- **A file or a folder in a tree** wears Catppuccin's icon for its kind (the VS Code icon theme, `catppuccin-vsc-icons`, MIT, copied from the extension's `dist/`): Latte in the light appearance, Mocha in the dark, with the theme's table cut down to what is used, in `assets/catppuccin/`. Looked up by the whole file name, then the extensions from the longest, a folder by its name, open or closed.
+- **A file or a folder in a tree** wears Catppuccin's icon for its kind (the VS Code icon theme, `catppuccin-vsc-icons`, MIT, copied from the extension's `dist/`): Latte in the light appearance, Mocha in the dark, with the theme's table cut down to what is used, in `assets/catppuccin/`. Looked up by the whole file name, then the extensions from the longest, a folder by its name, open or closed. It is drawn with `file_browser::icon`, at the pixels it takes on the screen it is on: gpui draws an SVG given to `img` once, at twice the size the file says it is, and stretches that, so an icon of 16 points shown at 22 was soft.
 - An icon of this set has its own colors, so it is drawn as a picture (`img`), not as the one-color `Icon`.
 - A newer release of the theme is copied over the folder, and the product's own icons and table lines are put back after it.
 
