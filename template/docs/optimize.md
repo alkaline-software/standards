@@ -10,6 +10,7 @@ About keeping Starter fast and light: the three aims of a pass, how one is done,
 - **A row's call runs once a row a frame,** and a lookup made at every frame is answered from memory: the app's own writes go into the memory as they go to the disk, and the disk is looked at no more than every half second for another process's write.
 - **Made only when it is looked at.** What grows with a file (blocks, rows, pages, their pictures) is made for the pane and a little round it, its places kept as numbers. A new view of a long thing is opened with a long sample before it is done.
 - **A big file that is only read is mapped,** and what holds its bytes shares them.
+- **What is written again and again is written apart where it is long:** once for the same words, and with a rest after it by what it weighs.
 - **A path is a name, not a look at the disk.** Whatever the path's root once did to the disk is done once a run.
 
 ## A pass
