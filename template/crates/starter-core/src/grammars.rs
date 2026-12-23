@@ -54,24 +54,39 @@ pub fn named(key: &str) -> Option<&'static Grammar> {
     GRAMMARS.iter().find(|g| g.key == key)
 }
 
+/// Extensions two languages have, and whose a file of it most likely is.
+const SHARED: &[(&str, &str)] = &[("cl", "opencl"), ("fs", "fsharp")];
+
+/// Whether a name is one a glob stands for, a star being any run of
+/// letters wherever it is: `BUILD.*`, `*.blade.php`, `.*ignore`. Capitals
+/// count: `BUILD.bazel` is Bazel's and `build.gradle` is not.
+fn fits(glob: &str, name: &str) -> bool {
+    let Some((start, rest)) = glob.split_once('*') else { return glob == name };
+    let Some(mut left) = name.strip_prefix(start) else { return false };
+    let mut parts: Vec<&str> = rest.split('*').collect();
+    let end = parts.pop().unwrap_or("");
+    for part in parts {
+        let Some(at) = left.find(part) else { return false };
+        left = &left[at + part.len()..];
+    }
+    left.len() >= end.len() && left.ends_with(end) && !(end.is_empty() && left.is_empty())
+}
+
 /// The language a file is written in, by its name.
 pub fn for_path(path: &str) -> Option<&'static Grammar> {
     let name = Path::new(path).file_name()?.to_string_lossy().to_string();
     let lower = name.to_ascii_lowercase();
-    // A whole name, then a name's start or end (`Dockerfile.*`, `*.lock`).
+    // A whole name, then a name with a star in it (`BUILD.*`, `.*ignore`).
     let by_glob = |exact: bool| {
         GRAMMARS.iter().find(|g| {
-            g.globs.iter().any(|glob| match (glob.strip_prefix('*'), glob.strip_suffix('*')) {
-                _ if glob.contains('/') => false,
-                (None, None) => exact && glob.eq_ignore_ascii_case(&name),
-                (Some(end), None) if !end.contains('*') => !exact && lower.ends_with(&end.to_ascii_lowercase()),
-                (None, Some(start)) if !start.contains('*') => !exact && lower.starts_with(&start.to_ascii_lowercase()) && lower.len() > start.len(),
-                _ => false,
-            })
+            g.globs.iter().any(|glob| !glob.contains('/') && exact != glob.contains('*') && fits(glob, &name))
         })
     };
     if let Some(g) = by_glob(true).or_else(|| by_glob(false)) {
         return Some(g);
+    }
+    if let Some((_, key)) = SHARED.iter().find(|(ext, _)| lower.rsplit_once('.').is_some_and(|(_, e)| e == *ext)) {
+        return named(key);
     }
     // The longest extension that is one: `.d.ts` before `.ts`.
     let mut best: Option<(&'static Grammar, usize)> = None;
@@ -221,6 +236,23 @@ mod tests {
             assert!(GRAMMARS[..i].iter().all(|h| h.key != g.key), "{} twice", g.key);
             assert_eq!(g.sha256.len(), 64, "{}", g.key);
             assert!(g.bytes > 0 && !g.symbol.is_empty());
+        }
+    }
+
+    #[test]
+    fn a_star_stands_wherever_it_is_and_capitals_count() {
+        for (glob, name, is) in [
+            (".*ignore", ".gitignore", true),
+            (".*ignore", "ignore", false),
+            ("*.blade.php", "home.blade.php", true),
+            ("BUILD.*", "BUILD.bazel", true),
+            ("BUILD.*", "build.gradle", false),
+            ("BUILD.*", "BUILD.", false),
+            ("*scalafmt*.conf", ".scalafmt.conf", true),
+            ("justfile", "justfile", true),
+            ("justfile", "justfile.md", false),
+        ] {
+            assert_eq!(fits(glob, name), is, "{glob} and {name}");
         }
     }
 

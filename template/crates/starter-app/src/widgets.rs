@@ -104,6 +104,109 @@ impl Glide {
     }
 }
 
+/// What shows in one place, changed there for another: the one before goes
+/// as the next comes, together never less than whole, so the place is not
+/// bare between the two. Turned back, or on to a third, each sets off from
+/// where it is seen. The first sight plays nothing.
+#[allow(dead_code)] // for a product's submenu and its choices; the sample has none
+pub struct Swap<K> {
+    /// The one showing last, and before it those on their way out.
+    seen: Vec<(K, Glide)>,
+}
+
+impl<K> Default for Swap<K> {
+    fn default() -> Self {
+        Self { seen: Vec::new() }
+    }
+}
+
+#[allow(dead_code)]
+impl<K: Copy + PartialEq> Swap<K> {
+    /// Asked at every draw which it is.
+    pub fn head(&mut self, to: K) {
+        if let Some(at) = self.seen.iter().position(|(k, _)| *k == to) {
+            let one = self.seen.remove(at);
+            self.seen.push(one);
+        } else {
+            let first = self.seen.is_empty();
+            self.seen.push((to, if first { Glide::rest(1., HOVER).soft() } else { Glide::rest(0., HOVER).soft() }));
+        }
+        let last = self.seen.len() - 1;
+        for (i, (_, by)) in self.seen.iter_mut().enumerate() {
+            by.head(if i == last { 1. } else { 0. });
+        }
+        self.seen.retain(|(_, by)| by.to() > 0. || !by.done());
+    }
+
+    /// Each to be drawn and how far there it is, the one showing last, on
+    /// top: the others are drawn as they were and take no press.
+    pub fn seen(&self) -> Vec<(K, f32)> {
+        self.seen.iter().map(|(k, by)| (*k, by.now())).collect()
+    }
+
+    pub fn moving(&self) -> bool {
+        self.seen.iter().any(|(_, by)| !by.done())
+    }
+
+    /// `to` drawn in the place of what was there, each by `draw`, which is
+    /// told whether it is the one showing. The place is as tall as that one;
+    /// one going lies under it, `up` from the top by as far as it was
+    /// scrolled, and takes no press.
+    pub fn drawn(&mut self, to: K, up: Pixels, mut draw: impl FnMut(K, bool) -> AnyElement) -> Div {
+        self.head(to);
+        let mut place = div().relative().w_full();
+        for (k, by) in self.seen() {
+            let el = div().w_full().opacity(by).child(draw(k, k == to));
+            place = place.child(if k == to { el } else { el.absolute().top(up).left_0().child(div().absolute().inset_0().occlude()) });
+        }
+        place.when(self.moving(), |d| d.child(next_frame()))
+    }
+}
+
+/// The card beside a list, with what the row under the pointer holds. It is
+/// one card for all of the rows: it slides to the next one's place and takes
+/// its height while what is in it is swapped, and only the first to show and
+/// the last to go fade the card itself. A card a row, one going as the next
+/// came, was thin between the two and jumped to its place, and a pointer
+/// drawn down the list made it flicker at every row.
+#[allow(dead_code)]
+pub struct Flyout {
+    out: Glide,
+    top: Glide,
+    high: Glide,
+    pub within: Swap<usize>,
+}
+
+#[allow(dead_code)]
+impl Flyout {
+    pub fn away() -> Self {
+        Self { out: Glide::rest(0., HOVER).soft(), top: Glide::rest(0., SLIDE).soft(), high: Glide::rest(0., SLIDE).soft(), within: Swap::default() }
+    }
+
+    /// Asked at every draw: the row whose card shows, with the card's top
+    /// and its height, or none.
+    pub fn head(&mut self, to: Option<(usize, f32, f32)>) {
+        let Some((row, top, high)) = to else { return self.out.head(0.) };
+        if self.out.now() <= 0. {
+            *self = Self { top: Glide::rest(top, SLIDE).soft(), high: Glide::rest(high, SLIDE).soft(), ..Self::away() };
+        }
+        self.out.head(1.);
+        self.top.head(top);
+        self.high.head(high);
+        self.within.head(row);
+    }
+
+    /// How far out it is, its top and its height, on whole pixels.
+    pub fn seen(&self) -> (f32, f32, f32) {
+        let whole = |v: f32| (v * 2.).round() / 2.;
+        (self.out.now(), whole(self.top.now()), whole(self.high.now()))
+    }
+
+    pub fn moving(&self) -> bool {
+        !(self.out.done() && self.top.done() && self.high.done()) || self.within.moving()
+    }
+}
+
 /// How lit one thing stands: by the pointer over it, and by being on,
 /// chosen or showing. The two are one ground, so a press takes the one
 /// into the other.
@@ -837,7 +940,7 @@ impl Motion {
 mod tests {
     // Not `super::*`: gpui's glob brings its own `test` attribute.
     use super::{key_pieces, KeyPiece};
-    use super::{Glide, Plate, FOLD_ANIM, SLIDE};
+    use super::{Flyout, Glide, Plate, Swap, FOLD_ANIM, HOVER, SLIDE};
     use gpui::{point, px, size, Bounds};
     use std::time::Instant;
 
@@ -870,6 +973,46 @@ mod tests {
         let back = Plate { on: "one", from: Some(seen), run: Glide::going(0., 1., SLIDE) };
         assert!((back.seen(one).0 - seen.0).abs() < px(8.));
         assert!(Plate { run: Glide::rest(1., SLIDE), ..back }.seen(one).0 == one.origin.x);
+    }
+
+    /// What is swapped is never bare between the two, and turned back part
+    /// way it goes on from where it is seen.
+    #[test]
+    fn a_swap_is_never_bare() {
+        let part = |s: &mut Swap<u8>| s.seen.iter_mut().filter(|(_, g)| !g.done()).for_each(|(_, g)| g.at = Instant::now().checked_sub(HOVER / 4));
+        let mut s = Swap::default();
+        s.head(1);
+        assert_eq!(s.seen(), [(1, 1.)]);
+        s.head(2);
+        part(&mut s);
+        let half = s.seen();
+        assert_eq!((half[0].0, half[1].0), (1, 2));
+        assert!((half[0].1 + half[1].1 - 1.).abs() < 0.02 && half[1].1 > 0.2 && half[1].1 < 0.9, "{half:?}");
+        s.head(1);
+        let back = s.seen();
+        assert!(back[1].0 == 1 && (back[1].1 - half[0].1).abs() < 0.05 && (back[0].1 - half[1].1).abs() < 0.05, "{half:?} then {back:?}");
+    }
+
+    /// The card beside a list stays whole from row to row and slides from
+    /// where it is seen; it opens at its row's place and not from the last's.
+    #[test]
+    fn a_flyout_is_one_card() {
+        let mut f = Flyout::away();
+        f.head(Some((0, 10., 100.)));
+        assert_eq!((f.seen().1, f.seen().2), (10., 100.));
+        f.out = Glide::rest(1., HOVER);
+        f.head(Some((1, 50., 200.)));
+        for g in [&mut f.top, &mut f.high] {
+            g.at = Instant::now().checked_sub(SLIDE / 4);
+        }
+        let (out, top, high) = f.seen();
+        assert!(out == 1. && top > 10. && top < 50. && high > 100. && high < 200., "{out} {top} {high}");
+        f.head(Some((0, 10., 100.)));
+        assert!((f.seen().1 - top).abs() < 2., "{top} then {}", f.seen().1);
+        f.head(None);
+        f.out = Glide::rest(0., HOVER);
+        f.head(Some((1, 50., 200.)));
+        assert_eq!((f.seen().1, f.seen().2), (50., 200.));
     }
 
     /// What makes a thing blink or jump is not written anywhere in the

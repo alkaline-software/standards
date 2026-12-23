@@ -32,7 +32,7 @@ scripts/grammar-packs.R  takes the languages, builds the packs, writes the manif
 dist/grammars/           the packs and the grammars' sources and builds, made and never committed
 ```
 
-In `grammars.json` a language has its key, its name, its grammar's name, the extensions and the file names (`globs`) written in it, its license, its grammar's repository, commit and folder, where its queries came from, and its editing as Helix's `languages.toml` says it (`editing`: one step of indent and the columns of a tab, the marks of a line comment and the pairs of a block comment, the pairs an open closes, Helix's own six where it names none, and the formatter Helix names, where it names one); the name its grammar calls itself by (`symbol`) and its pack are written by the script, or, for a grammar that did not build, why (`failed`) and no pack.
+In `grammars.json` a language has its key, its name, its grammar's name, the extensions and the file names (`globs`) written in it, its license, its grammar's repository, commit and folder, where its queries came from, and its editing as Helix's `languages.toml` says it (`editing`: one step of indent and the columns of a tab, the marks of a line comment and the pairs of a block comment, the pairs an open closes, Helix's own six where it names none, and the formatter Helix names, where it names one); the name its grammar calls itself by (`symbol`) and its pack are written by the script, or, for a grammar that did not build, why (`failed`) and no pack. In a file name a star stands anywhere (`.*ignore`) and capitals count, and an extension two languages have is given to the likelier in `grammars.rs` (`SHARED`).
 
 What a pack holds: `grammar.wasm`, the queries the language has, and the two licenses.
 
