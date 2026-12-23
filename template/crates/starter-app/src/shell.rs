@@ -810,7 +810,7 @@ impl Render for Shell {
         // one has nothing to act on, so it is pale.
         let left = self.motion.strip_button(
             "strip-list",
-            "icons/list-bullets.svg",
+            "icons/list-details.svg",
             t("List"),
             self.listed,
             true,

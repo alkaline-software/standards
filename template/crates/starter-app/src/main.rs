@@ -184,6 +184,7 @@ fn main() {
         }
         cx.activate(true);
     });
+    cursors::install();
     app.run(move |cx: &mut App| {
         gpui_component::init(cx);
         gpui_component::tooltip::set_label(|text, window, cx| widgets::tip(text, window, cx));

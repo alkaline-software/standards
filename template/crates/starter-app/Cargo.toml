@@ -14,6 +14,7 @@ starter-core = { path = "../starter-core" }
 # The studio's icons, the same crate in every product. With no file or folder
 # shown anywhere, take it with `default-features = false`: 2.4 MB less.
 icons = { path = "../icons" }
+cursors = { path = "../cursors" }
 anyhow.workspace = true
 serde.workspace = true
 serde_json.workspace = true

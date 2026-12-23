@@ -117,10 +117,17 @@ The studio's icons are one set, a crate every product has the same copy of (`ico
 | A file or a folder in a list, a tab, a row, at 14 to 22 points | two tones | one color, whole in its details and at 36% in its body |
 | A page or a card with one thing to say, from 32 points up | layered, with light and shade | amber for what waits on the person, red for what went wrong, blue for the rest |
 
+- **Kubai's own first, drawn by its rules second, nothing third.** An icon Kubai has is taken as it is, though another could be drawn that says a little more: ten of the studio's drawings stood beside a Kubai icon of the same thing for a day (a page, a table, two bubbles), and a shape kept from the set before stayed longest, since it had been brought to the same width of line and looked at home. `tools.mjs` refuses a drawing under a name Kubai has; one under another name is found by looking.
+- **What is not of the set is somebody's mark or part of a document**, and nothing else: the product's icon, another app's, an agent's or a maker's, a flag, and what a document draws in itself (Excel's icon sets), which looks as it does in the app it comes from.
+- **A small sign painted by hand is an icon too**: a chevron in a grid's cell, a tick in a box, an arrow on a key's cap. It is the set's, through `window.paint_svg` or `key_sign`, never a path or a character of a font: those are drawn at another width, and no search for icons finds them.
+- **A thing wears one icon wherever it is named.** The kinds of a menu wear theirs in the bar over the window that lists them all and in the settings too, from one function (a group's icon beside its name), never a list a place. Icons make a row of names wider, by 19 points each: shoot it in every language again (`scripts/languages.R`), since seven of them ran past the page in five languages.
 - **One style for each use.** Layered at 16 points is a blur, and lines at 72 are thin.
 - **Every kind of file has an icon of its own.** A known language wears its mark; what a file holds (a table, a picture, a lock) wears Kubai's own; the rest wear two or three letters on a plate. A blank page says nothing, and a list of them is a list of names. Looked up by the whole file name, then the extensions from the longest, a folder by its name, open or shut.
 - **A badge at the lower right says what is special about a file, and what a folder is for**: macros, a template, a lock. An ordinary one has none. Folders are one blue, so they stand apart from the files.
-- **An icon moves when something happens, and once.** A button that does something moves its icon as the pointer comes to any part of it (`widgets::lively`); a switch as it is turned (`widgets::turned`). Tools (bold, an alignment) and the files in tabs and lists stay still: a pointer on its way across would set a dozen going. Nothing moves for a person who asked for less motion.
+- **An icon moves when something happens, and once.** A button that does something moves its icon as the pointer comes to any part of it (`widgets::lively`); one of a few to choose from (a segmented control) is filled in and moves as it is chosen (`widgets::turned`). Tools in a row and the files in tabs and lists stay still: a pointer on its way across would set a dozen going. Nothing moves for a person who asked for less motion.
+- **All of a group, or none of it.** What stands together does the same thing: every icon of a segmented control is filled in and moves as it is chosen, every pill's icon moves, and no tool in a row does either, the find and a switch among them included. In a bar of seven kinds two moved and one was filled in, and the other five read as broken (December 2026): the set's motions had been taken one by one, for the icons that seemed to want them. Every icon of Kubai's has a motion and most a filled form, so one that stands still was never taken; one drawn here says how it moves in `own.tsv`; one of lines alone looks the same filled in, and another is taken for it. `no_icon_stands_still_among_the_moving` reads every call and names the ones left out.
+- **One thing, one icon.** A command has the same icon in the row of tools, the menu, the right click's menu, and every pane that has it. Two that are close (bring forward and bring to front; down and up the page) have two. A family of one kind (paper sizes, line heights) may repeat one; a menu of different things does not: nineteen charts have nineteen icons where the set has them. `a_name_has_one_icon` reads the sources and names each word with two; a word that says two things (Left, of words and of a picture) is written into its list. An arrow is checked against its word: right turns right.
+- **No gaps.** In a menu or a control where some have icons all have one.
 - **A file's icon is drawn at the pixels it takes** (`icons::icon`), as a picture, since it has colors of its own. gpui draws an SVG given to `img` once, at twice the size the file says it is, and stretches that, so an icon of 16 points shown at 22 was soft.
 - **Each of the window's is under the name the toolkit asks for.** gpui-component asks for its icons by file name (`IconName::Close` is `icons/close.svg`), and the product's asset source answers for a path before the toolkit does, so what the toolkit draws by itself is of the set too. A test fails on an icon named in the code and carried by nothing: one that is not there draws nothing, and nothing says so.
 
@@ -339,6 +346,29 @@ What the pointer is over is what it hovers, and only that (Rules, Only what is o
 - **A hover kept as state** (a row the pointer is on, a link to underline) set by `on_mouse_move` is cleared by `on_hover(false)`: a move listener on an element hears only moves over it, so the pointer carried onto a card over it never told it to let go.
 
 Checked by a probe: a sheet open over a page, the pointer moved onto the sheet over something of the page that answers a hover (a picture's bar, a row, a link), and then beside the sheet onto the same thing; it lights the second time and not the first. A menu open, the same with a row under the menu and one beside it.
+
+### Cursors
+
+A cursor answers one question: what a press here does. They are the studio's own but for the arrow, which stays the system's, in a crate a product takes or leaves (`cursors`, `docs/components.md`), named for the press and never for the shape.
+
+| Under the pointer | Cursor |
+|---|---|
+| Nothing a press does anything to; the margin of line numbers; the room round a page | `Arrow` |
+| A button, a link where a press follows it, a switch, a row that opens | `Press` |
+| Words to choose or write in, and the room under the last of them, where a press writes on | `Text`, `TextDown` where they go down the page |
+| A cell of a table; its fill handle | `Cell`; `Fill` |
+| A column's head, a row's number; one already chosen, which a drag carries | `Column`, `Row`; `Grab` |
+| The line between two columns or two panes side by side; between two rows, or one pane over another | `ColumnWidth`; `RowHeight` |
+| A picture, a shape, a chart a drag moves; with ⌥ held where that leaves a copy | `Move`; `Copy` |
+| Its handles: a side, the top, the corners; the one that turns it; one that changes its shape alone | `Width`, `Height`, `CornerDown`, `CornerUp`; `Turn`; `Adjust` |
+| A tool in hand: a shape to draw, a box for words, a format to put on words or on a cell | `Draw`, `DrawText`, `Paint`, `PaintCell` |
+| Something in the hand: a tab, a column, a slide, a tab stop | `Grabbing` |
+
+- **While something is held, the cursor is of what is being done**, wherever it is carried: a column's width drawn over the cells stays `ColumnWidth`, words chosen across a picture stay `Text`.
+- **What is not seen does not change it.** An unseen field over a chosen cell gave it the I-beam of words, for months; gpui here lets nothing drawn at no opacity set a cursor (`vendor/gpui`, 9). A layer added for another end (an input method, a drop, a measure) is looked at under the pointer.
+- **It promises what is there.** A cursor for a thing the product cannot do yet is not used, though it is drawn (`Crop`, `Pick`, `Line`).
+- **One for a whole page is a fault.** A page of words has pictures, handles, links and margins in it, and each is asked for: Word's page was an I-beam over all of them.
+- **A key that changes the press changes the cursor as it goes down**, not at the next move (⌘ on a link).
 
 ### Scrollers
 

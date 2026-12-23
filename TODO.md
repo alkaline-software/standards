@@ -12,7 +12,10 @@ What the studio shares and not every product has moved to yet. Each is done in a
 
 - **Closed windows.** A product on a gpui before zed `0eda7703` never frees a closed window: its view, its Metal layer and its drawing surfaces stay, 24 MB an opening of the settings where it was measured (`docs/structure.md`, One copy of gpui). Sekai, the template, Mado, Onyx and Toki are past it. Emaki, Kotoba and Tabflip are to move their pin, and with it their copy of gpui to `template/vendor/gpui`.
 - **The settings' title row.** The title and what stands beside it wrap where a language leaves no room for both (`docs/design.md`, Rules, Every language), and `scripts/languages.R` shoots a section in every language. Sekai and the template have moved. Emaki, Onyx, Kotoba, Mado, Tabflip and Toki have the row at one height: each takes the row from the template's `settings.rs` and the script, and every section is looked at in every language.
+- **The cursors.** The studio's own, a crate apart from the icons, which each product takes or leaves (`docs/components.md`, The cursors; `docs/design.md`, Cursors). Sekai and the template have them. For each of the others the person says whether it is to have them; one that is takes the template's `vendor/gpui` first, with its Mac backend.
 - **The icons.** Every product wears the studio's icons, one crate in all of them, in place of Tabler's and Catppuccin's (`docs/components.md`, The icons, Moving a product to them; `docs/design.md`, Icons in the window). Sekai and the template have moved. The set has every name the others use in common; these are each product's own, to be redrawn in its hand from tables in the product, or kept where they are someone's mark:
+  - **All six**: the template's three tests of icons in `assets.rs` find what stands still among the moving and what has two icons; a row of tools is still, all of it (`docs/design.md`, All of a group, or none of it).
+  - **All six**: the signs on keys' caps (`key_sign`, `KEY_SIGNS` and `key_pieces` in the template's `widgets.rs`): ← → ⌫ ⌦ were characters of the font, and a tooltip in Chinese or Japanese kept its wide brackets round the caps.
   - **Emaki**: `agents/`, `os/` and `ways/` are marks and stay; `home/` and `bubble-tail` are its own drawings. `kinds/` and `lang/` go, for `files/`.
   - **Onyx**: `home/`, `convert/`, `crystal`, the Emaki and menu bar marks, `menu-bar` are its own; `lang/` and `file-type-*` go, for `files/`.
   - **Toki**: `weather/`, drawn in parts that are colored apart. With no file shown, `default-features = false`.
@@ -23,6 +26,8 @@ What the studio shares and not every product has moved to yet. Each is done in a
 ## To build
 
 What a product asked for and the template does not do yet, with what was found of the ways others do it.
+
+- **The cursors on Windows and Linux**, where a product has the system's nearest. `Cursor::picture` has the pixels already. Windows: `CreateIconIndirect` from them at `SM_CXCURSOR`, in `load_cursor` (`gpui_windows/src/util.rs`), kept by style. X11: a picture in the server's ARGB32 format and `render::create_cursor`, in `get_cursor_icon`. Wayland: the pixels in a shared buffer on the pointer's surface, where `wayland/cursor.rs` takes a theme's. `CursorStyle::Custom` is on a Mac alone until then. Each wants a machine of its system to be looked at on.
 
 - **The packs published.** grammars-v1 is built (`dist/grammars/`) and not on a release yet: until it is, a product's pill fails to fetch. On the person's word, `Rscript scripts/grammar-packs.R --publish`.
 - **The grammars that do not build.** Lean and the old Julia are past 60 MB of source; Git Commit (with Git Notes) and Nushell take the compiler past 24 GB unoptimized, Git Commit past 15 GB in ten minutes with no debugging information either; WIT has no grammar's source in its repository (`dist/grammars/failed.txt`). Each may build at a later commit of its own, as the C++ grammars did (`moved`).

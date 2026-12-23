@@ -355,6 +355,8 @@ upstream revision finds them.
 
 70. `crates/base/src/input/editor/highlighting.rs` (`InputHighlighter::tree_now`), `crates/ui/src/highlighter/highlighter.rs` (`parsed`, `fresh_tree`) and `input_adapter.rs`: the highlighter says whether its tree was parsed from the text as it is or only moved along with an edit while a parse is still to come, and hands the tree on only in the first case. `crates/base/src/input/base/state.rs` (`NewLine`, `NextLine`, `set_next_line_indent`, `enter`): the rule for a new line's indent is handed the whole text, the caret's offset and that tree as well as the line, so an application reads its language's indent query over it, and answers, where the caret was between an open and its close, the indent of the line the close moves down to; Enter puts the close on a line of its own and the caret on the line between. Marked `(Studio addition.)`.
 
+71. `crates/base/src/input/base/element.rs`: over the margin of the line numbers the pointer is an arrow, where it had the I-beam of the words.
+
 ## Updating
 
 Check out the new upstream revision, copy the four crates over these, re-apply
