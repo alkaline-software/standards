@@ -505,23 +505,26 @@ impl Shell {
         })
     }
 
-    /// A mark at work: it turns on the window's clock, so the window is
-    /// drawn about 30 times a second while it does and not at all after.
+    /// A mark at work: it turns on the window's clock, made again by itself
+    /// about 30 times a second while it does, the window left as it is.
     fn render_working(&self, cx: &App) -> AnyElement {
         let theme = cx.theme();
         // One width at work and at rest, so Start's press moves nothing.
         if !self.working {
             return div().w(WORKING_W).h(px(16.)).into_any_element();
         }
-        let turn = ambient::phase(TURN);
-        let breath = ambient::pulse(0.35, 1., ambient::phase(TURN * 2));
-        h_flex()
-            .w(WORKING_W)
-            .gap(px(8.))
-            .items_center()
-            .child(Icon::default().path("icons/loader-circle.svg").with_size(px(16.)).text_color(theme.primary).rotate(percentage(turn)))
-            .child(div().size(px(7.)).rounded_full().bg(theme.primary).opacity(breath))
-            .into_any_element()
+        let ink = theme.primary;
+        ambient::live(move |_, _| {
+            let turn = ambient::phase(TURN);
+            let breath = ambient::pulse(0.35, 1., ambient::phase(TURN * 2));
+            h_flex()
+                .w(WORKING_W)
+                .gap(px(8.))
+                .items_center()
+                .child(Icon::default().path("icons/loader-circle.svg").with_size(px(16.)).text_color(ink).rotate(percentage(turn)))
+                .child(div().size(px(7.)).rounded_full().bg(ink).opacity(breath))
+        })
+        .into_any_element()
     }
 
     fn render_page(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
