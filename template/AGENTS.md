@@ -13,7 +13,7 @@ This file is the map: what the product is, the rules in a line each, and which d
 - Only what is on top answers the pointer.
 - A press moves nothing. (`docs/probing.md`)
 - No sharp corners. (`docs/probing.md`)
-- A motion that repeats runs on the window's clock (`ambient::phase`), never `Animation::repeat`.
+- A motion that repeats is an `ambient::live` on the window's clock (`ambient::phase`), painted again alone; never `Animation::repeat`. A window at rest draws nothing.
 - A motion keeps no id.
 - A sidebar stands on one grid, counted from a card's inner edge, the same in every card and row.
 - A sidebar folds to a rail, and only what the two share moves: the traffic lights and the strip's buttons.

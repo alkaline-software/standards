@@ -58,7 +58,7 @@ impl Glide {
 
     /// Setting off now from one value to another.
     pub fn going(from: f32, to: f32, len: Duration) -> Self {
-        Self { from, to, at: Some(Instant::now()), len, curve: eased }
+        Self { from, to, at: Some(clock()), len, curve: eased }
     }
 
     /// With the gentler curve, for a color, and for a plate whose way is
@@ -71,13 +71,13 @@ impl Glide {
     /// at every draw.
     pub fn head(&mut self, to: f32) {
         if (self.to - to).abs() > 0.01 {
-            *self = Self { from: self.now(), to, at: Some(Instant::now()), ..*self };
+            *self = Self { from: self.now(), to, at: Some(clock()), ..*self };
         }
     }
 
     pub fn now(&self) -> f32 {
         let Some(at) = self.at.filter(|_| !self.done()) else { return self.to };
-        self.from + (self.to - self.from) * (self.curve)((at.elapsed().as_secs_f32() / self.len.as_secs_f32()).min(1.))
+        self.from + (self.to - self.from) * (self.curve)((since(at).as_secs_f32() / self.len.as_secs_f32()).min(1.))
     }
 
     pub fn to(&self) -> f32 {
@@ -85,7 +85,7 @@ impl Glide {
     }
 
     pub fn done(&self) -> bool {
-        self.at.is_none_or(|at| at.elapsed() >= self.len)
+        self.at.is_none_or(|at| since(at) >= self.len)
     }
 }
 
@@ -107,17 +107,17 @@ impl Light {
     /// Its icon sets off, unless it is still under way.
     fn play(&mut self) {
         if let Some(len) = icons::moving::length(self.icon).filter(|_| !self.playing()) {
-            self.plays = Some((Instant::now(), len));
+            self.plays = Some((clock(), len));
         }
     }
 
     fn playing(&self) -> bool {
-        self.plays.is_some_and(|(at, len)| at.elapsed() < len)
+        self.plays.is_some_and(|(at, len)| since(at) < len)
     }
 
     fn shown(&self) -> SharedString {
         match self.plays {
-            Some((at, _)) => icons::moving::at(self.icon, at.elapsed()),
+            Some((at, _)) => icons::moving::at(self.icon, since(at)),
             None => self.icon.into(),
         }
     }
@@ -138,8 +138,24 @@ thread_local! {
     static BEGUN: RefCell<HashSet<(u64, SharedString)>> = RefCell::default();
     /// The window being drawn.
     static HERE: Cell<u64> = const { Cell::new(0) };
+    /// When the frame being drawn began, while one is (`clock`).
+    static FRAME: Cell<Option<Instant>> = const { Cell::new(None) };
     /// Whether the person asked for less motion.
     static STILL: Cell<bool> = const { Cell::new(false) };
+}
+
+/// The moment a motion goes by: one for all of a frame. What a thing drew
+/// itself at and whether it is to have another frame are asked one after the
+/// other, and with a clock read at each, a motion whose end fell between the
+/// two had no last frame: an icon stayed a sixtieth of a second short of
+/// where it stands, until something else had the window drawn.
+fn clock() -> Instant {
+    FRAME.get().unwrap_or_else(Instant::now)
+}
+
+/// How long ago `at` was, by it.
+fn since(at: Instant) -> Duration {
+    clock().saturating_duration_since(at)
 }
 
 /// Said by each window's root as it begins to draw: one thing has one key
@@ -151,6 +167,8 @@ thread_local! {
 /// went only once something else had the window drawn.
 pub fn drawing(window: &mut Window, cx: &mut App) {
     STILL.set(cx.reduce_motion());
+    FRAME.set(Some(Instant::now()));
+    cx.defer(|_| FRAME.set(None));
     let here = window.window_handle().window_id().as_u64();
     HERE.set(here);
     window.defer(cx, move |window, _| {
@@ -712,7 +730,7 @@ impl Motion {
 /// whether it still runs: for a motion with a clock of its own, drawn with
 /// no id (`next_frame`).
 pub fn run(at: Instant, len: Duration) -> (f32, bool) {
-    let r = at.elapsed().as_secs_f32() / len.as_secs_f32();
+    let r = since(at).as_secs_f32() / len.as_secs_f32();
     (eased(r.min(1.)), r < 1.)
 }
 
