@@ -44,9 +44,9 @@ A standard a product learned that any product would hit (a palette rule, a motio
 1. The fix, in the product at hand.
 2. The rule and its reason here, in the document it belongs to, in general terms.
 3. The code in `template/` where it is code, with a test that fails without it where one can be written: a fault a test catches is not met by a person again.
-4. A line in `TODO.md` for the products that have not moved, naming the document's steps.
+4. A line in `TODO.md` for the products that have not moved, naming the document's steps, and a row in its table.
 
-`TODO.md` is only the list of what is left, and goes when it is done. Nothing is known from it alone: a rule, a reason or a way to do a thing is in a document.
+`TODO.md` is only the list of what is left, and goes when it is done. A session that moves a product to a thing writes `done` in the product's column there before it ends, and reads that column before it begins, so nothing is done twice. Nothing is known from it alone: a rule, a reason or a way to do a thing is in a document.
 
 The other products' code is changed only when the person asks for that product. Where the fault may be in them too, the reply says so.
 

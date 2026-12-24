@@ -2,6 +2,40 @@
 
 What the studio shares and not every product has moved to yet. Each is done in a product by the steps at the end of its document; a product that has moved needs nothing here.
 
+## Who has done what
+
+| | Sekai | Emaki | Onyx | Kotoba | Mado | Tabflip | Toki |
+|---|---|---|---|---|---|---|---|
+| Fonts | done |  |  |  |  |  |  |
+| Grammars and editing | done |  |  |  |  |  |  |
+| You | done |  |  |  |  |  |  |
+| Motion with no blink | done |  |  |  |  |  |  |
+| Where a line breaks | done |  |  |  |  |  |  |
+| The file browser | done |  |  |  |  |  |  |
+| Closed windows | done |  | done |  | done |  | done |
+| The settings' title row | done |  |  |  |  |  |  |
+| Under another app's panel | done | done |  |  |  |  |  |
+| Where words are written | done |  |  |  |  |  |  |
+| The wheel's router | done |  |  |  |  |  |  |
+| Settings that outlive an update | done |  |  |  |  |  |  |
+| Showing files | done |  |  | none | none | none | none |
+| The cursors | done |  |  |  |  |  |  |
+| The icons | done |  |  |  |  |  |  |
+
+`done` is moved to, `none` is not wanted there, and an empty one is still to do. What each asks for is under Products, by the same name.
+
+- **A session begins with its product's column** and does what is empty in it. What is `done` is not looked at again.
+- **It writes its own cell the moment the thing is done**, its tests passing and the window looked at, in the same session: `done`, or `none` where the person says the product is not to have it. It writes in no other product's column. A thing done in part stays empty, and its paragraph says what is left.
+- **A cell is filled from the product's code**, never from what a session remembers.
+- **A product whose column has no empty cell is finished** and gets a line here with the date. When all seven have one, this file goes.
+- **A thing added here later is a new row**, empty for every product that has not got it, a finished one too, whose line goes until it is done.
+
+Finished:
+
+- Sekai, December 24, 2026 (v0.2.0).
+
+## Products
+
 - **Fonts.** Every product fetches its faces from this repository's packs and carries only its first window's face and the wordmark's (`docs/fonts.md`, Moving a product that has its fonts another way).
 - **Grammars and editing.** Every product that shows code colors it with the packs here, fetching a language it does not carry the first time a file of it opens, and edits it with what the packs carry: indentation, pairs, comments and format on save, with a formatter it lacks fetched from its entry (`docs/grammars.md`, Moving a product to them, and Editing, Moving a product to it). Sekai has moved.
 - **You.** Every product that shows the person keeps their name and picture in `~/.alkaline/you/` through `you.rs`, taking what it kept of its own once (`docs/you.md`, Moving a product to it). Sekai has moved. The template's own window still draws the app's icon in the picture's place and has no group You in its settings: it is to draw `you::read()` at its sidebar's foot and rail, and to have the Picture and Name rows.
@@ -30,11 +64,10 @@ What the studio shares and not every product has moved to yet. Each is done in a
 
 ## To build
 
-What a product asked for and the template does not do yet, with what was found of the ways others do it.
+What a product asked for and the template does not do yet, with what was found of the ways others do it. These are the template's and in no product's column: before this file goes, each is built or the person lets it go.
 
 - **The cursors on Windows and Linux**, where a product has the system's nearest. `Cursor::picture` has the pixels already. Windows: `CreateIconIndirect` from them at `SM_CXCURSOR`, in `load_cursor` (`gpui_windows/src/util.rs`), kept by style. X11: a picture in the server's ARGB32 format and `render::create_cursor`, in `get_cursor_icon`. Wayland: the pixels in a shared buffer on the pointer's surface, where `wayland/cursor.rs` takes a theme's. `CursorStyle::Custom` is on a Mac alone until then. Each wants a machine of its system to be looked at on.
 
-- **The packs published.** grammars-v1 is built (`dist/grammars/`) and not on a release yet: until it is, a product's pill fails to fetch. On the person's word, `Rscript scripts/grammar-packs.R --publish`.
 - **The grammars that do not build.** Lean and the old Julia are past 60 MB of source; Git Commit (with Git Notes) and Nushell take the compiler past 24 GB unoptimized, Git Commit past 15 GB in ten minutes with no debugging information either; WIT has no grammar's source in its repository (`dist/grammars/failed.txt`). Each may build at a later commit of its own, as the C++ grammars did (`moved`).
 - **The end of a statement on Enter.** The person asked, on December 21, 2026, that Enter at the end of a statement that wants a `;` (C++'s `int x = 3`) adds it, and never inside a `for (…)` head, after an `if (…)`, in a call or a list running over lines, or after a block's opening. No editor does this on Enter. JetBrains' Complete Current Statement (⌘⇧↩) is the model: a separate key, written for each language as a chain of fixers over the parsed tree (`SemicolonFixer` adds `;` to an expression, a declaration, a `return`, `throw`, `break` or `continue`; `ForStatementFixer` and `IfConditionFixer` mend the heads), Apache 2.0, for Java, Kotlin, Groovy, Python, JSON and XML only (intellij-community, `java/java-frontback-impl/src/com/intellij/codeInsight/editorActions/smartEnter`). VS Code has nothing built in; its extensions for it (vscode-complete-statement, endline, CompleteLine) are small, on a key of their own and read no tree. clangd and rust-analyzer do not add one on Enter (rust-analyzer adds `;` only after `=` is typed in a `let`). The nearest way that works from data is nvim-treesitter-endwise (MIT), which adds Ruby's and Lua's `end` on Enter from a query a language, matching the tree's nodes and its `ERROR` shapes. Tree-sitter itself marks a missing `;` as `(MISSING ";")` where inserting it alone mends the parse. To build: a query a language (`terminate.scm`) of the statements that take a terminator, after IntelliJ's list, with `(MISSING ";")`; Enter adds the terminator only when the line ends such a statement and the indent query, an open bracket, or a line ending in `{`, `,` or an operator does not say the line is open. Shown first as a gray suggestion (below), so a wrong guess costs one Escape.
 - **What comes next, gray.** The person asked, the same day, that the shape a keyword begins is suggested in gray after it (after `for` in C++, ` (int i = 0; i < n; i++) {}`), taken with Tab, → or Return and put away with Escape. The data is friendly-snippets (MIT, 93 languages, VS Code's snippet form with its stops and placeholders: C++'s `for` is `for (${1:size_t} ${2:i} = ${3:0}; $2 < ${4:length}; $2++) {\n\t$0\n}`); keep its license beside the packs. VS Code shows a snippet as gray text through its inline suggestions (Tab takes it, Escape puts it away, ⌘→ takes a word); Zed's edit predictions are taken with Tab. To build: a reader of the snippet grammar of the Language Server Protocol and the stops a taken snippet walks with Tab; the trigger, a snippet's prefix typed at a statement's start and not in a string or a comment, which the tree says; which of the snippets one prefix begins is shown (C++ has `for` and `forr`); and whether Return and → take it, which VS Code does not do and the person asked for.
