@@ -10,6 +10,8 @@
 # <product> is a product's folder. --give adds nothing to a product that has
 # no copy: docs/components.md has the steps for a first one. Either way the
 # side written over must have no change of its own that git does not hold.
+# A whole crate only the product has in a vendored workspace (gpui_apple in
+# vendor/gpui/crates) is the product's own: it is named, and never touched.
 
 args <- commandArgs(FALSE)
 here <- file.path(dirname(normalizePath(sub("^--file=", "", grep("^--file=", args, value = TRUE)))), "..")
@@ -31,10 +33,17 @@ files_of <- function(dir) {
 }
 same <- function(a, b) identical(unname(tools::md5sum(a)), unname(tools::md5sum(b)))
 
+# The crates of a vendored workspace that only the product has.
+own_of <- function(ours, theirs) {
+  crates <- function(dir) basename(dirname(Sys.glob(file.path(dir, "crates", "*", "Cargo.toml"))))
+  setdiff(crates(theirs), crates(ours))
+}
+without <- function(files, own) files[!sub("^crates/([^/]+)/.*$", "\\1", files) %in% own]
+
 # The files that differ between two copies, each with which side has it.
-apart <- function(ours, theirs) {
+apart <- function(ours, theirs, own) {
   a <- files_of(ours)
-  b <- files_of(theirs)
+  b <- without(files_of(theirs), own)
   both <- intersect(a, b)
   changed <- both[!vapply(both, function(f) same(file.path(ours, f), file.path(theirs, f)), TRUE)]
   c(sprintf("differs    %s", changed), sprintf("only here  %s", setdiff(a, b)), sprintf("only there %s", setdiff(b, a)))
@@ -43,11 +52,12 @@ apart <- function(ours, theirs) {
 # Work git does not hold in a folder: written over, it would be gone.
 unsaved <- function(dir) length(system2("git", c("-C", shQuote(dir), "status", "--porcelain", "--", "."), stdout = TRUE)) > 0
 
-put <- function(from, to) {
+put <- function(from, to, own) {
   if (unsaved(to)) stop("shared: ", to, " has changes git does not hold; commit them, or bring them over by hand", call. = FALSE)
-  stale <- setdiff(files_of(to), files_of(from))
+  given <- without(files_of(from), own)
+  stale <- setdiff(without(files_of(to), own), given)
   unlink(file.path(to, stale))
-  for (f in files_of(from)) {
+  for (f in given) {
     dir.create(dirname(file.path(to, f)), recursive = TRUE, showWarnings = FALSE)
     file.copy(file.path(from, f), file.path(to, f), overwrite = TRUE)
   }
@@ -76,13 +86,15 @@ for (product in products) {
       cat(sprintf("%s: no %s\n", basename(normalizePath(product)), crate))
       next
     }
-    found <- apart(ours, theirs)
+    own <- own_of(ours, theirs)
+    found <- apart(ours, theirs, own)
     cat(sprintf("%s: %s %s\n", basename(normalizePath(product)), crate, if (length(found)) "is apart" else "is the same"))
+    if (length(own)) cat(sprintf("  its own    %s\n", own), sep = "")
     if (!length(found)) next
     cat(paste0("  ", head(found, 12)), sep = "\n")
     if (length(found) > 12) cat(sprintf("  and %d more\n", length(found) - 12))
-    if (flag == "--give") put(ours, theirs)
-    if (flag == "--take") put(theirs, ours)
+    if (flag == "--give") put(ours, theirs, own)
+    if (flag == "--take") put(theirs, ours, own)
     if (flag == "") off <- TRUE
   }
 }
