@@ -69,7 +69,7 @@ What a product's repository carries for this, as the template has it:
 The template's `docs/release.md` has each step's commands. In short, and why each is there:
 
 1. **Bump the version** in `Cargo.toml` and in the lock's entries for the two crates, by hand, since CI builds `--locked` and Cargo left to itself fetches gpui again (When something fails).
-2. **Write the changelog section**, which is the release's notes. A release that changes what the README's picture shows draws the picture again in the same pass (`docs/design.md`, The README's picture).
+2. **Write the changelog section**, which is the release's notes. A release that changes what the README's picture shows draws the picture again in the same pass (`docs/design.md`, The README's picture), and one whose dependencies, faces or icons changed gathers the notices again (`scripts/licenses.R`).
 3. **Keep the display on and run `release-check.sh`.** The notary credential is out of reach while the screen is locked, and the check holds the commit to everything the tag will be held to, so a tag is not redone for a mistake a minute's check finds.
 4. **Push, wait for the tests on all six runners, then tag.** CI is the only place the tests run on Windows and Linux. A run is watched once a minute (`gh run watch <run-id> --interval 60`), never at `gh`'s 3 seconds, which spends the account's 5,000 requests an hour.
 5. **Build, sign and notarize the Mac images on the signer's Mac**, from the tagged commit, while CI builds the rest.

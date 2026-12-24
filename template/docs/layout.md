@@ -14,6 +14,7 @@ crates/starter-app/        the window
   src/menu.rs                the app's own menu, in and out in motion
   src/scroll.rs              a gesture stays in the scroller it began in
   src/ambient.rs             the window's clock
+  src/licenses.rs            the notices of what the app is made with (assets/licenses.txt), opened from About
   src/look.rs                appearance, accents, code's inks
   src/fonts.rs               the faces carried and fetched
   src/assets.rs              the product's own icons and pictures, then the studio's, then the toolkit's
@@ -28,6 +29,6 @@ crates/file-browser/       the panel files, folders and places are asked for in,
 crates/file-core/          what a file is, read and written, with no window; only in a product that shows files, as the next
 crates/file-view/          a file shown and written in, with its documents (docs/) and the least window that has one (examples/one_file.rs)
 vendor/                    the toolkit, gpui and the blocks crate, each with an UPSTREAM.md
-scripts/                   the dev build, the icon, the README's picture (make-readme-gif.sh, readme/), the release, the checks on a press, a corner, a motion, a line written in and the languages (press-diff.R, corners.R, film.R, caret.R, languages.R)
+scripts/                   the dev build, the icon, the README's picture (make-readme-gif.sh, readme/), the release, the checks on a press, a corner, a motion, a line written in and the languages (press-diff.R, corners.R, film.R, caret.R, languages.R), the notices of all that is linked in (licenses.R, the usual texts in licenses/)
 docs/                      principles.md (the rules whole), layout.md, running.md, release.md, probing.md, optimize.md (the optimization passes and their log)
 ```

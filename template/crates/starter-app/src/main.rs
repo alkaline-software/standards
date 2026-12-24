@@ -8,6 +8,7 @@ mod empty;
 #[allow(dead_code)]
 mod fonts;
 mod i18n;
+mod licenses;
 mod look;
 mod menu;
 #[allow(dead_code)] // zooming and what scrolls by itself, for a product that has them

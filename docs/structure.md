@@ -17,6 +17,7 @@ How an Alkaline Software product is put together: the stack, the workspace, the 
 - **Per-system work goes in one file,** `sys.rs`, each function with a body for every system. No macOS command is shelled out from anywhere else (`docs/platforms.md`).
 - **Every word the window shows goes through `t`** and is in the language table in every language; a test fails otherwise (`docs/design.md`, Languages).
 - **Every icon the code names is carried;** a test fails otherwise.
+- **What the app is made with is named in the app.** MIT, BSD, Apache and the Open Font License all ask that their notice goes with every copy given away, and a release holds the program alone: a license beside a crate or a face in the repository reaches nobody who downloads it. `Rscript scripts/licenses.R` gathers every notice into one file, `crates/<app>-app/assets/licenses.txt`: each crate linked in on any system, the faces, the icons, and `docs/attribution.md` with the code taken over. The app carries it, and About has a button Licenses that shows it (`licenses.rs`). The script stops at a crate under the GPL alone and at one that says no license, and `release-check.sh` stops where the file is behind.
 - **Nothing personal is in the repository**: no signing identity, no credential, no path under one person's home. Scripts find them in the keychain or the environment.
 - **Tests never touch the person's data.** The core's paths come from an environment variable (`<APP>_HOME`, and the same for any other tool's folder it reads), and the tests point each at a temp folder. CI sets them too.
 
@@ -43,7 +44,7 @@ How an Alkaline Software product is put together: the stack, the workspace, the 
 | `crates/<app>-app/macos/`, `windows/`, `linux/` | what each system's package needs: the `Info.plist` additions, the Store's manifest and tiles, the snap's metadata and desktop file |
 | `vendor/` | the toolkit and any crate that had to be changed, each with an `UPSTREAM.md` |
 | `docs/` | how each part works and its traps, one file a part (`docs/docs.md`); `principles.md`, the rules whole; `layout.md`, the tree; `running.md`, the dev build; `release.md`, how to cut a release; `probing.md`, how to look at the window from a script |
-| `scripts/` | the dev build, the icon, the README's picture, the release (`docs/workflow.md`), and the checks on a press and a corner (`press-diff.R`, `corners.R`) |
+| `scripts/` | the dev build, the icon, the README's picture, the release (`docs/workflow.md`), the checks on a press and a corner (`press-diff.R`, `corners.R`), and the notices of what is linked in (`licenses.R`) |
 | `.github/workflows/` | `rust.yml` on every push, `release.yml` on a tag |
 
 Nothing else at the root. A plan or a roadmap kept as a file goes stale the week it is written; what is so now is in `docs/`, and what each release changed is in `CHANGELOG.md`.
@@ -56,6 +57,7 @@ The template's files, each with one job; a product keeps the names, so a reader 
 |---|---|
 | `main.rs` | the menus, the key bindings, the main window opened at its remembered place, the probe's variables |
 | `shell.rs` | the main view: the frame, the sidebar and the rail it folds to, the card, the strip's buttons; the page, which a product replaces |
+| `licenses.rs` | the notices of what the app is made with, opened from About |
 | `settings.rs` | the settings window: the rail, `group`, `line`, `line_noted` and `passing`, the sections, About with the updates |
 | `widgets.rs` | the shared drawing: `choice_pill`, `small_pill`, `key_text`, `kbd_hint`, `tip`, `page_in`, `fade_in`, `float_shadow`, `wordmark`, `press_off`, `anchor`, `dimmed`, `Fig` (a drawing's answer to the pointer), and `Motion` (`presence`, `switch`, `segmented`, `strip_button`) |
 | `empty.rs` | what stands behind the sidebar's list while it is empty: the drawing, which a product replaces, and what goes there |

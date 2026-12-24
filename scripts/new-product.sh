@@ -65,4 +65,4 @@ fi
 
 git init -q
 echo "made $dest: $Name ($bundle, $repo)"
-echo "next: cargo test --locked -p $name-core -p $name-app -p file-browser -p icons -p cursors${files:+ -p file-core -p file-view}, then draw the icon (scripts/icon/icon.html) and run scripts/make-icon.sh"
+echo "next: cargo test --locked -p $name-core -p $name-app -p file-browser -p icons -p cursors${files:+ -p file-core -p file-view}, then draw the icon (scripts/icon/icon.html) and run scripts/make-icon.sh, and Rscript scripts/licenses.R for the notices"
