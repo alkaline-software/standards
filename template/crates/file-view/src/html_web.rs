@@ -471,6 +471,11 @@ impl Web {
         let _ = (x, y);
     }
 
+    /// Where it stands in the window, while it is seen.
+    pub fn placed_at(&self) -> Option<Bounds<Pixels>> {
+        self.placed.get().filter(|_| self.shown)
+    }
+
     /// Whether it has been put anywhere yet.
     pub fn is_placed(&self) -> bool {
         self.placed.get().is_some_and(|at| at.size.width > gpui::px(2.) && at.size.height > gpui::px(2.))

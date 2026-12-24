@@ -5,6 +5,7 @@
 //! `ribbon.rs` in every kind: in pages with names for Word, Excel and
 //! PowerPoint, in one for the rest.
 
+use crate::office_ui::{Place, Zoom};
 use super::*;
 use crate::widgets::mix;
 use crate::ribbon::{self, Dress, Ribbon};
@@ -22,14 +23,18 @@ const TOOL_GAP: f32 = 2.;
 
 /// What gives way in a row of pages as the room goes, in order: the count
 /// of words, the room round the pages, the zoom's two buttons, the pages'
-/// place in the middle, their names one at a time, and all but the one showing.
-const GIVING: [(bool, bool, Dress, bool); 6] = [
-    (true, true, Dress::Roomy, true),
-    (false, true, Dress::Roomy, true),
-    (false, true, Dress::Tight, true),
-    (false, false, Dress::Tight, true),
-    (false, false, Dress::Icons, false),
-    (false, false, Dress::One, false),
+/// place in the middle, their names one at a time, all but the one showing,
+/// which page of the file it is, that one's name, and the zoom.
+const GIVING: [(Place, Zoom, Dress, bool); 9] = [
+    (Place::Counted, Zoom::Full, Dress::Roomy, true),
+    (Place::Said, Zoom::Full, Dress::Roomy, true),
+    (Place::Said, Zoom::Full, Dress::Tight, true),
+    (Place::Said, Zoom::Said, Dress::Tight, true),
+    (Place::Said, Zoom::Said, Dress::Icons, false),
+    (Place::Said, Zoom::Said, Dress::One, false),
+    (Place::Left, Zoom::Said, Dress::One, false),
+    (Place::Left, Zoom::Said, Dress::Mark, false),
+    (Place::Left, Zoom::Gone, Dress::Mark, false),
 ];
 
 impl Viewer {
@@ -89,17 +94,17 @@ impl Viewer {
     /// puts the panel out, saves and undoes, the pages' names in the
     /// middle, the place and the zoom at the right, and under them the
     /// tools of the page showing, in the middle too.
-    fn render_pages<V: Ribbon>(&self, of: &Entity<V>, dirty: bool, whole: f32, id: &'static str, wide: impl Fn(&V, bool, f32, &App) -> f32, view: impl FnOnce(&mut V, bool, f32, &mut Context<V>) -> AnyElement, cx: &mut Context<Self>) -> AnyElement {
+    fn render_pages<V: Ribbon>(&self, of: &Entity<V>, dirty: bool, whole: f32, id: &'static str, wide: impl Fn(&V, Place, f32, &App) -> f32, view: impl FnOnce(&mut V, Place, f32, &mut Context<V>) -> AnyElement, cx: &mut Context<Self>) -> AnyElement {
         let theme = cx.theme().clone();
         let beside = self.render_beside(cx);
         let save = self.save_button(dirty, cx);
         let step = crate::office_ui::STEP;
         let left = if beside.is_some() { step + crate::office_ui::HAIRLINE } else { 0. } + step + ribbon::history_w(of.read(cx));
-        let fits = |&(count, full, dress, middle): &(bool, bool, Dress, bool)| ribbon::fits(of.read(cx), whole, (left, wide(of.read(cx), count, if full { 1. } else { 0. }, cx)), dress, middle, cx);
-        let (count, full, dress, _) = GIVING.into_iter().find(fits).unwrap_or(GIVING[5]);
-        let share = crate::office_ui::zoom_share(id, full);
-        let (right, least, aside) = (wide(of.read(cx), count, share, cx), wide(of.read(cx), false, 0., cx), self.aside);
-        let (history, names, tools, view) = of.update(cx, |v, cx| (ribbon::history(v, cx), ribbon::names(v, whole, aside, (left, right), least, dress, cx), ribbon::tools(v, whole, aside, cx), view(v, count, share, cx)));
+        let fits = |&(place, zoom, dress, middle): &(Place, Zoom, Dress, bool)| ribbon::fits(of.read(cx), whole, (left, wide(of.read(cx), place, zoom.share(), cx)), dress, middle, cx);
+        let (place, zoom, dress, _) = GIVING.into_iter().find(fits).unwrap_or(GIVING[8]);
+        let share = crate::office_ui::zoom_share(id, zoom);
+        let (right, least, aside) = (wide(of.read(cx), place, share, cx), wide(of.read(cx), place.min(Place::Said), 0., cx), self.aside);
+        let (history, names, tools, view) = of.update(cx, |v, cx| (ribbon::history(v, cx), ribbon::names(v, whole, aside, (left, right), least, dress, cx), ribbon::tools(v, whole, aside, cx), view(v, place, share, cx)));
         let ends = h_flex().gap(px(TOOL_GAP)).when_some(beside, |d, b| d.child(b).child(crate::office_ui::divider(&theme))).child(save).child(history);
         v_flex()
             .w_full()
@@ -117,11 +122,11 @@ impl Viewer {
         }
         if let Some(word) = self.pane.clone().and_then(|p| p.read(cx).word_here()) {
             let dirty = word.read(cx).dirty();
-            return Some(self.render_pages(&word, dirty, whole, "word-zoom-out", |w, count, share, cx| w.view_wide(count, share, cx), |w, count, share, cx| w.view_strip(count, share, cx), cx));
+            return Some(self.render_pages(&word, dirty, whole, "word-zoom-out", |w, place, share, cx| w.view_wide(place, share, cx), |w, place, share, cx| w.view_strip(place, share, cx), cx));
         }
         if let Some(deck) = self.pane.clone().and_then(|p| p.read(cx).deck().cloned()) {
             let dirty = deck.read(cx).dirty();
-            return Some(self.render_pages(&deck, dirty, whole, "deck-zoom-out", |d, _, share, cx| d.view_wide(share, cx), |d, _, share, cx| d.view_strip(share, cx), cx));
+            return Some(self.render_pages(&deck, dirty, whole, "deck-zoom-out", |d, place, share, cx| d.view_wide(place, share, cx), |d, place, share, cx| d.view_strip(place, share, cx), cx));
         }
         let sheet = self.pane.clone().and_then(|p| p.read(cx).grid().cloned());
         if let Some(book) = sheet.as_ref().filter(|s| s.read(cx).data.book().is_some()) {
@@ -161,14 +166,20 @@ impl Viewer {
         let zooms = if sheet.is_some() { Some("sheet-zoom-out") } else if reader.is_some() { Some("pdf-out") } else { size.map(|_| "page-out") };
         let after = 8. + if ways.is_some() { VIEW_GAP + WAYS_W } else { 0. };
         let share = zooms.map_or(1., |id| {
-            let full = match (&sheet, &reader) {
-                (Some(sheet), _) => ribbon::icons_fit(sheet.read(cx), whole, (left_w, sheet.read(cx).view_wide(1., cx) + after), cx),
-                (_, Some(reader)) => ribbon::icons_fit(pane.read(cx), whole, (left_w, reader.read(cx).view_wide(1., cx) + after), cx),
-                _ => ribbon::icons_fit(pane.read(cx), whole, (left_w, crate::office_ui::zoom_w(1., cx) + after), cx),
+            let wide = |share: f32| match (&sheet, &reader) {
+                (Some(sheet), _) => sheet.read(cx).view_wide(share, cx) + after,
+                (_, Some(reader)) => reader.read(cx).view_wide(share, cx) + after,
+                _ => crate::office_ui::zoom_w(share, cx) + after,
             };
-            crate::office_ui::zoom_share(id, full)
+            let full = match &sheet {
+                Some(sheet) => ribbon::icons_fit(sheet.read(cx), whole, (left_w, wide(1.)), cx),
+                _ => ribbon::icons_fit(pane.read(cx), whole, (left_w, wide(1.)), cx),
+            };
+            // With no room for so much as the tools' menu it goes too.
+            let zoom = if full { Zoom::Full } else if left_w + step + 2. * TOOL_GAP + wide(0.) <= whole { Zoom::Said } else { Zoom::Gone };
+            crate::office_ui::zoom_share(id, zoom)
         });
-        let spare = crate::office_ui::ZOOM_ENDS * (1. - share);
+        let spare = crate::office_ui::zoom_w(1., cx) - crate::office_ui::zoom_w(share, cx);
         let view = match (&sheet, reader, size) {
             (Some(sheet), ..) => Some(sheet.update(cx, |s, cx| (s.view_strip(share, cx), s.view_wide(share, cx)))),
             (_, Some(reader), _) => Some(reader.update(cx, |r, cx| (r.view_strip(share, cx), r.view_wide(share, cx)))),

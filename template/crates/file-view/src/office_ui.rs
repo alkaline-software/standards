@@ -341,19 +341,50 @@ fn zoom_said_w(cx: &App) -> f32 {
     names.into_iter().map(|w| crate::ribbon::measure(t(w), 12., FontWeight::NORMAL, cx) + 14.).fold(54., f32::max)
 }
 
-/// How much of the zoom's two buttons is there: they go and come over a
-/// moment. `id` is the first one's.
-pub fn zoom_share(id: &'static str, full: bool) -> f32 {
-    chosen(&format!("{id}:full"), full)
+/// What there is of the zoom: nothing, what it is at, or that between its two
+/// buttons.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Zoom {
+    Gone,
+    Said,
+    Full,
+}
+
+impl Zoom {
+    /// Its share, at rest: one with its buttons, none without, and one less
+    /// than none when it is gone.
+    pub fn share(self) -> f32 {
+        match self {
+            Zoom::Gone => -1.,
+            Zoom::Said => 0.,
+            Zoom::Full => 1.,
+        }
+    }
+}
+
+/// How much of the zoom is there now: its parts go and come over a moment.
+/// `id` is its first button's.
+pub fn zoom_share(id: &'static str, zoom: Zoom) -> f32 {
+    chosen(&format!("{id}:full"), zoom == Zoom::Full) - chosen(&format!("{id}:gone"), zoom == Zoom::Gone)
 }
 
 /// How wide the zoom stands with so much of its two buttons.
 pub fn zoom_w(share: f32, cx: &App) -> f32 {
-    zoom_said_w(cx) + ZOOM_ENDS * share
+    if share < 0. { zoom_said_w(cx) * (1. + share) } else { zoom_said_w(cx) + ZOOM_ENDS * share }
 }
 
 /// How much of that the two buttons are.
 pub const ZOOM_ENDS: f32 = 2. * STEP;
+
+/// How much is said of the place in a file at the strip's right end: the words
+/// there are and the page, the page, or in a pane too narrow for the page's
+/// name beside it, nothing: the panel beside the file has the pages then.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Place {
+    Left,
+    Said,
+    Counted,
+}
 
 /// The place and the zoom, at the strip's right end in every pane that has
 /// them: the last three are the zoom's, whose two buttons are there as far
@@ -365,8 +396,13 @@ pub fn view_row(mut parts: Vec<AnyElement>, share: f32) -> Div {
         s => button.map(|b| div().flex_shrink_0().w(px((STEP * s - 2.).max(0.))).overflow_hidden().opacity(s).child(b).into_any_element()),
     };
     let (closer, how, out) = (end(parts.pop()), parts.pop(), end(parts.pop()));
+    let how = match share {
+        s if s <= -0.98 => None,
+        s if s < 0. => how.map(|h| div().min_w_0().overflow_hidden().opacity(1. + s).child(h).into_any_element()),
+        _ => how,
+    };
     parts.extend([out, how, closer].into_iter().flatten());
-    h_flex().flex_shrink_0().gap(px(2.)).items_center().children(parts).when(share > 0. && share < 1., |d| d.child(next_frame()))
+    h_flex().flex_shrink_0().gap(px(2.)).items_center().children(parts).when(share.fract() != 0., |d| d.child(next_frame()))
 }
 
 /// A row of a list.

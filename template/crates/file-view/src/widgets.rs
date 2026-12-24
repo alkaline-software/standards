@@ -547,7 +547,7 @@ pub fn next_frame() -> AnyElement {
 
 /// The icon a key's sign is drawn with: none for a character that is not
 /// one. Off a Mac ⌘ and ⌥ are the words Ctrl and Alt on their caps.
-fn key_sign(c: char) -> Option<&'static str> {
+pub fn key_sign(c: char) -> Option<&'static str> {
     Some(match c {
         '⌘' if cfg!(target_os = "macos") => "icons/key-command.svg",
         '⌥' if cfg!(target_os = "macos") => "icons/key-option.svg",
@@ -572,7 +572,7 @@ const KEY_SIGNS: [char; 12] = ['⌘', '⌥', '⇧', '⌃', '↩', '⇥', '↑', 
 const KEY_WORDS: [&str; 5] = ["Tab", "Esc", "Enter", "Space", "Return"];
 
 /// A piece of a line that names keys: words, or one shortcut's keys.
-enum KeyPiece {
+pub enum KeyPiece {
     Words(String),
     Keys(Vec<String>),
 }
@@ -581,7 +581,7 @@ enum KeyPiece {
 /// signs with the one key after them (a letter, a digit, a mark, or one
 /// of `KEY_WORDS`). Brackets that hold only shortcuts are dropped: the
 /// caps set them apart already.
-fn key_pieces(text: &str) -> Vec<KeyPiece> {
+pub fn key_pieces(text: &str) -> Vec<KeyPiece> {
     let chars: Vec<char> = text.chars().collect();
     let mut out: Vec<KeyPiece> = Vec::new();
     let mut words = String::new();
@@ -640,7 +640,7 @@ const KEY_CAP: f32 = 17.;
 /// narrower than that, the key in its middle. A sign is an icon and a
 /// letter a letter, both of one size; on equal plates they read as one
 /// size, which side by side on a line of words they never did.
-fn key_cap(key: &str) -> Div {
+pub fn key_cap(key: &str) -> Div {
     key_cap_sized(key, KEY_CAP, 10.5)
 }
 

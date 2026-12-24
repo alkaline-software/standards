@@ -9,10 +9,10 @@ pub(crate) const HEAD_GLIDE: Duration = Duration::from_millis(280);
 
 /// A heading of the file shown, for the structure at the files panel's
 /// foot: its level, its words, and its line in the file (from 0).
-pub(crate) struct FileHead {
-    pub(crate) level: u8,
-    pub(crate) title: String,
-    pub(crate) line: usize,
+pub struct FileHead {
+    pub level: u8,
+    pub title: String,
+    pub line: usize,
     /// The address it is given in the file (`{#id}`, `<label>`).
     pub(crate) id: Option<String>,
 }

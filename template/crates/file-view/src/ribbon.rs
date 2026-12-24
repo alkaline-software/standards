@@ -398,6 +398,15 @@ pub enum Dress {
     Icons,
     /// The one showing alone, over a menu of them all.
     One,
+    /// Its icon alone, over that menu.
+    Mark,
+}
+
+impl Dress {
+    /// Whether one stands for them all.
+    fn alone(self) -> bool {
+        matches!(self, Dress::One | Dress::Mark)
+    }
 }
 
 impl Dress {
@@ -405,7 +414,7 @@ impl Dress {
         match self {
             Dress::Roomy => 15.,
             Dress::Tight | Dress::Icons => 8.,
-            Dress::One => 9.,
+            Dress::One | Dress::Mark => 9.,
         }
     }
 }
@@ -915,6 +924,9 @@ fn pages_named(names: &[f32], whole: f32, ends: (f32, f32)) -> usize {
 /// Whether the pages have room between the two ends, dressed so, and with
 /// `middle` in the middle of the row as well.
 pub fn fits<V: Ribbon>(v: &V, whole: f32, ends: (f32, f32), dress: Dress, middle: bool, cx: &App) -> bool {
+    if dress.alone() {
+        return ends.0 + one_wide(v, if dress == Dress::One { 1. } else { 0. }, cx) + APART + ends.1 <= whole;
+    }
     let pages = v.listed_pages();
     let w = |words: f32| PAGE_ICON + 2. * dress.pad() + if dress == Dress::Icons { 0. } else { words };
     let fixed = pages.iter().map(|(.., words)| w(said(words, cx))).sum::<f32>();
@@ -936,16 +948,16 @@ pub fn fits<V: Ribbon>(v: &V, whole: f32, ends: (f32, f32), dress: Dress, middle
 /// up brings none of them back.
 pub fn names<V: Ribbon>(v: &V, whole: f32, aside: f32, ends: (f32, f32), least: f32, dress: Dress, cx: &mut Context<V>) -> AnyElement {
     // The one over its menu and the row of them all come in over each other.
-    let one = chosen(&format!("{}-pages:one", V::MORE), dress == Dress::One);
+    let one = chosen(&format!("{}-pages:one", V::MORE), dress.alone());
     let row = (one < 1.).then(|| each_name(v, whole, aside, ends, least, dress, cx));
-    let alone = (one > 0.).then(|| one_name(v, whole, aside, ends, cx));
+    let alone = (one > 0.).then(|| one_name(v, whole, aside, ends, dress, cx));
     if one <= 0. || one >= 1. {
         return row.or(alone).unwrap();
     }
     let part = |share: f32, d: Option<AnyElement>| div().absolute().inset_0().opacity(share).children(d);
     let (row, alone) = (part(1. - one, row), part(one, alone));
     // What is going is under what comes.
-    let both = if dress == Dress::One { [row, alone] } else { [alone, row] };
+    let both = if dress.alone() { [row, alone] } else { [alone, row] };
     div().relative().w(px(whole)).h_full().children(both).child(next_frame()).into_any_element()
 }
 
@@ -1058,10 +1070,18 @@ fn each_name<V: Ribbon>(v: &V, whole: f32, aside: f32, ends: (f32, f32), least: 
         .into_any_element()
 }
 
+/// How wide the one that stands for them all is, `share` of its name there:
+/// room for the longest, so another page's name moves nothing.
+fn one_wide<V: Ribbon>(v: &V, share: f32, cx: &App) -> f32 {
+    let name = v.listed_pages().iter().map(|(.., words)| said(words, cx)).fold(said_own::<V>(cx), f32::max);
+    name * share + PAGE_ICON + 2. * Dress::One.pad() + ICON
+}
+
 /// The name of the page showing, over a menu of them all.
-fn one_name<V: Ribbon>(v: &V, whole: f32, aside: f32, ends: (f32, f32), cx: &mut Context<V>) -> AnyElement {
+fn one_name<V: Ribbon>(v: &V, whole: f32, aside: f32, ends: (f32, f32), dress: Dress, cx: &mut Context<V>) -> AnyElement {
     let theme = cx.theme().clone();
-    let wide = v.listed_pages().iter().map(|(.., words)| said(words, cx)).fold(said_own::<V>(cx), f32::max) + PAGE_ICON + 2. * Dress::One.pad() + ICON;
+    let share = 1. - chosen(&format!("{}-pages:mark", V::MORE), dress == Dress::Mark);
+    let wide = one_wide(v, share, cx);
     let least = ends.0 + APART;
     let x = ((whole - wide) / 2. + aside).min(whole - ends.1 - APART - wide).max(least).round();
     let (on, thing) = (v.kept().on, v.listed_thing());
@@ -1095,8 +1115,10 @@ fn one_name<V: Ribbon>(v: &V, whole: f32, aside: f32, ends: (f32, f32), cx: &mut
             }
         }))
         .child(anchor(v.anchors(), PAGES_MENU))
-        .child(Icon::default().path(icons::moving::worn(icon, true)).with_size(px(PAGE_ICON)))
-        .child(words)
+        .child(Icon::default().path(icons::moving::worn(icon, true)).with_size(px(PAGE_ICON)).flex_shrink_0())
+        .when(share > 0., |d| d.child(div().min_w_0().overflow_hidden().opacity(share).child(words)))
+        .when(share > 0. && share < 1., |d| d.child(next_frame()))
+        .when(share <= 0., |d| d.managed_tooltip(move |window, cx| tip(words, window, cx)))
         .child(Icon::default().path("icons/chevron-down.svg").with_size(px(11.)).text_color(theme.muted_foreground))
         .into_any_element()
 }

@@ -11,7 +11,7 @@ use deckcraft_model::style::ColorRef;
 use deckcraft_model::text::{Align, Anchor, Bullet, Paragraph, RunProps, Spacing, Strike};
 
 use super::*;
-use crate::office_ui::{divider, page_box, view_row, zoom_parts, zoom_w, Card, Cell as Cell2, Cells, Colors, Entry, Face, List as Rows, Lit, Row, Swatch, HAIRLINE, PAGE_W};
+use crate::office_ui::{Place, divider, page_box, view_row, zoom_parts, zoom_w, Card, Cell as Cell2, Cells, Colors, Entry, Face, List as Rows, Lit, Row, Swatch, HAIRLINE, PAGE_W};
 use crate::widgets::swallow_click;
 use gpui_component::Sizable as _;
 
@@ -303,7 +303,7 @@ const WIDTHS: [f64; 6] = [0.5, 1., 1.5, 2.25, 3., 6.];
 impl DeckPane {
     /// Which slide of how many, and how large: at the strip's right end, as
     /// every pane has its place and its zoom.
-    pub fn view_strip(&self, share: f32, cx: &mut Context<Self>) -> AnyElement {
+    pub fn view_strip(&self, place: Place, share: f32, cx: &mut Context<Self>) -> AnyElement {
         let theme = cx.theme().clone();
         let (n, at) = self.state().map_or((0, 0), |d| (d.doc.slides.len(), d.selection.slide));
         let hidden = self.state().and_then(|d| d.current_slide()).is_some_and(|s| s.hidden);
@@ -327,15 +327,18 @@ impl DeckPane {
         let [out, how, closer] = zoom_parts(["deck-zoom-out", "deck-zoom", "deck-zoom-in"], (self.fit, percent, phrase("Whole Slide")), n > 0, &self.anchors, cx);
         let note = |words: &'static str| div().flex_shrink_1().min_w_0().truncate().pr(px(10.)).text_size(px(12.)).text_color(theme.muted_foreground).child(t(words)).into_any_element();
         let mut parts = Vec::new();
-        if matches!(self.kept, Kept::Apart) {
+        if place == Place::Left {
+            // Nothing but how large it is.
+        } else if matches!(self.kept, Kept::Apart) {
             parts.push(note(phrase("Saved only under another name")));
         }
-        if hidden {
+        if hidden && place != Place::Left {
             parts.push(note(phrase("Hidden")));
         }
+        if place != Place::Left {
+            parts.extend([page.into_any_element(), divider(&theme).into_any_element()]);
+        }
         parts.extend([
-            page.into_any_element(),
-            divider(&theme).into_any_element(),
             out.on_click(cx.listener(|this, _, window, cx| {
                 swallow_click(window, cx);
                 this.zoom(Some(false), cx);
@@ -359,8 +362,9 @@ impl DeckPane {
     }
 
     /// How wide `view_strip` stands, its notes left out: they give way.
-    pub fn view_wide(&self, share: f32, cx: &App) -> f32 {
-        PAGE_W + HAIRLINE + zoom_w(share, cx)
+    pub fn view_wide(&self, place: Place, share: f32, cx: &App) -> f32 {
+        let page = if place == Place::Left { 0. } else { PAGE_W + HAIRLINE };
+        page + zoom_w(share, cx)
     }
 
     /// The field a slide's number is typed in, out in the strip.

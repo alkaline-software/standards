@@ -289,6 +289,37 @@ impl Scrollers {
             }
         }
     }
+
+    /// Whether something named here stands over the window.
+    pub fn covers(&self) -> bool {
+        self.covered.get()
+    }
+
+    /// One wheel event heard in the capture phase and done with (`route`):
+    /// what `router` does with each, for a window that has a router of its
+    /// own and gives this one the events over a part of it.
+    pub fn hear(&self, e: &ScrollWheelEvent, on_card: bool, view: EntityId, window: &mut Window, cx: &mut App) {
+        match self.route(e, gpui_component::scroll::side_under(window, cx), on_card) {
+            Route::Stop => {
+                cx.stop_propagation();
+                cx.notify(view);
+            }
+            Route::Give(wheel, zooms) => {
+                cx.stop_propagation();
+                let mut e = e.clone();
+                let owed = self.owed();
+                if owed != Point::default() {
+                    e.delta = ScrollDelta::Pixels(e.delta.pixel_delta(px(20.)) + owed);
+                }
+                if !zooms {
+                    // A scroll, whatever is held now.
+                    e.modifiers = gpui::Modifiers::default();
+                }
+                wheel(&e, window, cx);
+            }
+            Route::Pass => {}
+        }
+    }
 }
 
 /// The router of a window, a child of its root: a raw listener in the
@@ -306,26 +337,7 @@ pub fn router(scrollers: &Rc<Scrollers>, view: EntityId) -> impl IntoElement {
                 if phase != DispatchPhase::Capture {
                     return;
                 }
-                match scrollers.route(e, gpui_component::scroll::side_under(window, cx), !all.should_handle_scroll(window)) {
-                    Route::Stop => {
-                        cx.stop_propagation();
-                        cx.notify(view);
-                    }
-                    Route::Give(wheel, zooms) => {
-                        cx.stop_propagation();
-                        let mut e = e.clone();
-                        let owed = scrollers.owed();
-                        if owed != Point::default() {
-                            e.delta = ScrollDelta::Pixels(e.delta.pixel_delta(px(20.)) + owed);
-                        }
-                        if !zooms {
-                            // A scroll, whatever is held now.
-                            e.modifiers = gpui::Modifiers::default();
-                        }
-                        wheel(&e, window, cx);
-                    }
-                    Route::Pass => {}
-                }
+                scrollers.hear(e, !all.should_handle_scroll(window), view, window, cx);
             });
         },
     )

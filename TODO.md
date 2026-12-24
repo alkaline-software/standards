@@ -6,21 +6,21 @@ What the studio shares and not every product has moved to yet. Each is done in a
 
 | | Sekai | Emaki | Onyx | Kotoba | Mado | Tabflip | Toki |
 |---|---|---|---|---|---|---|---|
-| Fonts | done |  |  |  |  |  |  |
-| Grammars and editing | done |  |  |  |  |  |  |
-| You | done |  |  |  |  |  |  |
-| Motion with no blink | done |  |  |  |  |  |  |
-| Where a line breaks | done |  |  |  |  |  |  |
-| The file browser | done |  |  |  |  |  |  |
-| Closed windows | done |  | done |  | done |  | done |
-| The settings' title row | done |  |  |  |  |  |  |
+| Fonts | done | done |  |  |  |  |  |
+| Grammars and editing | done | done |  |  |  |  |  |
+| You | done | done |  |  |  |  |  |
+| Motion with no blink | done | done |  |  |  |  |  |
+| Where a line breaks | done | done |  |  |  |  |  |
+| The file browser | done | done |  |  |  |  |  |
+| Closed windows | done | done | done |  | done |  | done |
+| The settings' title row | done | done |  |  |  |  |  |
 | Under another app's panel | done | done |  |  |  |  |  |
-| Where words are written | done |  |  |  |  |  |  |
-| The wheel's router | done |  |  |  |  |  |  |
-| Settings that outlive an update | done |  |  |  |  |  |  |
-| Showing files | done |  |  | none | none | none | none |
-| The cursors | done |  |  |  |  |  |  |
-| The icons | done |  |  |  |  |  |  |
+| Where words are written | done | done |  |  |  |  |  |
+| The wheel's router | done | done |  |  |  |  |  |
+| Settings that outlive an update | done | done |  |  |  |  |  |
+| Showing files | done | done |  | none | none | none | none |
+| The cursors | done | none |  |  |  |  |  |
+| The icons | done | done |  |  |  |  |  |
 
 `done` is moved to, `none` is not wanted there, and an empty one is still to do. What each asks for is under Products, by the same name.
 

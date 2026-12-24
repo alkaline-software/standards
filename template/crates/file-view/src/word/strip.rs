@@ -8,7 +8,7 @@ use wordcraft_doc::{Block, StoryRef};
 use wordcraft_engine::cmd::format;
 
 use super::*;
-use crate::office_ui::{divider, page_box, strip_button, view_row, zoom_parts, zoom_w, Card, Colors, Entry, List, Lit, Row, Swatch, HAIRLINE, PAGE_W, STEP};
+use crate::office_ui::{Place, divider, page_box, strip_button, view_row, zoom_parts, zoom_w, Card, Colors, Entry, List, Lit, Row, Swatch, HAIRLINE, PAGE_W, STEP};
 use crate::widgets::swallow_click;
 
 const SIZES: [f64; 18] = [8., 9., 10., 10.5, 11., 12., 14., 16., 18., 20., 22., 24., 26., 28., 36., 48., 60., 72.];
@@ -196,9 +196,9 @@ impl WordPane {
     }
 
     /// The words there are, which page of how many, and how large: at the
-    /// strip's right end, as every pane has its place and its zoom. With
-    /// `words` short of room the count of words is left out.
-    pub fn view_strip(&mut self, words: bool, share: f32, cx: &mut Context<Self>) -> AnyElement {
+    /// strip's right end, as every pane has its place and its zoom. Short
+    /// of room the count of words is left out, and then the page (`Place`).
+    pub fn view_strip(&mut self, place: Place, share: f32, cx: &mut Context<Self>) -> AnyElement {
         let theme = cx.theme().clone();
         let layout = self.session.layout();
         let zoom = self.zoom(&layout);
@@ -220,8 +220,8 @@ impl WordPane {
             }));
         let [out, how, closer] = zoom_parts(["word-zoom-out", "word-zoom", "word-zoom-in"], (self.fit, zoom / FULL, phrase("Whole Page")), true, &self.anchors, cx);
         let mut parts = Vec::new();
-        self.counted.set(words);
-        if words {
+        self.counted.set(place == Place::Counted);
+        if place == Place::Counted {
             parts.push(div().flex_shrink_0().pr(px(10.)).text_size(px(12.)).text_color(theme.muted_foreground).child(self.words_said()).into_any_element());
         }
         parts.extend([
@@ -231,8 +231,11 @@ impl WordPane {
                     if this.find.open { this.find_close(window, cx) } else { this.find_open(false, window, cx) }
                 }))
                 .into_any_element(),
-            page.ml(px(4.)).into_any_element(),
-            divider(&theme).into_any_element(),
+        ]);
+        if place != Place::Left {
+            parts.extend([page.ml(px(4.)).into_any_element(), divider(&theme).into_any_element()]);
+        }
+        parts.extend([
             out.on_click(cx.listener(|this, _, window, cx| {
                 swallow_click(window, cx);
                 this.zoom_step(Some(false), cx);
@@ -276,10 +279,10 @@ impl WordPane {
         }
     }
 
-    /// How wide the strip's right end stands, with the words or without.
-    pub fn view_wide(&self, words: bool, share: f32, cx: &App) -> f32 {
-        let said = if words { self.words_said().chars().count() as f32 * 6.6 + 10. } else { 0. };
-        said + STEP + 4. + PAGE_W + HAIRLINE + zoom_w(share, cx)
+    /// How wide the strip's right end stands, with so much said of the place.
+    pub fn view_wide(&self, place: Place, share: f32, cx: &App) -> f32 {
+        let said = if place == Place::Counted { self.words_said().chars().count() as f32 * 6.6 + 10. } else { 0. };
+        said + STEP + if place == Place::Left { 0. } else { 4. + PAGE_W + HAIRLINE } + zoom_w(share, cx)
     }
 
     fn ask_page(&mut self, here: usize, window: &mut Window, cx: &mut Context<Self>) {

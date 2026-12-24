@@ -339,6 +339,24 @@ impl Viewer {
         Some(self.heads.draw(false, Beside::Contents, list, None, cx))
     }
 
+    /// The headings of the text showing, for a product that lists them in a
+    /// place of its own too: none where the file is of another kind, or is
+    /// not read yet.
+    pub fn headings(&self, cx: &mut App) -> Option<Rc<Vec<crate::pane::FileHead>>> {
+        let pane = self.pane.clone().filter(|_| matches!(self.beside(cx), Some(BesideOf::Text)))?;
+        pane.update(cx, |p, cx| p.heads_now(cx))
+    }
+
+    /// Which of them the reader is under.
+    pub fn heading_here(&self, heads: &[crate::pane::FileHead], cx: &App) -> Option<usize> {
+        self.pane.as_ref()?.read(cx).head_at(heads, cx)
+    }
+
+    /// The file goes to one of them.
+    pub fn heading_go(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
+        self.panel_head(ix, window, cx);
+    }
+
     // -- the page -------------------------------------------------------------------
 
     /// The file on its sheet, under its tools, in this much room. `covered`
