@@ -84,7 +84,7 @@ const WORKING_W: Pixels = px(31.);
 pub struct Shell {
     pub(crate) cfg: Config,
     pub(crate) motion: Motion,
-    scrollers: Scrollers,
+    scrollers: Rc<Scrollers>,
     pub(crate) menus: Menus,
     /// Where each control that drops a menu was last drawn (`widgets::anchor`).
     pub(crate) anchors: crate::widgets::Anchors,
@@ -164,7 +164,7 @@ impl Shell {
         let shell = Self {
             cfg: Config::load(),
             motion: Motion::default(),
-            scrollers: Scrollers::default(),
+            scrollers: Default::default(),
             menus: Menus::default(),
             anchors: Default::default(),
             focus: cx.focus_handle(),
@@ -850,7 +850,10 @@ impl Render for Shell {
             cx.notify();
         });
         let menu = if self.menus.drawn().is_some_and(|m| m.what == "row") { self.menus.render(pick, close, cx) } else { None };
-        let this = cx.entity().downgrade();
+        // Nothing scrolls under a menu.
+        if menu.is_some() {
+            self.scrollers.over();
+        }
         let ambient = self.ambient.clone();
         div()
             .id("shell")
@@ -865,35 +868,9 @@ impl Render for Shell {
                 this.menus.close(cx);
                 cx.notify();
             }))
-            // The scroll router, a raw listener in the capture phase,
-            // registered at paint, before any scroller hears the wheel; and
-            // the clock's step, asked for at the end of the frame.
-            .child(
-                canvas(
-                    |_, _, _| (),
-                    move |_, _, window, cx| {
-                        let router = this.clone();
-                        window.on_mouse_event(move |e: &ScrollWheelEvent, phase, window, cx| {
-                            if phase == DispatchPhase::Capture {
-                                match router.update(cx, |s, _| s.scrollers.route(e)) {
-                                    Ok(crate::scroll::Route::Stop) => {
-                                        cx.stop_propagation();
-                                        let _ = router.update(cx, |_, cx| cx.notify());
-                                    }
-                                    Ok(crate::scroll::Route::Give(wheel)) => {
-                                        cx.stop_propagation();
-                                        wheel(e, window, cx);
-                                    }
-                                    _ => {}
-                                }
-                            }
-                        });
-                        ambient::after_frame(&ambient, window, cx);
-                    },
-                )
-                .absolute()
-                .size_0(),
-            )
+            .child(crate::scroll::router(&self.scrollers, cx.entity_id()))
+            // The clock's step, asked for at the end of the frame.
+            .child(canvas(|_, _, _| (), move |_, _, window, cx| ambient::after_frame(&ambient, window, cx)).absolute().size_0())
             // The sidebar's room in the row grows from nothing to its width
             // while the sidebar stays where it stands in it, and the card's
             // left edge waits at the rail's until that room is past it.

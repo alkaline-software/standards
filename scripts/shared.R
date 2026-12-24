@@ -1,6 +1,7 @@
 #!/usr/bin/env Rscript
 # The shared crates (docs/components.md): the same folder in template/crates/
-# here and in crates/ of every product that has it.
+# here and in crates/ of every product that has it, and the vendored crates
+# under them, in vendor/ on both sides.
 #
 #   Rscript scripts/shared.R <product>...          say where a product's copy differs from the one here
 #   Rscript scripts/shared.R --give <product>...   put the one here into the product
@@ -17,10 +18,17 @@ flag <- if (length(args) && startsWith(args[1], "--")) args[1] else ""
 products <- if (nzchar(flag)) args[-1] else args
 if (!flag %in% c("", "--give", "--take") || !length(products) || (flag == "--take" && length(products) != 1)) stop("shared: see the head of scripts/shared.R", call. = FALSE)
 
-# In the order a product takes them: the file browser rests on the icons.
-shared <- c("icons", "cursors", "file-browser")
+# In the order a product takes them: the file browser rests on the icons, and
+# what shows files on all of them. Then what is vendored, each folder by
+# itself: a product has those its crates are built on.
+shared <- c(file.path("crates", c("icons", "cursors", "file-browser", "file-core", "file-view")), file.path("vendor", sort(list.files(file.path(here, "template", "vendor")))))
 
-files_of <- function(dir) sort(setdiff(list.files(dir, recursive = TRUE, all.files = TRUE), list.files(dir, pattern = "^\\.DS_Store$", recursive = TRUE, all.files = TRUE)))
+# What git holds of a copy: a build in a vendored folder leaves a lock and a
+# target there that are nobody's.
+files_of <- function(dir) {
+  all <- list.files(dir, recursive = TRUE, all.files = TRUE)
+  sort(all[!grepl("(^|/)\\.DS_Store$|^target/|^Cargo\\.lock$", all)])
+}
 same <- function(a, b) identical(unname(tools::md5sum(a)), unname(tools::md5sum(b)))
 
 # The files that differ between two copies, each with which side has it.
@@ -46,10 +54,24 @@ put <- function(from, to) {
 }
 
 off <- FALSE
+
+# What a product with no files to show has too, in the core of its own: the
+# same file in both, or a mend to one is missed in the other.
+if (!same(file.path(here, "template/crates/starter-app/src/scroll.rs"), file.path(here, "template/crates/file-view/src/scroll.rs"))) {
+  cat("template: scroll.rs differs between starter-app and file-view\n")
+}
+twins <- c("editing.rs", "editing/langs.rs", "formatters.rs", "formatter_packs.rs", "process.rs")
+for (f in twins) {
+  if (!same(file.path(here, "template/crates/starter-core/src", f), file.path(here, "template/crates/file-core/src", f))) {
+    cat(sprintf("template: %s differs between starter-core and file-core\n", f))
+    off <- TRUE
+  }
+}
+
 for (product in products) {
   for (crate in shared) {
-    ours <- file.path(here, "template", "crates", crate)
-    theirs <- file.path(product, "crates", crate)
+    ours <- file.path(here, "template", crate)
+    theirs <- file.path(product, crate)
     if (!dir.exists(theirs)) {
       cat(sprintf("%s: no %s\n", basename(normalizePath(product)), crate))
       next
@@ -57,7 +79,8 @@ for (product in products) {
     found <- apart(ours, theirs)
     cat(sprintf("%s: %s %s\n", basename(normalizePath(product)), crate, if (length(found)) "is apart" else "is the same"))
     if (!length(found)) next
-    cat(paste0("  ", found), sep = "\n")
+    cat(paste0("  ", head(found, 12)), sep = "\n")
+    if (length(found) > 12) cat(sprintf("  and %d more\n", length(found) - 12))
     if (flag == "--give") put(ours, theirs)
     if (flag == "--take") put(theirs, ours)
     if (flag == "") off <- TRUE

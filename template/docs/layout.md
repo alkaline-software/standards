@@ -25,7 +25,9 @@ crates/starter-app/        the window
   macos/ windows/ linux/     what each system's package needs
 crates/icons/              the studio's icons, the same crate in every product, and the scripts that draw them (draw/)
 crates/file-browser/       the panel files, folders and places are asked for in, the same crate in every product of the studio; not used by the sample page
+crates/file-core/          what a file is, read and written, with no window; only in a product that shows files, as the next
+crates/file-view/          a file shown and written in, with its documents (docs/) and the least window that has one (examples/one_file.rs)
 vendor/                    the toolkit, gpui and the blocks crate, each with an UPSTREAM.md
-scripts/                   the dev build, the icon, the README's picture (make-readme-gif.sh, readme/), the release, the checks on a press, a corner, a motion and the languages (press-diff.R, corners.R, film.R, languages.R)
+scripts/                   the dev build, the icon, the README's picture (make-readme-gif.sh, readme/), the release, the checks on a press, a corner, a motion, a line written in and the languages (press-diff.R, corners.R, film.R, caret.R, languages.R)
 docs/                      principles.md (the rules whole), layout.md, running.md, release.md, probing.md, optimize.md (the optimization passes and their log)
 ```

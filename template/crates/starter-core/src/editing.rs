@@ -1072,4 +1072,3 @@ mod tests {
         assert_eq!(run(&sh, &slow, None, "x", Duration::from_millis(200)), Err("its formatter took too long".into()));
     }
 }
-

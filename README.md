@@ -27,10 +27,10 @@ The bar is the work that wins Awwwards, the Webbys and the FWA: minimal, calm, i
 **Starting a new product.**
 
 ```
-scripts/new-product.sh ../<folder> <Name> <bundle id> <owner/repo>
+scripts/new-product.sh ../<folder> <Name> <bundle id> <owner/repo> [--files]
 ```
 
-copies `template/` to a folder of its own and renames every name Starter has. Then: replace the sample page (`Shell::render_page` in `shell.rs`), draw the product's icon in `scripts/icon/icon.html` and run `scripts/make-icon.sh`, and write the product's `docs/design.md` and `docs/platform.md` from this repository's, in the product's own terms (its accent, its icon's subject, its window, its parts), with what does not apply left out. From then on the product's own docs are its standard, and nothing in the product points back here: this is a template, not a dependency. The fonts and the grammars are the exceptions: a product fetches those from this repository's releases (`docs/fonts.md`, `docs/grammars.md`).
+(`--files` for a product that shows files, `docs/components.md`) copies `template/` to a folder of its own and renames every name Starter has. Then: replace the sample page (`Shell::render_page` in `shell.rs`), draw the product's icon in `scripts/icon/icon.html` and run `scripts/make-icon.sh`, and write the product's `docs/design.md` and `docs/platform.md` from this repository's, in the product's own terms (its accent, its icon's subject, its window, its parts), with what does not apply left out. From then on the product's own docs are its standard, and nothing in the product points back here: this is a template, not a dependency. The fonts and the grammars are the exceptions: a product fetches those from this repository's releases (`docs/fonts.md`, `docs/grammars.md`).
 
 **With an agent.** Point it at this repository and at the folder to start in ("make a product called X from the standards, then build Y in it"). The documents are written for someone who can build software, with the reason beside each rule, so an agent applies them without being told what each is for.
 
@@ -42,7 +42,7 @@ copies `template/` to a folder of its own and renames every name Starter has. Th
 
 ```
 cd template
-cargo test --locked -p starter-core -p starter-app -p file-browser -p icons -p cursors
+cargo test --locked -p starter-core -p starter-app -p file-browser -p icons -p cursors -p file-core -p file-view
 cargo build -p starter-app && STARTER_HOME=/tmp/starter ./target/debug/Starter
 ```
 

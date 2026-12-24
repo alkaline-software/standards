@@ -10,6 +10,7 @@ mod fonts;
 mod i18n;
 mod look;
 mod menu;
+#[allow(dead_code)] // zooming and what scrolls by itself, for a product that has them
 mod scroll;
 mod settings;
 mod shell;
@@ -173,6 +174,11 @@ fn main() {
     // anything else.
     #[cfg(windows)]
     velopack::VelopackApp::build().run();
+    // A run a script drives leaves the person's clipboard alone.
+    if std::env::var_os("STARTER_GO").is_some() {
+        // SAFETY: nothing else has been started that reads the environment.
+        unsafe { std::env::set_var("GPUI_OWN_PASTEBOARD", "1") };
+    }
     let app = gpui_platform::application().with_assets(assets::Assets);
     // The app stays running with no window; a Dock click opens one.
     app.on_reopen(|cx| {
@@ -189,6 +195,7 @@ fn main() {
         gpui_component::init(cx);
         gpui_component::tooltip::set_label(|text, window, cx| widgets::tip(text, window, cx));
         sys::install_dock_icon();
+        sys::hover_only_in_sight();
         let cfg = Config::load();
         i18n::set(&i18n::chosen(&cfg.app.language));
         fonts::install(cx);

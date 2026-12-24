@@ -36,6 +36,7 @@ How an Alkaline Software product is put together: the stack, the workspace, the 
 | `crates/icons/` | the studio's icons, the same in every product, with the scripts that draw them (`docs/components.md`) |
 | `crates/cursors/` | the studio's cursors, the same in every product that has them (`docs/components.md`); a product that keeps the system's leaves it out, with the line in `main.rs` that puts them in |
 | `crates/file-browser/` | the panel that asks for files, folders and places, the same in every product (`docs/components.md`); a product that asks for none leaves it out |
+| `crates/file-core/`, `crates/file-view/` | a file read, shown and written in, the same in every product that shows files (`docs/components.md`, Showing files); any other is made without them and without the engines in `vendor/` |
 | `crates/<app>-app/assets/` | `icons/` (what the product alone draws; the rest are the studio's), `fonts/` (the faces a new install is drawn with, each with its license; `docs/fonts.md`), `icon/` (the app icon in every size) |
 | `crates/<app>-app/themes/<app>.json` | the palette, one config per appearance |
 | `crates/<app>-app/locales/words.json` | every phrase in every language |

@@ -5,6 +5,7 @@ How to look at a state of the window from a script, without the person's hands.
 ## Rules
 
 - Probe with a second copy, never the copy the person is using: `STARTER_HOME` at a scratch folder.
+- A run with `STARTER_GO` copies and pastes on a clipboard of its own (`GPUI_OWN_PASTEBOARD`, `vendor/gpui/UPSTREAM.md`), so cut, copy and paste are tried like any key and the person's clipboard is never written over.
 - Say what was checked and what was not. A synthetic click does not reach a click handler in a background window, so a picture of the state a click leads to does not show the click works.
 
 ## A copy
@@ -47,6 +48,16 @@ Rscript scripts/languages.R <dir>/sheet.png files
 ```
 
 Run it after a change to what a page of the settings holds or to its words, and look at every one: nothing meets, nothing is cut, nothing passes the card's right edge.
+
+## A line written in
+
+An empty line, the same line with a letter, with what an input method is composing and with Chinese stand at one height, and nothing under it moves. A change to how lines, faces or carets are drawn is looked at so in every editor it reaches, at an empty line among others (`lit` keeps the caret drawn in every picture):
+
+```
+Rscript scripts/caret.R <dir>/sheet.png <a file> "click=600,135;wait=100"
+```
+
+It prints the box of what each state changed, which holds the line and no more. The caret is as tall as the letters, never the line; what is composed is underlined, and no mark of a spelling is on it. A Word document's line grows with a taller face, as Word's own does.
 
 ## A motion in frames
 

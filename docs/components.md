@@ -1,13 +1,14 @@
 # Shared components
 
-A part every product draws the same and that is too large to copy by hand and keep alike: a crate of its own, in `template/crates/<name>/` here and in `crates/<name>/` of each product that has it, byte for byte the same folder. There are three now: `icons`; `cursors`, which rests on neither of the others, so a product takes it or the icons alone; and `file-browser`, which rests on the icons.
+A part every product draws the same and that is too large to copy by hand and keep alike: a crate of its own, in `template/crates/<name>/` here and in `crates/<name>/` of each product that has it, byte for byte the same folder. There are five now: `icons`; `cursors`, which rests on none of the others, so a product takes it or the icons alone; `file-browser`, which rests on the icons; `file-core`, what the studio's apps know of files with no window; and `file-view`, which shows them and rests on all four.
 
 ## Rules
 
-- **It is written once, here, and copied whole.** `scripts/shared.R` says where a product's copy has come apart from the one here, puts the one here into a product (`--give`) and brings a product's back (`--take`). A change made while working in a product is brought back in the same session, or the next product to take the crate undoes it.
+- **It is written once, here, and copied whole,** and so is what is vendored under it, `vendor/` in the template and in the product: an engine mended for one product is mended for all. `scripts/shared.R` says where a product's copy has come apart from the one here, puts the one here into a product (`--give`) and brings a product's back (`--take`). A change made while working in a product is brought back in the same session, or the next product to take the crate undoes it.
 - **It is a copy in each product, with no address to fetch it from.** A git dependency on a crate that names gpui brings a second gpui into the build the day the two pins differ (`docs/structure.md`, One copy of gpui), needs the network to build, and lets a change made for one product break another's release. A copy moves when the product takes it.
 - **It names no product.** What differs from one product to the next is asked of the product, through a trait it implements (`Host`) and through what each asking says (`Ask`). An `if` on which product this is, or a change made in one product's copy, is a part of the trait that is missing: add it here, with a default that does what the others had.
 - **A default is the plain case.** A product with nothing special to say implements what has no default and gets the whole part. What only some have (other computers, the system's dialog, pictures drawn small) has a default of none, and with none the part draws no control for it.
+- **It carries its own documents.** How a large one works is in its `docs/`, in the crate, so the product that takes it has them, and its sources point there.
 - **It carries its own words, in every language, and its own tests.** The words are in its `locales/words.json` and a test holds the sources to them; the product says only which language. Its icons are the studio's (`icons`), and a test in it holds that each is there. The motion test (`nothing_blinks_by_the_way_it_is_written`) reads its sources as it does a product's.
 - **One shared crate may rest on another, and on nothing of a product's.** `scripts/shared.R` takes them in order, and a product that has one has those under it.
 - **What it draws answers to the studio's design,** the same as a product's own (`docs/design.md`): it draws with the product's theme and accent, so it has no color of its own.
@@ -106,3 +107,34 @@ The answer is a `Chosen`: the computer and the paths, or none. With the system's
 4. Put it in the place of every `prompt_for_paths` and `prompt_for_new_path`, and of the product's own panel if it had one, whose places and view are handed over once in `kept`. The system's dialog stays for what only it can choose (an app, on a Mac).
 5. Settings, Files: File browser, Built-in or System, and Reset for the pinned folders (`places_made`, `places_reset`).
 6. Look at it in both appearances and a long language: the three views, a right click's menu, a save, the question before a file is replaced; open a file with it and save one.
+
+## Showing files
+
+`file-core` and `file-view`: a file as it reads and written in. Markdown, Quarto, LaTeX and Typst in a rendered editor and as code; code and plain text with their grammars, formatters and what git has; notebooks and HTML; CSV, Parquet and workbooks on one grid; Word documents, decks and PDFs, with their tools, the panel beside them, the find, spelling and grammar, drafts that outlive a crash, and the presenting of a deck. How each kind works is in `template/crates/file-view/docs/`, `viewer.md` first: it has the table of what a product writes, and `examples/one_file.rs` is that table as a program of one window.
+
+| A product says | Through |
+|---|---|
+| its name, its version, its data folder | `file_core::install`, first |
+| where the little that is remembered is kept; what opens a file elsewhere; **which tools there are**: all, `BASIC`, or a list of its own | `Host` |
+| the sizes, the way a file opens, the language of the spelling, what a save formats | `pane::set(Settings)`, at the start and at each change |
+| the faces a document is set in, the window's language, the keys chosen for commands | `fonts::set`, `i18n::set`, `shortcuts` |
+
+What stays the product's: which files are open and how they are chosen, the question before a file with changes closes, a notice, the settings' window, the theme. Pictures, video and sound as files of their own are no part of it, only as they stand in a document.
+
+- **It is one crate and not one for each kind.** The panes share the tools' rows, the menus, the zoom, the spelling, the fonts of Office and the drafts, and a product that shows files is asked for all the kinds.
+- **It is large, and only a product that shows files has it.** The engines are 24 MB of source in `vendor/`, and a product made with no `--files` is made without them (`scripts/new-product.sh`). A first build is some minutes longer.
+- **The engines are vendored where they were changed** (Word's, Excel's and PowerPoint's by storytold, the PDF's, MiTeX, Air's parser), each with an `UPSTREAM.md`, and named in the root `Cargo.toml` under `[patch]`, between `# files: begin` and `# files: end`.
+- **The code's editing is in two places.** `editing.rs`, its table and the formatters are in `file-core` and, for a product that colors code and shows no file, in the template's core, line for line. `scripts/shared.R` says when the two differ. Which grammars are fetched is `file-core`'s own list: all but those `file-view` carries.
+- **What it draws with, a product may draw with too** (`file_view::widgets`, `menu`, `scroll`, `look`): a product that has it needs no copy of those of its own.
+
+### Moving a product to it
+
+1. The icons, the cursors' crate and the file browser first (above), and with them the template's `vendor/`, whole. The cursors' crate has to be there; `cursors::install` is what puts them in place of the system's, and stays the product's choice.
+2. gpui's pin is the template's, by `cargo update -p gpui --precise <rev>`. What the product changed in gpui or the toolkit and the template has not is brought here first, with its number in `UPSTREAM.md`; a crate of gpui's only one product changes (`gpui_apple`, for a window drawn into another app's) stays in that product's `vendor/` beside the others, and `scripts/shared.R` lists it as only there.
+3. `cp -R template/crates/file-core template/crates/file-view <product>/crates/`; both into `members`; what stands between `# files: begin` and `# files: end` in the template's `Cargo.toml` into the product's; the entries of both and of all they rest on into `Cargo.lock`: the template's lock with the product's own crates in the place of the template's is the shortest way, then `cargo metadata --offline` once and `--locked` from there on.
+4. The product's core drops the modules `file-core` has and names them from it (`pub use file_core::{check, editing, latex, …}`), so what else reads them goes on as it is. Its paths stay its own.
+5. The product's side in one file: `Host`, the settings turned into `Settings`, the events. Its list of tools: `BASIC` to begin with, then with the person, from what the example's step `tools` prints.
+6. The pane that showed files goes, with its web view, its pictures and its editor; what the product drew with them elsewhere (a text field that shows markdown as it is written) names `file_view::live`, `prose` and `pictures`. A key the product has that a pane has too (⌘B for a sidebar) is decided once, in the product's bindings, which are asked before the panes'.
+7. A file on another computer is shown from a copy on this one, and what is written there is seen and sent by whatever made the copy: the panes read and write the disk alone.
+8. The drafts of the product's old pane are taken up once: `state/drafts.json` has rows of a path and its text, `drafts::load` reads those, and one of another shape is turned into one before it is called.
+9. Look at every kind in `file-view`'s own table (`docs/files.md`) in both appearances and at the pane's least width: a row with no room folds its last tools under a button. Write in each, save it and open it in the program it is from; end the app by force with changes in one of Office's, and open it again.
