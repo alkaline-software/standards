@@ -37,11 +37,12 @@ A part every product draws the same and that is too large to copy by hand and ke
 | draw a language's mark | `draw/marks/<name>.svg`, 16 units, `{d}` for the dark tone, `{l}` for the light, `{cut}` for a hole; its name under `languages` in `names.json` | the same |
 | say what a folder is for | its line in `draw/folders.tsv` | the same |
 | add an icon for the window | a line in `draw/tools.tsv` with Kubai's name for it; in `draw/own.tsv`, drawn by its rules, only for a shape Kubai has none of: look through its 1463 names first | `node crates/icons/draw/tools.mjs <kubai-icons>` |
-| fill one in for a switch, or let one move | its name in `draw/on.txt` or `draw/motion.txt`; one of `own.tsv` says how it moves in its last column, in Kubai's words for the icon nearest to it (`fx` in its file) | `tools.mjs`, then `motion.mjs` with the same arguments, which takes the frames in a Chrome with no window |
+| fill one in for a switch, or let one move | its name in `draw/on.txt` or `draw/motion.txt`; one of `own.tsv` says how it moves in `fx`, in Kubai's words for the icon nearest to it (`fx` in its file), and one that is to be filled in has the closed shape in `lines` and what is drawn on it, cut out when it is filled, in `on` | `tools.mjs`, then `motion.mjs` with the same arguments, which takes the frames in a Chrome with no window |
 | add a large one | `SCENES` in `draw/scenes.mjs` | `node crates/icons/draw/scenes.mjs <kubai-icons> <kubai-icons-static>` |
 
   The packages are `npm pack kubai-icons@0.31.1` and `kubai-icons-static@0.31.1`, unpacked outside the repository.
 
+- **A crate that carries a folder has a `build.rs` that names it** (`cargo:rerun-if-changed=assets`). Cargo knows the files a build read and not the ones that came after: icons copied into a product were left out of its build, and its tests said they were not there, until some source of the crate changed (December 2026).
 - **gpui draws an SVG and no CSS.** A color said as `var(…)` draws nothing and says nothing, and `pathLength` is not read, so a line drawn bit by bit is measured by `motion.mjs`. A test reads every icon with what gpui reads it with.
 - **An icon has one color**, so it stands on any ground and reads as a mask in one ink too, as a chosen row and a code block's head draw it. A badge's sign is a hole in its disc for the same reason.
 - **The licenses go with it.** Kubai's is MIT, and so is Catppuccin's table of which name wears which icon (`KUBAI-LICENSE`, `NAMES-LICENSE`); both are in the crate's `assets/`. The icons drawn here in Kubai's hand are for the studio's products, and are not to be given out as a set of icons.
