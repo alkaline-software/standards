@@ -249,7 +249,10 @@ impl Shell {
             theme.foreground = rgb(0xF3F1EA).into();
             theme.muted_foreground = rgb(0xA09D94).into();
             theme.mode = gpui_component::theme::ThemeMode::Dark;
-            theme.primary = Rgba::try_from(crate::look::on_frame(&self.cfg.app.accent)).map(Hsla::from).unwrap_or(theme.primary);
+            let (accent, on) = crate::look::on_frame(&self.cfg.app.accent);
+            theme.primary = Rgba::try_from(accent).map(Hsla::from).unwrap_or(theme.primary);
+            theme.primary_foreground = Rgba::try_from(on).map(Hsla::from).unwrap_or(theme.primary_foreground);
+            theme.link = theme.primary;
         }
         theme
     }
@@ -323,7 +326,7 @@ impl Shell {
                 this.open_settings(None, window, cx)
             })))
             .child(crate::widgets::wordmark("Starter", 16., theme.foreground, cx));
-        let brand = h_flex().gap(px(5.)).items_center().child(img("icon/icon-128.png").size(px(31.)).flex_shrink_0()).child(crate::widgets::wordmark("Starter", 23.5, theme.primary, cx));
+        let brand = h_flex().gap(px(5.)).items_center().child(img("icon/icon-128.png").size(px(31.)).flex_shrink_0()).child(crate::widgets::wordmark("Starter", 23.5, theme.link, cx));
         v_flex()
             .w(SIDEBAR_W)
             .h_full()
@@ -513,7 +516,7 @@ impl Shell {
         if !self.working {
             return div().w(WORKING_W).h(px(16.)).into_any_element();
         }
-        let ink = theme.primary;
+        let ink = theme.link;
         ambient::live(move |_, _| {
             let turn = ambient::phase(TURN);
             let breath = ambient::pulse(0.35, 1., ambient::phase(TURN * 2));

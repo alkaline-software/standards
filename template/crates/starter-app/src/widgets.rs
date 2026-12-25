@@ -1191,6 +1191,7 @@ mod tests {
             (concat!(".hover", "(|"), LIGHT, false),
             (concat!(".hover", "(move|"), LIGHT, false),
             (concat!(".group_", "hover("), LIGHT, false),
+            (concat!(".on_mouse_down", "_out("), "the press goes on to the control, whose click opens it again: `press_off` under the card", false),
             (concat!(".repeat", "()"), "it asks for every frame the display has: `ambient::phase`", false),
             (concat!("elapsed().as_secs_f32()", "/"), CLOCK, true),
             (concat!("ease_out_quint()", "("), CLOCK, true),

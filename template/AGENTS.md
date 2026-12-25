@@ -12,6 +12,8 @@ This file is the map: what the product is, the rules in a line each, and which d
 - A card that floats is solid before its shadow comes (`widgets::lift`).
 - Only what is on top answers the pointer.
 - A press moves nothing. (`docs/probing.md`)
+- A second press closes what the first opened, whatever it is: `widgets::press_off` under a card, never `on_mouse_down_out`; `cargo test -p starter-app` fails otherwise. (`docs/principles.md`)
+- The accent fills with `theme.primary` and writes with `theme.link`.
 - No sharp corners. (`docs/probing.md`)
 - A motion that repeats is an `ambient::live` on the window's clock (`ambient::phase`), painted again alone; never `Animation::repeat`. A window at rest draws nothing.
 - A motion keeps no id.

@@ -62,14 +62,68 @@
     "de": "Akzentfarbe",
     "es": "Color de acentuación"
   },
-  "Amber": {
-    "zh-Hans": "琥珀",
-    "zh-Hant": "琥珀",
-    "ja": "アンバー",
-    "ko": "앰버",
-    "fr": "Ambre",
-    "de": "Bernstein",
-    "es": "Ámbar"
+  "Periwinkle": {
+    "zh-Hans": "长春花蓝",
+    "zh-Hant": "長春花藍",
+    "ja": "ペリウィンクル",
+    "ko": "페리윙클",
+    "fr": "Pervenche",
+    "de": "Immergrün",
+    "es": "Pervinca"
+  },
+  "Orchid": {
+    "zh-Hans": "兰花紫",
+    "zh-Hant": "蘭花紫",
+    "ja": "オーキッド",
+    "ko": "오키드",
+    "fr": "Orchidée",
+    "de": "Orchidee",
+    "es": "Orquídea"
+  },
+  "Rose": {
+    "zh-Hans": "玫瑰",
+    "zh-Hant": "玫瑰",
+    "ja": "ローズ",
+    "ko": "로즈",
+    "fr": "Rose",
+    "de": "Rosé",
+    "es": "Rosa"
+  },
+  "Peach": {
+    "zh-Hans": "蜜桃",
+    "zh-Hant": "蜜桃",
+    "ja": "ピーチ",
+    "ko": "피치",
+    "fr": "Pêche",
+    "de": "Pfirsich",
+    "es": "Melocotón"
+  },
+  "Moon": {
+    "zh-Hans": "月色",
+    "zh-Hant": "月色",
+    "ja": "ムーン",
+    "ko": "문",
+    "fr": "Lune",
+    "de": "Mond",
+    "es": "Luna"
+  },
+  "Leaf": {
+    "zh-Hans": "叶绿",
+    "zh-Hant": "葉綠",
+    "ja": "リーフ",
+    "ko": "리프",
+    "fr": "Feuille",
+    "de": "Blatt",
+    "es": "Hoja"
+  },
+  "Teal": {
+    "zh-Hans": "青绿",
+    "zh-Hant": "青綠",
+    "ja": "ティール",
+    "ko": "틸",
+    "fr": "Bleu canard",
+    "de": "Petrol",
+    "es": "Verde azulado"
   },
   "Appearance": {
     "zh-Hans": "外观",
@@ -278,15 +332,6 @@
     "de": "Eintrag {n}",
     "es": "Elemento {n}"
   },
-  "Jade": {
-    "zh-Hans": "翡翠",
-    "zh-Hant": "翡翠",
-    "ja": "ジェイド",
-    "ko": "제이드",
-    "fr": "Jade",
-    "de": "Jade",
-    "es": "Jade"
-  },
   "Light": {
     "zh-Hans": "浅色",
     "zh-Hant": "淺色",
@@ -313,15 +358,6 @@
     "fr": "Mois",
     "de": "Monat",
     "es": "Mes"
-  },
-  "Moss": {
-    "zh-Hans": "苔绿",
-    "zh-Hant": "苔綠",
-    "ja": "モス",
-    "ko": "모스",
-    "fr": "Mousse",
-    "de": "Moos",
-    "es": "Musgo"
   },
   "Not now": {
     "zh-Hans": "以后再说",
@@ -350,15 +386,6 @@
     "de": "Öffnen",
     "es": "Abrir"
   },
-  "Orchid": {
-    "zh-Hans": "兰花紫",
-    "zh-Hant": "蘭花紫",
-    "ja": "オーキッド",
-    "ko": "오키드",
-    "fr": "Orchidée",
-    "de": "Orchidee",
-    "es": "Orquídea"
-  },
   "Paste": {
     "zh-Hans": "粘贴",
     "zh-Hant": "貼上",
@@ -367,15 +394,6 @@
     "fr": "Coller",
     "de": "Einsetzen",
     "es": "Pegar"
-  },
-  "Periwinkle": {
-    "zh-Hans": "长春花蓝",
-    "zh-Hant": "長春花藍",
-    "ja": "ペリウィンクル",
-    "ko": "페리윙클",
-    "fr": "Pervenche",
-    "de": "Immergrün",
-    "es": "Pervinca"
   },
   "Quit Starter": {
     "zh-Hans": "退出 Starter",
@@ -439,15 +457,6 @@
     "fr": "Afficher dans le Finder",
     "de": "Im Finder zeigen",
     "es": "Mostrar en el Finder"
-  },
-  "Rose": {
-    "zh-Hans": "玫瑰",
-    "zh-Hant": "玫瑰",
-    "ja": "ローズ",
-    "ko": "로즈",
-    "fr": "Rose",
-    "de": "Rosé",
-    "es": "Rosa"
   },
   "Row {n}": {
     "zh-Hans": "第 {n} 行",
@@ -583,15 +592,6 @@
     "fr": "Système",
     "de": "System",
     "es": "Sistema"
-  },
-  "Teal": {
-    "zh-Hans": "青绿",
-    "zh-Hant": "青綠",
-    "ja": "ティール",
-    "ko": "틸",
-    "fr": "Bleu canard",
-    "de": "Petrol",
-    "es": "Verde azulado"
   },
   "The check did not go through: {why}": {
     "zh-Hans": "检查未完成：{why}",
