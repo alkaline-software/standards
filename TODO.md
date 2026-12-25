@@ -31,7 +31,8 @@ Each step is committed and pushed on the product's branch as it is done.
 | Settings that outlive an update | done | done |  |  |  |  |  |
 | Showing files | done | done |  | none | none | none | none |
 | The cursors | done |  |  | none | none | none | none |
-| gpui 0.3.0 |  |  |  |  |  |  |  |
+| gpui 0.3.0 | done |  |  |  |  |  |  |
+| No box in a box | done |  |  |  |  |  |  |
 | Export and print |  |  |  | none | none | none | none |
 | Marks on a PDF |  |  |  | none | none | none | none |
 | The copilot |  |  | none | none | none | none | none |
