@@ -119,7 +119,7 @@ fn open_main_window(cx: &mut App) -> anyhow::Result<WindowHandle<Root>> {
     } else {
         TitlebarOptions { title: Some("Starter".into()), appears_transparent: false, traffic_light_position: None }
     };
-    cx.open_window(
+    cx.open_window_sync(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
             titlebar: Some(titlebar),
