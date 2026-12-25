@@ -2,24 +2,39 @@
 
 What the studio shares and not every product has moved to yet. Each is done in a product by the steps at the end of its document; a product that has moved needs nothing here.
 
+## The order, agreed on December 25, 2026
+
+1. **Faults and small things**: pictures drawn small in the file browser's list and columns, links in Office's files, a marked PDF's words, the notices in every product.
+2. **gpui 0.3.0 and the toolkit 1.1.0** (gpui is a repository of its own since December 9, 2026, `zed-industries/gpui`; the toolkit is `longbridge/gpui-kit`, and pins gpui 0.3.0): in the template first, then Sekai and Emaki. Each of our changes in `vendor/gpui` and `vendor/gpui-component` is looked at: gone where upstream has it, brought over where it has not. Tests, pictures of every page, memory, processor and frame times are compared before and after.
+3. **Export, print and marks on a PDF** in the file crates (below), and **the copilot**, in Sekai and Emaki.
+4. **Onyx on a Mac**, its editor on the file crates.
+5. **Toki, Kotoba, Mado, Tabflip.**
+6. **Onyx on an iPhone and an iPad**, once the Mac's is done and looked at. Nothing goes to the App Store without the person's word.
+
+Each step is committed and pushed on the product's branch as it is done.
+
 ## Who has done what
 
 | | Sekai | Emaki | Onyx | Kotoba | Mado | Tabflip | Toki |
 |---|---|---|---|---|---|---|---|
-| Fonts | done | done |  |  |  |  |  |
-| Grammars and editing | done | done |  |  |  |  |  |
-| You | done | done |  |  |  |  |  |
+| Fonts | done | done |  | none | none | none | done |
+| Grammars and editing | done | done |  | none | none | none | none |
+| You | done | done |  | none | none | none | done |
 | Motion with no blink | done | done |  |  |  |  |  |
 | Where a line breaks | done | done |  |  |  |  |  |
-| The file browser | done | done |  |  |  |  |  |
+| The file browser | done | done |  |  | none | none |  |
 | Closed windows | done | done | done |  | done |  | done |
 | The settings' title row | done | done |  |  |  |  |  |
 | Under another app's panel | done | done |  |  |  |  |  |
-| Where words are written | done | done |  |  |  |  |  |
+| Where words are written | done | done |  |  | none |  |  |
 | The wheel's router | done | done |  |  |  |  |  |
 | Settings that outlive an update | done | done |  |  |  |  |  |
 | Showing files | done | done |  | none | none | none | none |
-| The cursors | done | none |  |  |  |  |  |
+| The cursors | done |  |  | none | none | none | none |
+| gpui 0.3.0 |  |  |  |  |  |  |  |
+| Export and print |  |  |  | none | none | none | none |
+| Marks on a PDF |  |  |  | none | none | none | none |
+| The copilot |  |  | none | none | none | none | none |
 | The icons | done | done |  |  |  |  |  |
 | At rest | done | done |  |  |  |  |  |
 | Notices in the app | done |  |  |  |  |  |  |
@@ -58,7 +73,10 @@ Finished:
 - **At rest.** A window nobody touches takes nothing, and what moves in it by itself is painted alone (`docs/design.md`, Frames). A product takes the template's `vendor/gpui` whole and its `ambient.rs`, puts what it draws by the clock in a `live`, and makes its long lists with `scroll::rows_in_sight`; then every page is opened in a debug build with five thousand of what it lists, and no `gpui: waste` line is left on its standard error. Emaki, Sekai and the template have it: with an agent at work Emaki went from 13% of a core to 6% in a debug build, and from 81% to 7% with a commit of 4,920 files open, and at rest its main thread no longer wakes at every refresh. Sekai has it too: its first page went from 0.6% of a core to none, a Word document with the caret in it from 1.6%. The carets of `file-view` and of the toolkit's fields come with the crates: Word's, a slide's, a cell's, the raw editor's and every field's blink with no draw. Then the whole window is looked at, since a window that draws nothing by itself shows every change that forgot to ask (`docs/design.md`, Frames, What changes says so; `template/docs/probing.md`, What a press leaves undrawn): each of a product's windows says `widgets::drawing` at its root, and a product with `widgets.rs` of its own takes the template's `hover_layer`, `strength` and `drawing`. What lies over the window goes in a `gpui::leaving`. Sekai has the tooltip fault only where a button is in a plain box, and gets its mend with the toolkit; its Navigation stays beside the file, which is the default (`Host::navigation`), and it answers one more of the viewer's asks (`ViewerEvent::Navigation`, never sent to it).
 - **Notices in the app.** What a product is made with is named in it, with every license (`docs/structure.md`, Rules, What the app is made with; `docs/design.md`, About has the notices). No product but Sekai shows any: a release of the others holds the program alone, which the licenses of what is in it do not allow. Each takes `scripts/licenses.R` and `scripts/licenses/`, `src/licenses.rs`, the pill in `settings.rs` and its word from the template, writes `docs/attribution.md` where it has code taken over, runs the script, and takes the two lines of `release-check.sh`. A product that shows files opens the notices in a tab, as Sekai's `licenses.rs` does. A face with no license beside it wants one: Symbols Nerd Font Mono in Emaki, Noto Sans SC and Noto Serif SC in Onyx (`assets/fonts/` here has them). A product that writes in files (Emaki, Onyx) has the words of care in About and its README, and one that opens Office's files (Emaki) the words on trademarks.
 - **The README's picture.** Every README opens with the product's moving picture (`docs/design.md`, The README's picture), and `release-check.sh` holds a release to it. Kotoba has none yet.
-- **The cursors.** The studio's own, a crate apart from the icons, which each product takes or leaves (`docs/components.md`, The cursors; `docs/design.md`, Cursors). Sekai and the template have them; Emaki is not to. For each of the others the person says whether it is to have them; one that is takes the template's `vendor/gpui` first, with its Mac backend.
+- **The cursors.** The studio's own, a crate apart from the icons (`docs/components.md`, The cursors; `docs/design.md`, Cursors). The person chose them for the products a document is written in: Sekai, Emaki and Onyx. Sekai and the template have them; the other four keep the system's.
+- **Export and print.** A file is given out in another form, and printed, from the viewer (`file-view`), as Onyx does it now with a note: its sheet, its formats, its preview. What each kind offers is decided once, in the crate. Onyx's own export gives way to it.
+- **Marks on a PDF.** Words highlighted, underlined and struck, a note, words typed on a page, a line drawn by hand and shapes, written into the file as every reader knows them, as Preview does.
+- **The copilot.** What comes next, in gray after the caret, from a model of the person's own subscription through its command line kept running (0.8 to 1.4 s with Haiku and Sonnet, December 25, 2026). Tab takes it, ⌘→ a word of it, Escape puts it away, and Return is a new line. Off until it is turned on. Code, markdown, Quarto, LaTeX, Typst and plain text. Nothing is asked while an input method is composing, and nothing of a `.env` or a key's file is sent. A crate of its own, taken from what Emaki has to reach an agent, which Emaki's summaries and explanations then use too.
 - **The icons.** Every product wears the studio's icons, one crate in all of them, in place of Tabler's and Catppuccin's (`docs/components.md`, The icons, Moving a product to them; `docs/design.md`, Icons in the window). Sekai, Emaki and the template have moved. The set has every name the others use in common; these are each product's own, to be redrawn in its hand from tables in the product, or kept where they are someone's mark:
   - **All five**: the template's three tests of icons in `assets.rs` find what stands still among the moving and what has two icons; a row of tools is still, all of it (`docs/design.md`, All of a group, or none of it).
   - **All five**: the signs on keys' caps (`key_sign`, `KEY_SIGNS` and `key_pieces` in the template's `widgets.rs`): ← → ⌫ ⌦ were characters of the font, and a tooltip in Chinese or Japanese kept its wide brackets round the caps.
@@ -67,13 +85,3 @@ Finished:
   - **Mado**: `actions/`, the shapes of its windows, and `pointer-halo`. With no file shown, `default-features = false`.
   - **Kotoba**: `makers/` are marks and stay. With no file shown, `default-features = false`.
   - **Tabflip**: none. With no file shown, `default-features = false`.
-
-## To build
-
-What a product asked for and the template does not do yet, with what was found of the ways others do it. These are the template's and in no product's column: before this file goes, each is built or the person lets it go.
-
-- **The cursors on Windows and Linux**, where a product has the system's nearest. `Cursor::picture` has the pixels already. Windows: `CreateIconIndirect` from them at `SM_CXCURSOR`, in `load_cursor` (`gpui_windows/src/util.rs`), kept by style. X11: a picture in the server's ARGB32 format and `render::create_cursor`, in `get_cursor_icon`. Wayland: the pixels in a shared buffer on the pointer's surface, where `wayland/cursor.rs` takes a theme's. `CursorStyle::Custom` is on a Mac alone until then. Each wants a machine of its system to be looked at on.
-
-- **The grammars that do not build.** Lean and the old Julia are past 60 MB of source; Git Commit (with Git Notes) and Nushell take the compiler past 24 GB unoptimized, Git Commit past 15 GB in ten minutes with no debugging information either; WIT has no grammar's source in its repository (`dist/grammars/failed.txt`). Each may build at a later commit of its own, as the C++ grammars did (`moved`).
-- **The end of a statement on Enter.** The person asked, on December 21, 2026, that Enter at the end of a statement that wants a `;` (C++'s `int x = 3`) adds it, and never inside a `for (…)` head, after an `if (…)`, in a call or a list running over lines, or after a block's opening. No editor does this on Enter. JetBrains' Complete Current Statement (⌘⇧↩) is the model: a separate key, written for each language as a chain of fixers over the parsed tree (`SemicolonFixer` adds `;` to an expression, a declaration, a `return`, `throw`, `break` or `continue`; `ForStatementFixer` and `IfConditionFixer` mend the heads), Apache 2.0, for Java, Kotlin, Groovy, Python, JSON and XML only (intellij-community, `java/java-frontback-impl/src/com/intellij/codeInsight/editorActions/smartEnter`). VS Code has nothing built in; its extensions for it (vscode-complete-statement, endline, CompleteLine) are small, on a key of their own and read no tree. clangd and rust-analyzer do not add one on Enter (rust-analyzer adds `;` only after `=` is typed in a `let`). The nearest way that works from data is nvim-treesitter-endwise (MIT), which adds Ruby's and Lua's `end` on Enter from a query a language, matching the tree's nodes and its `ERROR` shapes. Tree-sitter itself marks a missing `;` as `(MISSING ";")` where inserting it alone mends the parse. To build: a query a language (`terminate.scm`) of the statements that take a terminator, after IntelliJ's list, with `(MISSING ";")`; Enter adds the terminator only when the line ends such a statement and the indent query, an open bracket, or a line ending in `{`, `,` or an operator does not say the line is open. Shown first as a gray suggestion (below), so a wrong guess costs one Escape.
-- **What comes next, gray.** The person asked, the same day, that the shape a keyword begins is suggested in gray after it (after `for` in C++, ` (int i = 0; i < n; i++) {}`), taken with Tab, → or Return and put away with Escape. The data is friendly-snippets (MIT, 93 languages, VS Code's snippet form with its stops and placeholders: C++'s `for` is `for (${1:size_t} ${2:i} = ${3:0}; $2 < ${4:length}; $2++) {\n\t$0\n}`); keep its license beside the packs. VS Code shows a snippet as gray text through its inline suggestions (Tab takes it, Escape puts it away, ⌘→ takes a word); Zed's edit predictions are taken with Tab. To build: a reader of the snippet grammar of the Language Server Protocol and the stops a taken snippet walks with Tab; the trigger, a snippet's prefix typed at a statement's start and not in a string or a comment, which the tree says; which of the snippets one prefix begins is shown (C++ has `for` and `forr`); and whether Return and → take it, which VS Code does not do and the person asked for.
