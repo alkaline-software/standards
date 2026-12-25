@@ -42,7 +42,7 @@ scripts/new-product.sh ../<folder> <Name> <bundle id> <owner/repo> [--files]
 
 ```
 cd template
-cargo test --locked -p starter-core -p starter-app -p file-browser -p icons -p cursors -p file-core -p file-view
+cargo test --locked -p starter-core -p starter-app -p file-browser -p icons -p cursors -p copilot -p file-core -p file-view
 cargo build -p starter-app && STARTER_HOME=/tmp/starter ./target/debug/Starter
 ```
 

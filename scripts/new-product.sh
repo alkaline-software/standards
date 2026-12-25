@@ -50,7 +50,7 @@ done
 # built on and the lines that name either. Cargo then drops from the lock what
 # nothing asks for any more, and moves nothing that is left.
 if [ -z "$files" ]; then
-    rm -rf crates/file-core crates/file-view
+    rm -rf crates/file-core crates/file-view crates/copilot
     for v in vendor/*/; do
         case $(basename "$v") in block|gpui|gpui-component) ;; *) rm -rf "$v";; esac
     done
@@ -58,11 +58,11 @@ if [ -z "$files" ]; then
         /^# files: begin/ { off = 1 }
         !off { print }
         /^# files: end/ { off = 0 }
-    ' Cargo.toml | sed -e 's/, "crates\/file-core", "crates\/file-view"//' > Cargo.toml.new
+    ' Cargo.toml | sed -e 's/, "crates\/copilot", "crates\/file-core", "crates\/file-view"//' > Cargo.toml.new
     mv Cargo.toml.new Cargo.toml
     cargo metadata --offline --format-version 1 > /dev/null 2>&1 || cargo metadata --format-version 1 > /dev/null
 fi
 
 git init -q
 echo "made $dest: $Name ($bundle, $repo)"
-echo "next: cargo test --locked -p $name-core -p $name-app -p file-browser -p icons -p cursors${files:+ -p file-core -p file-view}, then draw the icon (scripts/icon/icon.html) and run scripts/make-icon.sh, and Rscript scripts/licenses.R for the notices"
+echo "next: cargo test --locked -p $name-core -p $name-app -p file-browser -p icons -p cursors${files:+ -p copilot -p file-core -p file-view}, then draw the icon (scripts/icon/icon.html) and run scripts/make-icon.sh, and Rscript scripts/licenses.R for the notices"

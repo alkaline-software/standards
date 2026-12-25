@@ -6,8 +6,8 @@ What the studio shares and not every product has moved to yet. Each is done in a
 
 1. **Faults and small things**: pictures drawn small in the file browser's list and columns, links in Office's files, a marked PDF's words, the notices in every product.
 2. **gpui 0.3.0 and the toolkit 1.1.0** (gpui done in all seven on December 25, 2026; the toolkit's 1.1.0 is left) (gpui is a repository of its own since December 9, 2026, `zed-industries/gpui`; the toolkit is `longbridge/gpui-kit`, and pins gpui 0.3.0): in the template first, then Sekai and Emaki. Each of our changes in `vendor/gpui` and `vendor/gpui-component` is looked at: gone where upstream has it, brought over where it has not. Tests, pictures of every page, memory, processor and frame times are compared before and after.
-3. **Office's faces**, in the file crates, by `sekai/TODO-v0.2.2.md`: a document breaks its lines and pages as in Office where there is no Office. Before the export, which prints those pages.
-4. **Export, print and marks on a PDF** in the file crates (below), and **the copilot**, in Sekai and Emaki.
+3. **Office's faces**, in the file crates, by `sekai/TODO-v0.2.2.md`: a document breaks its lines and pages as in Office where there is no Office. Done on December 26, 2026, but for what that file still lists.
+4. **Export, print and marks on a PDF** in the file crates (below), and **the copilot**, in Sekai and Emaki. Done on December 26, 2026, with a review of every kind of file by use (What a review by use left).
 5. **Onyx on a Mac**, its editor on the file crates.
 6. **Toki, Kotoba, Mado, Tabflip.**
 7. **Onyx on an iPhone and an iPad**, once the Mac's is done and looked at. Nothing goes to the App Store without the person's word.
@@ -34,9 +34,9 @@ A step is committed and pushed on the product's branch once the whole of it is d
 | The cursors | done |  |  | none | none | none | none |
 | gpui 0.3.0 | done | done | done | done | done | done | done |
 | No box in a box | done | done | done | done | done | done | done |
-| Export and print |  |  |  | none | none | none | none |
-| Marks on a PDF |  |  |  | none | none | none | none |
-| The copilot |  |  | none | none | none | none | none |
+| Export and print | done | done |  | none | none | none | none |
+| Marks on a PDF | done | done |  | none | none | none | none |
+| The copilot | done | done | none | none | none | none | none |
 | The icons | done | done |  |  |  |  |  |
 | At rest | done | done |  |  |  |  |  |
 | Notices in the app | done | done | done | done | done | done | done |
@@ -88,9 +88,16 @@ Finished:
   - **Mado**: a sign where a window cannot be moved; the ignored apps listed in the settings; a waiting update in the menu.
 - **The README's picture.** Every README opens with the product's moving picture (`docs/design.md`, The README's picture), and `release-check.sh` holds a release to it. Kotoba has none yet.
 - **The cursors.** The studio's own, a crate apart from the icons (`docs/components.md`, The cursors; `docs/design.md`, Cursors). The person chose them for the products a document is written in: Sekai, Emaki and Onyx. Sekai and the template have them; the other four keep the system's.
-- **Export and print.** A file is given out in another form, and printed, from the viewer (`file-view`), as Onyx does it now with a note: its sheet, its formats, its preview. What each kind offers is decided once, in the crate. Onyx's own export gives way to it.
-- **Marks on a PDF.** Words highlighted, underlined and struck, a note, words typed on a page, a line drawn by hand and shapes, written into the file as every reader knows them, as Preview does.
-- **The copilot.** What comes next, in gray after the caret, from a model of the person's own subscription through its command line kept running (0.8 to 1.4 s with Haiku and Sonnet, December 25, 2026). Tab takes it, ⌘→ a word of it, Escape puts it away, and Return is a new line. Off until it is turned on. Code, markdown, Quarto, LaTeX, Typst and plain text. Nothing is asked while an input method is composing, and nothing of a `.env` or a key's file is sent. A crate of its own, taken from what Emaki has to reach an agent, which Emaki's summaries and explanations then use too.
+- **Export and print.** In the crates (`file-view`'s `docs/export.md`), with Sekai and Emaki on it. Onyx's own export gives way to it with its editor: `Host::export` says how what a note links to is found, and its faces.
+- **Marks on a PDF.** In the crates (`file-view`'s `docs/pdf.md`), with Sekai and Emaki on it. Not there beside Preview: a signature, stamps, a crop, redaction, a loupe, several marks chosen at once.
+- **The copilot.** The crate `copilot` (`docs/components.md`), with Sekai and Emaki on it. Not in Word, a sheet or a deck.
+- **What a review by use left.** Five readers used every kind of file as a person would on December 25 and 26, 2026, and mended what they found (`docs/workflow.md`, Work shared out). Left, in the crates, each for a session of its own:
+  - Several carets in code and text.
+  - A web page's find stands in a strip over the page, since the system draws the page over the window.
+  - `.ods` formulas are read as their results. `TODAY()` and `NOW()` go by UTC (GridCraft's `calc`, which is not vendored).
+  - A deck's embedded faces packed with MicroType Express are not read. Yu Gothic, Yu Mincho and Meiryo have no line height of their own yet.
+  - A notebook's code is not run.
+  - Never tried by a hand or on the real thing: an input method typing, a trackpad, the system's print panel, files made here opened in Microsoft's own apps, the clipboard between them and here, Windows and Linux.
 - **The icons.** Every product wears the studio's icons, one crate in all of them, in place of Tabler's and Catppuccin's (`docs/components.md`, The icons, Moving a product to them; `docs/design.md`, Icons in the window). Sekai, Emaki and the template have moved. The set has every name the others use in common; these are each product's own, to be redrawn in its hand from tables in the product, or kept where they are someone's mark:
   - **All five**: the template's three tests of icons in `assets.rs` find what stands still among the moving and what has two icons; a row of tools is still, all of it (`docs/design.md`, All of a group, or none of it).
   - **All five**: the signs on keys' caps (`key_sign`, `KEY_SIGNS` and `key_pieces` in the template's `widgets.rs`): ← → ⌫ ⌦ were characters of the font, and a tooltip in Chinese or Japanese kept its wide brackets round the caps.

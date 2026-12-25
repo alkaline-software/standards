@@ -21,6 +21,7 @@ assets/fonts/
   <key>/              one face
     <File>-<Weight>.ttf or .otf
     OFL.txt           its license (GUST.txt, LICENSE.txt)
+assets/office-fonts/  open faces for Office's documents (below)
 scripts/font-packs.R  makes the packs, the manifest and a product's list
 dist/fonts/           the packs, made and never committed
 ```
@@ -63,6 +64,15 @@ Rscript scripts/font-packs.R --rust ../<app>/crates/<app>-core/src/packs.rs lite
 ```
 
 What a product carries is what its first window is set in, and the wordmark's face. A product that begins in the system's face carries the wordmark's alone.
+
+## Faces for Office's documents
+
+`assets/office-fonts/` has open faces drawn to the widths and the line of Office's, from [Open Metric Fonts](https://github.com/open-metric-fonts/open-metric-fonts), a folder a family with its license and its log. They are never offered for a window's text: a document that names Aptos or Candara on a computer without it is set in the one drawn to its widths, so its lines and pages break where they do in Office. Which stands for which is one table, `wordcraft_fonts::word::STAND_INS`, read by Word's pages, a workbook's cells and slides alike.
+
+- They are one pack, on a release of its own (`office-fonts-v1`). `Rscript scripts/office-fonts.R` makes it and writes the file crates' list of it, `--check` holds the list to the files, and `--publish` puts it out on the person's word. A published pack is never replaced.
+- The file crates fetch it (`file_core::look_alikes`), so a product that shows Office's files has it with them, and it is kept once for every product in `~/.alkaline/office-fonts/`.
+- **A family is added only after it was laid out beside the original**, on a computer with Office: `OFFICE_PAIRS=<pairs> OFFICE_PAIRS_FACES=<folder> cargo test -p file-view --lib beside_offices_own -- --ignored --nocapture` says how many lines break at the same letter. Where they do not all agree it is not taken.
+- **No face of Microsoft's is measured, carried or served.** Aptos comes from Microsoft's own server to the person (`file_core::aptos`).
 
 ### Moving a product that has its fonts another way
 

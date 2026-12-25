@@ -23,7 +23,7 @@ if (!flag %in% c("", "--give", "--take") || !length(products) || (flag == "--tak
 # In the order a product takes them: the file browser rests on the icons, and
 # what shows files on all of them. Then what is vendored, each folder by
 # itself: a product has those its crates are built on.
-shared <- c(file.path("crates", c("icons", "cursors", "file-browser", "file-core", "file-view")), file.path("vendor", sort(list.files(file.path(here, "template", "vendor")))))
+shared <- c(file.path("crates", c("icons", "cursors", "file-browser", "file-core", "copilot", "file-view")), file.path("vendor", sort(list.files(file.path(here, "template", "vendor")))))
 
 # What git holds of a copy: a build in a vendored folder leaves a lock and a
 # target there that are nobody's.

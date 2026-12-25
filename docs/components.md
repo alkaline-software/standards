@@ -1,6 +1,6 @@
 # Shared components
 
-A part every product draws the same and that is too large to copy by hand and keep alike: a crate of its own, in `template/crates/<name>/` here and in `crates/<name>/` of each product that has it, byte for byte the same folder. There are five now: `icons`; `cursors`, which rests on none of the others, so a product takes it or the icons alone; `file-browser`, which rests on the icons; `file-core`, what the studio's apps know of files with no window; and `file-view`, which shows them and rests on all four.
+A part every product draws the same and that is too large to copy by hand and keep alike: a crate of its own, in `template/crates/<name>/` here and in `crates/<name>/` of each product that has it, byte for byte the same folder. There are six now: `icons`; `cursors`, which rests on none of the others, so a product takes it or the icons alone; `file-browser`, which rests on the icons; `file-core`, what the studio's apps know of files with no window; `copilot`, which rests on it; and `file-view`, which shows them and rests on all four.
 
 ## Rules
 
@@ -140,3 +140,11 @@ What stays the product's: which files are open and how they are chosen, the ques
 7. A file on another computer is shown from a copy on this one, and what is written there is seen and sent by whatever made the copy: the panes read and write the disk alone.
 8. The drafts of the product's old pane are taken up once: `state/drafts.json` has rows of a path and its text, `drafts::load` reads those, and one of another shape is turned into one before it is called.
 9. Look at every kind in `file-view`'s own table (`docs/files.md`) in both appearances and at the pane's least width: a row with no room folds its last tools under a button. Write in each, save it and open it in the program it is from; end the app by force with changes in one of Office's, and open it again.
+
+## The copilot
+
+`copilot`: what comes next in a text, from a small model of the person's own subscription, reached through the command line they have (Claude Code, Codex) and kept running. It has no window: `file-view` draws the gray text (`suggest.rs`), and a product asks its own small questions through it too, as Emaki does for its explanations and labels. Its rules, its wire and its figures are in `template/crates/copilot/README.md`.
+
+- **`file-view` rests on it**, so a product that shows files has it. It asks nothing until the person turns it on in the product's settings.
+- **What a product gives it** is a `House` (its name, where the programs are, an empty folder of its own), and in its settings three rows: on or off with whose servers the words go to, which program, which model.
+- **What must hold**: a file that may hold a secret is never sent, a child has no tools and none of the person's settings, no question sees the one before it, and every child ends with the product.
