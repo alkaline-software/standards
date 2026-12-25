@@ -4563,3 +4563,29 @@ mod tests {
         }
     }
 }
+
+/// (Studio addition.)
+#[cfg(test)]
+mod cursor_tests {
+    use super::*;
+
+    /// The system takes each of the calls a product's cursor is made with: in a
+    /// debug build one of another shape than it asks for stops the app.
+    #[test]
+    fn a_picture_makes_a_cursor() {
+        gpui::set_cursor_pictures(|style| {
+            (style == CursorStyle::Custom(7)).then(|| gpui::CursorPicture {
+                side: 16.,
+                hot: (3., 4.),
+                images: vec![(16, vec![128; 16 * 16 * 4]), (32, vec![200; 32 * 32 * 4])],
+            })
+        });
+        // SAFETY: nothing else in this test's process touches the cursor.
+        unsafe {
+            let cursor = pictured_cursor(CursorStyle::Custom(7)).expect("it is made");
+            let hot: NSPoint = msg_send![cursor, hotSpot];
+            assert_eq!((hot.x, hot.y), (3., 4.));
+            assert!(pictured_cursor(CursorStyle::Custom(8)).is_none());
+        }
+    }
+}

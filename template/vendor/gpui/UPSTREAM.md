@@ -36,7 +36,7 @@ Each is marked `(Studio addition.)` in the source, so a diff against the upstrea
 
 ## Its tests
 
-gpui's own suite runs over these changes in a clone of its repository at the tag above, with these crates' `src/` copied over it: `cargo test -p gpui -p gpui_platform -p gpui_platform_macos -p gpui_platform_apple --features gpui_platform/runtime_shaders,gpui_platform_macos/runtime_shaders,gpui_platform_apple/runtime_shaders --lib`. 545, 33 and 19 passed on December 25, 2026.
+gpui's own suite runs over these changes in a clone of its repository at the tag above, with these crates' `src/` copied over it: `cargo test -p gpui -p gpui_platform -p gpui_platform_macos -p gpui_platform_apple --features gpui_platform/runtime_shaders,gpui_platform_macos/runtime_shaders,gpui_platform_apple/runtime_shaders --lib`. 545, 33 and 20 passed on December 25, 2026.
 
 ## Taking a newer one
 
