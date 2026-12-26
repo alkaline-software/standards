@@ -73,7 +73,7 @@ The template's files, each with one job; a product keeps the names, so a reader 
 | `i18n.rs` | `t`, `tf`, `count`, `phrase`, `weave`, and the language chosen |
 | `sys.rs` | the per-system calls, and the window's picture for a probe |
 | `csd.rs` | the window's own buttons and edges where the system draws none |
-| `ui_state.rs` | what the window remembers |
+| `ui_state.rs` | what the window remembers, held in memory and written away from its thread |
 
 - **Work leaves the main thread.** Reading files, running git, a network call, a model's answer: each runs on gpui's background executor or a thread and comes back to the view. The window never waits on the disk.
 - **Settings are written through one call** (`Config::edit`), which starts from the file and never from what `Config::load` returned, so an override from the environment is never saved.

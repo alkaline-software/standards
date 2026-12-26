@@ -685,8 +685,12 @@ fn key_pieces(text: &str) -> Vec<KeyPiece> {
             keys.push(w.to_string());
             i += w.chars().count();
         } else if let Some(c) = chars.get(i).filter(|c| !c.is_whitespace() && !matches!(c, ')' | '(' | '）' | '（')) {
-            let alone = chars.get(i + 1).is_none_or(|n| !n.is_alphanumeric());
-            if alone && (c.is_alphanumeric() || matches!(c, ',' | '.' | '/' | '[' | ']' | '-' | '=')) {
+            let next = chars.get(i + 1);
+            let alone = next.is_none_or(|n| !n.is_alphanumeric());
+            // A comma or a stop before a space ends a phrase ("⌘, ⌥ or ⌃");
+            // before a bracket it is the key ("(⌘,)").
+            let mark = matches!(c, ',' | '.') && next.is_none_or(|n| n.is_whitespace());
+            if alone && !mark && (c.is_alphanumeric() || matches!(c, ',' | '.' | '/' | '[' | ']' | '-' | '=')) {
                 keys.push(c.to_uppercase().to_string());
                 i += 1;
             }
@@ -1245,6 +1249,8 @@ mod tests {
         assert_eq!(shown("Delete Row (⌘⌫)"), ["Delete Row ", "[⌘ ⌫]"]);
         assert_eq!(shown("Send ⌘↩"), ["Send ", "[⌘ ↩]"]);
         assert_eq!(shown("No keys here"), ["No keys here"]);
+        assert_eq!(shown("Hold ⌘, ⌥ or ⌃ with the key"), ["Hold ", "[⌘]", ", ", "[⌥]", " or ", "[⌃]", " with the key"]);
+        assert_eq!(shown("Settings (⌘,)"), ["Settings ", "[⌘ ,]"]);
     }
 }
 

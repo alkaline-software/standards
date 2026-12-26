@@ -146,6 +146,10 @@ fn open_main_window(cx: &mut App) -> anyhow::Result<WindowHandle<Root>> {
             let asked = shell.downgrade();
             window.on_window_should_close(cx, move |window, cx| {
                 let _ = asked.update(cx, |s, _| s.save_ui(window));
+                // On a Mac the app goes on, and its write with it.
+                if !cfg!(target_os = "macos") {
+                    ui_state::finish();
+                }
                 true
             });
             cx.set_global(MainShell(shell.downgrade(), window.window_handle()));
@@ -215,6 +219,13 @@ fn main() {
             let Some(shell) = cx.try_global::<MainShell>().map(|m| m.0.clone()) else { return };
             cx.defer(move |cx| settings::open(shell, cx));
         });
+
+        // However the app ends, what its window remembers is on the disk.
+        cx.on_app_quit(|_| {
+            ui_state::finish();
+            async {}
+        })
+        .detach();
 
         cx.bind_keys(key_bindings());
         cx.set_menus(app_menus());
