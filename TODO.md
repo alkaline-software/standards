@@ -8,8 +8,8 @@ What the studio shares and not every product has moved to yet. Each is done in a
 2. **gpui 0.3.0 and the toolkit 1.1.0** (`zed-industries/gpui` and `longbridge/gpui-kit`, repositories of their own). Done in all seven on December 26, 2026, all but the toolkit's text view, which stays the studio's own (`template/vendor/gpui-component/UPSTREAM.md`, 141): upstream wrote theirs anew, and to move to it is to write some five thousand lines again.
 3. **Office's faces**, in the file crates, by `sekai/TODO-v0.2.2.md`: a document breaks its lines and pages as in Office where there is no Office. Done on December 26, 2026, but for what that file still lists.
 4. **Export, print and marks on a PDF** in the file crates (below), and **the copilot**, in Sekai and Emaki. Done on December 26, 2026, with a review of every kind of file by use (What a review by use left).
-5. **Onyx on a Mac**, its editor on the file crates.
-6. **Toki, Kotoba, Mado, Tabflip.**
+5. **Onyx on a Mac**, its editor on the file crates. Done on December 27, 2026.
+6. **Toki, Kotoba, Mado, Tabflip.** Done on December 27, 2026, and all seven products had a pass of optimization after it (`docs/optimize.md` in each).
 7. **Onyx on an iPhone and an iPad**, once the Mac's is done and looked at. Nothing goes to the App Store without the person's word.
 
 A step is committed and pushed on the product's branch once the whole of it is done, and not in its parts.
