@@ -9,6 +9,7 @@ The person's name and picture, kept once for every app of the studio: `~/.alkali
 - **A change shows where the person looks next.** An app reads the person at launch and again when one of its windows comes to the front; a change made in another app is there then. Nothing watches the folder.
 - **A picture is kept square, with a copy for each size it is drawn at** (`you::SIZES`, 28 and 40), twice the points across and scaled down with a filter that averages: handed a whole photograph, the GPU samples a few of its pixels for each one it draws, and the disc came out harsh. Each picture has a name of its own, so an image cache never answers with the one before; the files of the picture before go when a new one is kept.
 - **Cutting a picture is off the window's thread.** A large photograph takes a moment to decode.
+- **A signature is the person's as their name is**: one set for every app that shows a PDF, made in any and taken out in any (`signatures.rs` in `file-core`). The folder and its files are readable by the person alone (0700, 0600), and what is in them goes into the file signed and nowhere else: no log, no report, no request.
 - **A test or a probe never touches the person's own.** A copy whose own folder is overridden (`<APP>_HOME`) keeps the person in `<root>/you`; `ALKALINE_YOU` names another folder outright.
 
 ## What is here
@@ -19,6 +20,7 @@ The person's name and picture, kept once for every app of the studio: `~/.alkali
   <stamp>.png      the picture, square, 512 a side at most
   <stamp>@28.png   a copy for each size it is drawn at
   <stamp>@40.png
+  signatures/      the person's signatures, a file each, for signing a PDF
 ```
 
 An empty name is none: an app shows the account's first name (the system's full name, its first word, capitalized). No picture, an app shows the name's first letter on its accent.

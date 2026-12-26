@@ -117,7 +117,7 @@ The answer is a `Chosen`: the computer and the paths, or none. With the system's
 | A product says | Through |
 |---|---|
 | its name, its version, its data folder | `file_core::install`, first |
-| where the little that is remembered is kept; what opens a file elsewhere; **which tools there are**: all, `BASIC`, or a list of its own | `Host` |
+| where the little that is remembered is kept; what opens a file elsewhere | `Host` |
 | the sizes, the way a file opens, the language of the spelling, what a save formats | `pane::set(Settings)`, at the start and at each change |
 | the faces a document is set in, the window's language, the keys chosen for commands | `fonts::set`, `i18n::set`, `shortcuts` |
 
@@ -135,7 +135,7 @@ What stays the product's: which files are open and how they are chosen, the ques
 2. gpui is the template's: `gpui = "0.3.0"` from crates.io in every manifest, `vendor/gpui` and its lines in `[patch.crates-io]`, and `rust-toolchain.toml`. What the product changed in gpui or the toolkit and the template has not is brought here first, with its number in `UPSTREAM.md`; a crate of gpui's only one product changes (`gpui_apple`, for a window drawn into another app's) stays in that product's `vendor/` beside the others, and `scripts/shared.R` names it as the product's own and leaves it where it is, whichever way it copies.
 3. `cp -R template/crates/file-core template/crates/file-view <product>/crates/`; both into `members`; what stands between `# files: begin` and `# files: end` in the template's `Cargo.toml` into the product's; the entries of both and of all they rest on into `Cargo.lock`: the template's lock with the product's own crates in the place of the template's is the shortest way, then `cargo metadata --offline` once and `--locked` from there on.
 4. The product's core drops the modules `file-core` has and names them from it (`pub use file_core::{check, editing, latex, …}`), so what else reads them goes on as it is. Its paths stay its own.
-5. The product's side in one file: `Host`, the settings turned into `Settings`, the events. Its list of tools: `BASIC` to begin with, then with the person, from what the example's step `tools` prints.
+5. The product's side in one file: `Host`, the settings turned into `Settings`, the events. Every product has every tool; what it chooses is where the few that are done to a file as a whole stand.
 6. The pane that showed files goes, with its web view, its pictures and its editor; what the product drew with them elsewhere (a text field that shows markdown as it is written) names `file_view::live`, `prose` and `pictures`. A key the product has that a pane has too (⌘B for a sidebar) is decided once, in the product's bindings, which are asked before the panes'.
 7. A file on another computer is shown from a copy on this one, and what is written there is seen and sent by whatever made the copy: the panes read and write the disk alone.
 8. The drafts of the product's old pane are taken up once: `state/drafts.json` has rows of a path and its text, `drafts::load` reads those, and one of another shape is turned into one before it is called.

@@ -89,8 +89,9 @@ Finished:
 - **The README's picture.** Every README opens with the product's moving picture (`docs/design.md`, The README's picture), and `release-check.sh` holds a release to it. Kotoba has none yet.
 - **The cursors.** The studio's own, a crate apart from the icons (`docs/components.md`, The cursors; `docs/design.md`, Cursors). The person chose them for the products a document is written in: Sekai, Emaki and Onyx. Sekai and the template have them; the other four keep the system's.
 - **Export and print.** In the crates (`file-view`'s `docs/export.md`), with Sekai and Emaki on it. Onyx's own export gives way to it with its editor: `Host::export` says how what a note links to is found, and its faces.
-- **Marks on a PDF.** In the crates (`file-view`'s `docs/pdf.md`), with Sekai and Emaki on it. Not there beside Preview: a signature, stamps, a crop, redaction, a loupe, several marks chosen at once.
-- **The copilot.** The crate `copilot` (`docs/components.md`), with Sekai and Emaki on it. Not in Word, a sheet or a deck.
+- **Marks on a PDF.** In the crates (`file-view`'s `docs/pdf.md`), with Sekai and Emaki on it, by Preview's own tools, with signatures kept once for every app (`docs/you.md`). Not there beside Preview: a signature by the camera, the loupe, a contact sheet and several pages chosen at once, a new password on an export.
+- **The copilot.** The crate `copilot` (`docs/components.md`), with Sekai and Emaki on it, in every file that is written in, Word, Excel and PowerPoint among them.
+- **What the pages of tools have not, beside Office's** (December 26, 2026). Word: a watermark (the engine loses it in a save), grouping, a cell split into rows, table styles as pictures. Excel: a sort by several columns, a report's dates grouped, slicers, scenarios, a password on a protection. PowerPoint: sections, custom shows, a transition's sound, the master's view.
 - **What a review by use left.** Five readers used every kind of file as a person would on December 25 and 26, 2026, and mended what they found (`docs/workflow.md`, Work shared out). Left, in the crates, each for a session of its own:
   - Several carets in code and text.
   - A web page's find stands in a strip over the page, since the system draws the page over the window.
