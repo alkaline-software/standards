@@ -19,7 +19,7 @@ A step is committed and pushed on the product's branch once the whole of it is d
 | | Sekai | Emaki | Onyx | Kotoba | Mado | Tabflip | Toki |
 |---|---|---|---|---|---|---|---|
 | Fonts | done | done | done | none | none | none | done |
-| Grammars and editing | done | done |  | none | none | none | none |
+| Grammars and editing | done | done | done | none | none | none | none |
 | You | done | done | done | none | none | none | done |
 | Motion with no blink | done | done | done | done | done | done | done |
 | Where a line breaks | done | done | done | done | done | done | done |
@@ -30,12 +30,12 @@ A step is committed and pushed on the product's branch once the whole of it is d
 | Where words are written | done | done | done | done | none | done | none |
 | The wheel's router | done | done | done | done | done | done | done |
 | Settings that outlive an update | done | done | done | done | done | done | done |
-| Showing files | done | done |  | none | none | none | none |
+| Showing files | done | done | done | none | none | none | none |
 | The cursors | done | done | done | none | none | none | none |
 | gpui 0.3.0 | done | done | done | done | done | done | done |
 | No box in a box | done | done | done | done | done | done | done |
-| Export and print | done | done |  | none | none | none | none |
-| Marks on a PDF | done | done |  | none | none | none | none |
+| Export and print | done | done | done | none | none | none | none |
+| Marks on a PDF | done | done | done | none | none | none | none |
 | The copilot | done | done | none | none | none | none | none |
 | The icons | done | done | done | done | done | done | done |
 | At rest | done | done | done | done | done | done | done |
