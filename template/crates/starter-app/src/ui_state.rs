@@ -32,6 +32,8 @@ pub struct UiState {
     pub sidebar_open: Option<bool>,
     /// The settings' section last shown, where they open again.
     pub settings_section: Option<String>,
+    /// What the file browser remembers: its view, its columns, its places.
+    pub browser: file_browser::Kept,
 }
 
 /// The file; under test one of its own, away from the person's.

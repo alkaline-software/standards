@@ -4,8 +4,7 @@
 //! before its words, choices of one kind stand together with a line
 //! between the groups, and the card is as wide as its longest choice.
 //!
-//! It comes in over `MENU_IN`, rising a few pixels into place as it fades
-//! in, and goes out over `MENU_OUT`, fading where it was: what was closed
+//! It fades in over `MENU_IN` and out over `MENU_OUT`, where it stands: what was closed
 //! is kept for that moment and drawn once more, taking no click. Both are
 //! drawn off the menu's own clock (`Menu::born`, `Menus::gone`), on the
 //! card itself, so a row keeps its id from coming to going. The
@@ -158,23 +157,22 @@ fn card<V: 'static>(m: &Menu, going: Option<Duration>, pick: std::rc::Rc<dyn Fn(
     // the menu came to rest or began to go (`docs/design.md`, A motion
     // keeps no id). The card is solid before its shadow comes, and the
     // shadow goes first (`widgets::lift`).
-    let (t, rise, moving) = match going {
+    let (t, moving) = match going {
         None => {
             let born = m.born.get().unwrap_or_else(|| {
                 let now = Instant::now();
                 m.born.set(Some(now));
                 now
             });
-            let (t, moving) = crate::widgets::run(born, MENU_IN);
-            (t, -4. * (1. - t), moving)
+            crate::widgets::run(born, MENU_IN)
         }
         Some(gone) => {
             let left = 1. - (gone.as_secs_f32() / MENU_OUT.as_secs_f32()).min(1.);
-            (left, 0., left > 0.)
+            (left, left > 0.)
         }
     };
     let (solid, shadow) = crate::widgets::lift(t);
-    let body = body.shadow(crate::widgets::float_shadow_at(&theme, shadow)).opacity(solid).mt(px(rise)).when(moving, |d| d.child(crate::widgets::next_frame())).into_any_element();
+    let body = body.shadow(crate::widgets::float_shadow_at(&theme, shadow)).opacity(solid).when(moving, |d| d.child(crate::widgets::next_frame())).into_any_element();
     let sheet = div().absolute().inset_0();
     let sheet = match going {
         // A press anywhere off the card puts it away; the pointer's hover

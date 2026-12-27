@@ -38,7 +38,7 @@ How an Alkaline Software product is put together: the stack, the workspace, the 
 | `crates/<app>-app/` | the window |
 | `crates/icons/` | the studio's icons, the same in every product, with the scripts that draw them (`docs/components.md`) |
 | `crates/cursors/` | the studio's cursors, the same in every product that has them (`docs/components.md`); a product that keeps the system's leaves it out, with the line in `main.rs` that puts them in |
-| `crates/file-browser/` | the panel that asks for files, folders and places, the same in every product (`docs/components.md`); a product that asks for none leaves it out |
+| `crates/file-browser/` | the panel that asks for files, folders and places, the same in every product (`docs/components.md`): the person's picture is chosen in it, and whatever else a product asks for |
 | `crates/copilot/` | what comes next in a text, from the person's own subscription (`docs/components.md`, The copilot); it goes with the two under it |
 | `crates/file-core/`, `crates/file-view/` | a file read, shown and written in, the same in every product that shows files (`docs/components.md`, Showing files); any other is made without them and without the engines in `vendor/` |
 | `crates/<app>-app/assets/` | `icons/` (what the product alone draws; the rest are the studio's), `fonts/` (the faces a new install is drawn with, each with its license; `docs/fonts.md`), `icon/` (the app icon in every size) |
@@ -60,9 +60,11 @@ The template's files, each with one job; a product keeps the names, so a reader 
 |---|---|
 | `main.rs` | the menus, the key bindings, the main window opened at its remembered place, the probe's variables |
 | `shell.rs` | the main view: the frame, the sidebar and the rail it folds to, the card, the strip's buttons; the page, which a product replaces |
+| `avatar.rs` | the person's picture and name, the studio's (`docs/you.md`), at the sidebar's foot, the rail's and in General |
+| `browser.rs` | the file browser's side of the product: its `Host`, and a function for each thing asked for (`docs/components.md`), here the person's picture |
 | `licenses.rs` | the notices of what the app is made with, opened from About |
-| `settings.rs` | the settings window: the rail, `group`, `line`, `line_noted` and `passing`, the sections, About with the updates |
-| `widgets.rs` | the shared drawing: `choice_pill`, `small_pill`, `key_text`, `kbd_hint`, `tip`, `page_in`, `fade_in`, `float_shadow`, `wordmark`, `press_off`, `anchor`, `dimmed`, `Fig` (a drawing's answer to the pointer), and `Motion` (`presence`, `switch`, `segmented`, `strip_button`) |
+| `settings.rs` | the settings window: the rail, `group`, `line`, `line_noted` and `passing`, the sections, the person first in General, About with the updates |
+| `widgets.rs` | the shared drawing: `choice_pill`, `small_pill`, `key_text`, `kbd_hint`, `tip`, `page_in`, `fade_in`, `float_shadow`, `wordmark`, `person_name`, `press_off`, `anchor`, `dimmed`, `Fig` (a drawing's answer to the pointer), and `Motion` (`presence`, `switch`, `segmented`, `strip_button`) |
 | `empty.rs` | what stands behind the sidebar's list while it is empty: the drawing, which a product replaces, and what goes there |
 | `menu.rs` | the app's own menu, coming in and going out in motion |
 | `scroll.rs` | the router that keeps a gesture in the scroller it began in |

@@ -15,6 +15,7 @@ use std::time::{Duration, Instant};
 
 use gpui::prelude::FluentBuilder as _;
 use gpui::*;
+use gpui_component::input::Input;
 use gpui_component::scroll::ScrollableElement as _;
 use gpui_component::tooltip::ManagedTooltipExt as _;
 use gpui_component::{h_flex, v_flex, ActiveTheme as _, Icon, Sizable as _};
@@ -22,6 +23,7 @@ use gpui_component::{h_flex, v_flex, ActiveTheme as _, Icon, Sizable as _};
 use starter_core::config::Config;
 use starter_core::update;
 
+use crate::avatar::Refused;
 use crate::i18n::{phrase, t, tf, weave};
 use crate::menu::Entry;
 use crate::shell::{Escape, OpenSettings, Outcome, Shell};
@@ -124,6 +126,19 @@ pub fn open(shell: WeakEntity<Shell>, cx: &mut App) {
                 if let Some(s) = weak.upgrade() {
                     cx.observe(&s, |_, _, cx| cx.notify()).detach();
                 }
+                // The person read again as this window comes to the front:
+                // another app may have changed them.
+                cx.observe_window_activation(window, |this: &mut SettingsView, window, cx| {
+                    if window.is_window_active() {
+                        let _ = this.shell.update(cx, |s, cx| s.read_you(cx));
+                    }
+                })
+                .detach();
+                // What belongs to the window goes with it.
+                cx.on_release(|this: &mut SettingsView, cx| {
+                    let _ = this.shell.update(cx, |s, _| (s.settings, s.person.field) = (None, None));
+                })
+                .detach();
                 SettingsView { shell: weak.clone(), focus }
             });
             cx.new(|cx| gpui_component::Root::new(view, window, cx))
@@ -266,7 +281,7 @@ impl Shell {
         let lang_fade = self.lang_at.map(|at| crate::widgets::run(at, LANG_FADE)).filter(|(_, moving)| *moving).map(|(t, _)| t);
         let section = self.settings_section;
         let rows = match section {
-            "general" => self.general_rows(cx),
+            "general" => self.general_rows(window, cx),
             "about" => self.about_rows(cx),
             _ => self.appearance_rows(window, cx),
         };
@@ -437,8 +452,32 @@ impl Shell {
         )]
     }
 
-    fn general_rows(&mut self, cx: &mut Context<Self>) -> Vec<AnyElement> {
+    fn general_rows(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let theme = cx.theme().clone();
+        // The picture at the start of the controls and what is done with it
+        // after; a press on the picture chooses one too.
+        let picture = h_flex()
+            .w(CONTROL_W)
+            .gap(px(8.))
+            .items_center()
+            .child(self.person.avatar(&theme).id("settings-picture").relative().cursor_pointer().opacity(1. - 0.15 * lit("set-picture")).child(hover_layer("set-picture")).on_click(cx.listener(|this, _, _, cx| this.pick_picture(cx))))
+            .child(small_pill("picture-choose", "icons/image.svg", t("Choose…"), Press::Quiet, false, &theme).h(CONTROL_H).on_click(cx.listener(|this, _, _, cx| this.pick_picture(cx))))
+            .when(self.person.you.picture.is_some(), |d| d.child(small_pill("picture-remove", "icons/trash.svg", t("Remove"), Press::Quiet, false, &theme).h(CONTROL_H).on_click(cx.listener(|this, _, _, cx| this.use_picture(None, cx)))));
+        let field = self.name_field(window, cx);
+        let name = h_flex().w(CONTROL_W).h(CONTROL_H).px(px(9.)).rounded(px(7.)).bg(gpui_component::input::ground(&theme)).child(Input::new(&field).appearance(false).bordered(false).px_0().text_size(px(13.)));
+        // What could not be kept is said beside its row's name, the reason
+        // in the tooltip.
+        let (mut picture_note, mut name_note) = (None, None);
+        if let Some(refused) = &self.person.refused {
+            let (note, words, why) = match refused {
+                Refused::Picture(why) => (&mut picture_note, t("That file could not be used."), why),
+                Refused::Name(why) => (&mut name_note, t("Could not be saved."), why),
+            };
+            let why = SharedString::from(why.clone());
+            let said = div().id("person-refused").min_w_0().truncate().managed_tooltip(move |window, cx| tip(why.clone(), window, cx)).child(words.to_string());
+            *note = passing("person-refused", said, &self.person.said, cx);
+        }
+        let you = vec![line_noted(t("Picture").into(), picture_note, picture.into_any_element(), &theme), line_noted(t("Name").into(), name_note, name.into_any_element(), &theme)];
         let switch = self.motion.switch(
             "settings-sample",
             self.cfg.app.sample_switch,
@@ -449,7 +488,7 @@ impl Shell {
             }),
             cx,
         );
-        vec![group(Some(t("Sample").into()), None, vec![line(t("A switch").into(), Some(t("A line under a name only where the name does not say it all.").into()), switch, &theme)], &theme)]
+        vec![group(Some(t("You").into()), None, you, &theme), group(Some(t("Sample").into()), None, vec![line(t("A switch").into(), Some(t("A line under a name only where the name does not say it all.").into()), switch, &theme)], &theme)]
     }
 
     /// About, the same in every product: the title card, set as a film's

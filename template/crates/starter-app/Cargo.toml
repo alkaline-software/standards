@@ -15,6 +15,9 @@ starter-core = { path = "../starter-core" }
 # shown anywhere, take it with `default-features = false`: 2.4 MB less.
 icons = { path = "../icons" }
 cursors = { path = "../cursors" }
+# The panel that asks for a file, the same crate in every product: here for
+# the person's picture.
+file-browser = { path = "../file-browser" }
 anyhow.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -33,6 +36,8 @@ gpui-base = { git = "https://github.com/longbridge/gpui-component", rev = "fd3bc
 rust-embed = { version = "8", features = ["debug-embed", "include-exclude"] }
 # Open a file or a link with the system's own app, without shelling out.
 opener = "0.7"
+# The pictures the file browser draws small, as gpui reads them.
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "tiff", "bmp"] }
 # The system's preferred languages, for the window's (`i18n::pick`).
 sys-locale = "0.3"
 # A fetched face's file, read in place (`fonts.rs`).
@@ -48,7 +53,7 @@ winresource = "0.1"
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
 objc2-app-kit = { version = "0.3", features = ["NSView", "NSWindow", "NSResponder", "NSApplication", "NSImage", "NSColor", "NSFontManager", "NSButton", "NSControl", "NSEvent", "NSGraphicsContext", "block2"] }
-objc2-foundation = { version = "0.3", features = ["NSData", "NSString", "NSArray", "NSDictionary", "NSUserDefaults", "NSBundle", "NSNotification", "NSGeometry", "block2"] }
+objc2-foundation = { version = "0.3", features = ["NSData", "NSString", "NSArray", "NSDictionary", "NSUserDefaults", "NSBundle", "NSNotification", "NSGeometry", "NSError", "NSFileManager", "NSPathUtilities", "NSURL", "block2"] }
 block2 = "0.6"
 raw-window-handle = "0.6"
 

@@ -62,6 +62,51 @@
     "de": "Akzentfarbe",
     "es": "Color de acentuación"
   },
+  "Choose": {
+    "zh-Hans": "选择",
+    "zh-Hant": "選擇",
+    "ja": "選択",
+    "ko": "선택",
+    "fr": "Choisir",
+    "de": "Auswählen",
+    "es": "Elegir"
+  },
+  "Choose a Picture": {
+    "zh-Hans": "选取图片",
+    "zh-Hant": "選擇圖片",
+    "ja": "写真を選択",
+    "ko": "사진 선택",
+    "fr": "Choisir une image",
+    "de": "Bild auswählen",
+    "es": "Elegir una imagen"
+  },
+  "Choose…": {
+    "zh-Hans": "选择…",
+    "zh-Hant": "選擇…",
+    "ja": "選択…",
+    "ko": "선택…",
+    "fr": "Choisir…",
+    "de": "Auswählen …",
+    "es": "Elegir…"
+  },
+  "Could not be saved.": {
+    "zh-Hans": "未能保存。",
+    "zh-Hant": "未能儲存。",
+    "ja": "保存できませんでした。",
+    "ko": "저장하지 못했습니다.",
+    "fr": "L’enregistrement a échoué.",
+    "de": "Konnte nicht gesichert werden.",
+    "es": "No se pudo guardar."
+  },
+  "Name": {
+    "zh-Hans": "名字",
+    "zh-Hant": "名字",
+    "ja": "名前",
+    "ko": "이름",
+    "fr": "Nom",
+    "de": "Name",
+    "es": "Nombre"
+  },
   "Periwinkle": {
     "zh-Hans": "长春花蓝",
     "zh-Hant": "長春花藍",
@@ -79,6 +124,24 @@
     "fr": "Orchidée",
     "de": "Orchidee",
     "es": "Orquídea"
+  },
+  "Picture": {
+    "zh-Hans": "头像",
+    "zh-Hant": "頭像",
+    "ja": "写真",
+    "ko": "사진",
+    "fr": "Photo",
+    "de": "Bild",
+    "es": "Foto"
+  },
+  "Remove": {
+    "zh-Hans": "移除",
+    "zh-Hant": "移除",
+    "ja": "削除",
+    "ko": "제거",
+    "fr": "Retirer",
+    "de": "Entfernen",
+    "es": "Quitar"
   },
   "Rose": {
     "zh-Hans": "玫瑰",
@@ -593,6 +656,15 @@
     "de": "System",
     "es": "Sistema"
   },
+  "That file could not be used.": {
+    "zh-Hans": "无法使用这个文件。",
+    "zh-Hant": "無法使用這個檔案。",
+    "ja": "このファイルは使えません。",
+    "ko": "사용할 수 없는 파일입니다.",
+    "fr": "Ce fichier est inutilisable.",
+    "de": "Diese Datei ist nicht nutzbar.",
+    "es": "Ese archivo no se puede usar."
+  },
   "The check did not go through: {why}": {
     "zh-Hans": "检查未完成：{why}",
     "zh-Hant": "檢查未完成：{why}",
@@ -619,6 +691,15 @@
     "fr": "La mise à jour a échoué : {e}",
     "de": "Das Update ist fehlgeschlagen: {e}",
     "es": "La actualización no se completó: {e}"
+  },
+  "There is no trash here.": {
+    "zh-Hans": "这里没有废纸篓。",
+    "zh-Hant": "這裡沒有垃圾桶。",
+    "ja": "ここにはゴミ箱がありません。",
+    "ko": "여기에는 휴지통이 없습니다.",
+    "fr": "Il n’y a pas de corbeille ici.",
+    "de": "Hier gibt es keinen Papierkorb.",
+    "es": "Aquí no hay papelera."
   },
   "Toggle Full Screen": {
     "zh-Hans": "进入或退出全屏幕",
@@ -727,6 +808,33 @@
     "fr": "Fenêtre",
     "de": "Fenster",
     "es": "Ventana"
+  },
+  "You": {
+    "zh-Hans": "你",
+    "zh-Hant": "你",
+    "ja": "あなた",
+    "ko": "나",
+    "fr": "Vous",
+    "de": "Sie",
+    "es": "Tú"
+  },
+  "Your name": {
+    "zh-Hans": "你的名字",
+    "zh-Hant": "你的名字",
+    "ja": "あなたの名前",
+    "ko": "내 이름",
+    "fr": "Votre nom",
+    "de": "Ihr Name",
+    "es": "Tu nombre"
+  },
+  "Your picture and name": {
+    "zh-Hans": "你的头像和名字",
+    "zh-Hant": "你的頭像和名字",
+    "ja": "あなたの写真と名前",
+    "ko": "내 사진과 이름",
+    "fr": "Votre photo et votre nom",
+    "de": "Ihr Bild und Name",
+    "es": "Tu foto y tu nombre"
   },
   "Zoom": {
     "zh-Hans": "缩放",

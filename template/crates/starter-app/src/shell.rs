@@ -23,6 +23,7 @@ use starter_core::config::Config;
 use starter_core::update;
 
 use crate::ambient::{self, Ambient};
+use crate::avatar::Person;
 use crate::i18n::{count, t, tf};
 use crate::menu::{Entry, Menus};
 use crate::scroll::Scrollers;
@@ -67,8 +68,9 @@ const SIDE_COL: f32 = 22.;
 const SIDE_GAP: f32 = 6.;
 const SIDE_INSET: f32 = 4.;
 const SIDE_BAND: f32 = 36.;
-/// The person's picture, at the sidebar's foot and at the rail's.
-const PICTURE: f32 = 28.;
+/// The person's picture, at the sidebar's foot, at the rail's and in
+/// General (one of `you::SIZES`).
+pub(crate) const PICTURE: f32 = 28.;
 /// Everything readable sits in one column this wide, centered.
 const CONTENT_W: Pixels = px(640.);
 /// The least the window is dragged to.
@@ -119,6 +121,8 @@ pub struct Shell {
     /// When the language was last changed: the settings fade into it.
     pub(crate) lang_at: Option<Instant>,
     pub(crate) update: UpdateRow,
+    /// The person, as the studio keeps them for every app (`avatar.rs`).
+    pub(crate) person: Person,
 }
 
 /// What the Updates row says: the button's words, in its fixed width, and
@@ -161,6 +165,14 @@ impl Shell {
             }
         })
         .detach();
+        // The person read again as the window comes to the front: another
+        // app may have changed them.
+        cx.observe_window_activation(window, |this, window, cx| {
+            if window.is_window_active() {
+                this.read_you(cx);
+            }
+        })
+        .detach();
         let shell = Self {
             cfg: Config::load(),
             motion: Motion::default(),
@@ -189,6 +201,7 @@ impl Shell {
             settings_scroll: ScrollHandle::new(),
             lang_at: None,
             update: UpdateRow::default(),
+            person: Person::load(),
         };
         if shell.cfg.app.check_updates {
             shell.check_updates_later(cx);
@@ -257,9 +270,22 @@ impl Shell {
         theme
     }
 
-    /// The person's picture: here a mark in its place, on the accent.
-    fn picture(theme: &gpui_component::Theme) -> Div {
-        div().size(px(PICTURE)).flex_shrink_0().rounded_full().bg(theme.primary).flex().items_center().justify_center().child(Icon::default().path("icons/user.svg").with_size(px(17.)).text_color(theme.primary_foreground))
+    /// The person's picture, at the sidebar's foot and at the rail's: it
+    /// opens the settings on General, where it and the name are set. Where it
+    /// stands is the caller's to say.
+    fn picture(&self, id: &'static str, tip_at: gpui_component::Placement, theme: &gpui_component::Theme, cx: &mut Context<Self>) -> Stateful<Div> {
+        let key = format!("shell-{id}");
+        self.person
+            .avatar(theme)
+            .id(id)
+            .cursor_pointer()
+            .opacity(1. - 0.15 * lit(&key))
+            .child(hover_layer(key))
+            .managed_tooltip_at(tip_at, |window, cx| tip(t("Your picture and name"), window, cx))
+            .on_click(cx.listener(|this, _, window, cx| {
+                crate::widgets::swallow_click(window, cx);
+                this.open_settings(Some("general"), window, cx)
+            }))
     }
 
     /// The sidebar, at its own width whatever room it has in the row: the
@@ -321,11 +347,8 @@ impl Shell {
             .items_center()
             .border_t_1()
             .border_color(edge)
-            .child(Self::picture(&theme).id("side-picture").relative().cursor_pointer().opacity(1. - 0.15 * lit("shell-side-picture")).child(hover_layer("shell-side-picture")).managed_tooltip(|window, cx| tip(t("Settings (⌘,)"), window, cx)).on_click(cx.listener(|this, _, window, cx| {
-                crate::widgets::swallow_click(window, cx);
-                this.open_settings(None, window, cx)
-            })))
-            .child(crate::widgets::wordmark("Starter", 16., theme.foreground, cx));
+            .child(self.picture("side-picture", gpui_component::Placement::Top, &theme, cx).relative())
+            .child(crate::widgets::person_name(self.person.name().to_string(), 16., theme.foreground, cx).flex_1());
         let brand = h_flex().gap(px(5.)).items_center().child(img("icon/icon-128.png").size(px(31.)).flex_shrink_0()).child(crate::widgets::wordmark("Starter", 23.5, theme.link, cx));
         v_flex()
             .w(SIDEBAR_W)
@@ -370,19 +393,7 @@ impl Shell {
             .child(Icon::default().path("icons/folder.svg").with_size(px(18.)).text_color(theme.muted_foreground));
         // Its middle on the rail's, as far from the foot as from the sides
         // and a little more.
-        let picture = Self::picture(&theme)
-            .id("rail-picture")
-            .absolute()
-            .left(mid - px(PICTURE / 2.))
-            .bottom(px(18.))
-            .cursor_pointer()
-            .opacity(1. - 0.15 * crate::widgets::lit("shell-rail-picture"))
-            .child(hover_layer("shell-rail-picture"))
-            .managed_tooltip_at(gpui_component::Placement::Right, |window, cx| tip(t("Settings (⌘,)"), window, cx))
-            .on_click(cx.listener(|this, _, window, cx| {
-                crate::widgets::swallow_click(window, cx);
-                this.open_settings(None, window, cx)
-            }));
+        let picture = self.picture("rail-picture", gpui_component::Placement::Right, &theme, cx).absolute().left(mid - px(PICTURE / 2.)).bottom(px(18.));
         Some(Self::drag_region(div()).absolute().top_0().left_0().h_full().w(RAIL_W).opacity(shown).child(rule).child(list).child(picture).into_any_element())
     }
 
@@ -625,7 +636,7 @@ impl Shell {
             .child(v_flex().id("box").size_full().overflow_y_scroll().track_scroll(&self.box_scroll).children(rows))
             .vertical_scrollbar(&self.box_scroll)
             // A row's ground and its line reach the corners as it scrolls.
-            .child(round_corners(px(12.), theme.background, Some(theme.border)));
+            .child(round_corners(px(11.), theme.background));
         let _ = window;
         v_flex()
             .w(CONTENT_W)
@@ -647,8 +658,9 @@ impl Shell {
     // -- the settings and updates ------------------------------------------------
 
     pub fn open_settings(&mut self, section: Option<&'static str>, _window: &mut Window, cx: &mut Context<Self>) {
-        if let Some(s) = section {
+        if let Some(s) = section.filter(|s| *s != self.settings_section) {
             self.settings_section = s;
+            self.settings_scroll.set_offset(point(px(0.), px(0.)));
         }
         // After this update: opening reads the view this call is inside.
         let weak = cx.entity().downgrade();
@@ -769,7 +781,14 @@ fn edge_fade(handle: &ScrollHandle, ground: Hsla, top: bool) -> Option<AnyElemen
             .right_0()
             .h(px(28.))
             .map(|d| if top { d.top_0() } else { d.bottom_0() })
-            .bg(linear_gradient(180., linear_color_stop(from, 0.), linear_color_stop(to, 1.)))
+            // As round as the box it is in: a clip leaves it square.
+            .child(
+                canvas(
+                    |bounds, window, _| window.round_within(bounds),
+                    move |bounds, corners, window, _| window.paint_quad(fill(bounds, linear_gradient(180., linear_color_stop(from, 0.), linear_color_stop(to, 1.))).corner_radii(corners)),
+                )
+                .size_full(),
+            )
             .into_any_element()
     })
 }
@@ -848,7 +867,7 @@ impl Render for Shell {
             )
             // The bottom fade and the page under it reach the card's
             // corners; the frame is laid back over their outsides.
-            .child(round_corners(CARD_R, frame, None));
+            .child(round_corners(CARD_R, frame));
         let pick = Rc::new(|this: &mut Self, what: &'static str, id: SharedString, window: &mut Window, cx: &mut Context<Self>| this.menu_pick(what, id, window, cx));
         let close = Rc::new(|this: &mut Self, cx: &mut Context<Self>| {
             this.pressed_row = None;
@@ -906,16 +925,22 @@ impl Shell {
         cx.notify();
     }
 
+    /// The window a script's picture is of when it is not the main one: the
+    /// file browser's while it asks, else the settings'.
+    fn in_front(&self, cx: &App) -> Option<AnyWindowHandle> {
+        file_browser::browser(cx).and_then(|b| b.read(cx).window()).or(self.settings)
+    }
+
     /// For a script: a picture of the window once it is drawn, or after
-    /// `STARTER_SHOT_WAIT` milliseconds (a note gone), then quit. The
-    /// settings window when it is open, else the main one.
+    /// `STARTER_SHOT_WAIT` milliseconds (a note gone), then quit. The one in
+    /// front (`in_front`), else the main one.
     pub fn shoot_later(&self, path: std::path::PathBuf, window: &mut Window, cx: &mut Context<Self>) {
         let wait = std::env::var("STARTER_SHOT_WAIT").ok().and_then(|w| w.parse::<u64>().ok()).unwrap_or(900);
         cx.spawn_in(window, async move |this, cx| {
             cx.background_executor().timer(Duration::from_millis(wait)).await;
-            let settings = this.update(cx, |s, _| s.settings).ok().flatten();
+            let front = this.update(cx, |s, cx| s.in_front(cx)).ok().flatten();
             let _ = cx.update(|window, cx| {
-                let shot = match settings {
+                let shot = match front {
                     Some(h) => h.update(cx, |_, w, _| crate::sys::shoot_window(w, &path)).unwrap_or_else(|e| Err(e.to_string())),
                     None => crate::sys::shoot_window(window, &path),
                 };
@@ -940,10 +965,10 @@ impl Shell {
                 if let Some(ms) = step.strip_prefix("wait=") {
                     cx.background_executor().timer(Duration::from_millis(ms.parse().unwrap_or(200))).await;
                 } else if let Some(path) = step.strip_prefix("shot=") {
-                    let settings = this.update(cx, |s, _| s.settings).ok().flatten();
+                    let front = this.update(cx, |s, cx| s.in_front(cx)).ok().flatten();
                     let path = std::path::PathBuf::from(path);
                     let _ = cx.update(|window, cx| {
-                        let shot = match settings {
+                        let shot = match front {
                             Some(h) => h.update(cx, |_, w, _| crate::sys::shoot_window(w, &path)).unwrap_or_else(|e| Err(e.to_string())),
                             None => crate::sys::shoot_window(window, &path),
                         };
@@ -966,6 +991,11 @@ impl Shell {
             s if s.starts_with("sidebar=") => self.side_held = s["sidebar=".len()..].parse().ok(),
             "work" => self.working = true,
             "empty" => self.listed = false,
+            // The person's picture: asked for in the file browser, or that
+            // file, which goes the way a chosen one does; `picture=` alone
+            // takes it away.
+            "picture" => self.pick_picture(cx),
+            s if s.starts_with("picture=") => self.use_picture(Some(&s["picture=".len()..]).filter(|p| !p.is_empty()).map(Into::into), cx),
             // A newer version waits, as a check finding one says: the
             // gear's and About's dots, the button and the link to its
             // notes. Nothing is fetched.

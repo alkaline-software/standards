@@ -17,12 +17,12 @@ STARTER_HOME=<scratch>/home STARTER_GO=x STARTER_SHOT=<file.png> ./target/debug/
 
 | Variable | What it does |
 |---|---|
-| `STARTER_HOME` | the copy's own settings and state |
+| `STARTER_HOME` | the copy's own settings and state, and the person's name and picture in it (`you/you.json`), so theirs is never touched |
 | `STARTER_APPEARANCE` | `light` or `dark`, for this launch only; never written back |
 | `STARTER_LANG` | a language's code (`de`, `zh-Hans`), over the system's |
 | `STARTER_SETTINGS` | open the settings on that section (`appearance`, `general`, `about`) |
-| `STARTER_GO` | steps, `;` between: `wait=<ms>`, `shot=<path>` (a picture there and then, of the settings when they are open, with the window left open), `fold`, `sidebar` (folded, or out again), `sidebar=<0 to 1>` (held that far out, for a picture of the fold part way), `empty` (the sidebar with nothing in its list), `work`, `menu`, `updatefound` (a newer version waits: the gear's and About's dots, the button and the link to its notes; nothing is fetched), `checking`, `uptodate`, `checkfailed`, `downloading`, `installing`, `installfailed` (each state the Updates row comes to, its button and the note beside its name; nothing is fetched), `check` (the button's own press: a real check, fetched); any value keeps the window over the others |
-| `STARTER_SHOT` | a picture of the window (the settings when they are open) after it is drawn, then quit; `STARTER_SHOT_FRAME=1` keeps the system's shadow and rim; `STARTER_SHOT_WAIT=<ms>` takes it that long after launch instead (7000 shows a note gone after its six seconds) |
+| `STARTER_GO` | steps, `;` between: `wait=<ms>`, `shot=<path>` (a picture there and then, of the file browser while it asks, else of the settings when they are open, with the window left open), `fold`, `sidebar` (folded, or out again), `sidebar=<0 to 1>` (held that far out, for a picture of the fold part way), `empty` (the sidebar with nothing in its list), `picture` (the file browser, asking for the person's picture), `picture=<path>` (that file kept as it; no path takes it away), `work`, `menu`, `updatefound` (a newer version waits: the gear's and About's dots, the button and the link to its notes; nothing is fetched), `checking`, `uptodate`, `checkfailed`, `downloading`, `installing`, `installfailed` (each state the Updates row comes to, its button and the note beside its name; nothing is fetched), `check` (the button's own press: a real check, fetched); any value keeps the window over the others |
+| `STARTER_SHOT` | a picture of the window (the file browser or the settings when they are open) after it is drawn, then quit; `STARTER_SHOT_FRAME=1` keeps the system's shadow and rim; `STARTER_SHOT_WAIT=<ms>` takes it that long after launch instead (7000 shows a note gone after its six seconds) |
 
 A process may take a picture of its own windows without Screen Recording access, which a terminal running a probe usually lacks.
 
@@ -38,6 +38,18 @@ Rscript scripts/press-diff.R --split 268 <dir>/main-rest.png <dir>/main-work.png
 ```
 
 It prints, for the left column (the settings' rail, 190 wide, or the sidebar with `--split 268`) and the page apart, the box in points that holds every pixel that differs. The box must sit inside the control pressed (the Updates button is 224 by 28 at the right of its row; Start is 104 wide, its mark beside it 31), in the room beside the row's name on its own line for a note (`line_noted`), or in the rail for a dot. A note that has gone leaves nothing: a shot of it after its six seconds is the same as the state before the press. A box that reaches a row's or a card's edge, or anything under the control, is a press that moved the layout. The traffic lights differ when the copy was not in front as it was shot; that is not the press. The copy checks for updates as it opens, and the answer draws over a step's state, so the shots come from a home whose `config.json` says `{"app":{"check_updates":false}}`. Done in English and in German and Japanese, whose words are longest; the fixed widths were measured with the text system (`window.text_system().shape_line`) over every label each control can show, in every language.
+
+## Two things in one place
+
+A debug build says on the standard error, once a place, what a picture hides until somebody happens on it (`gpui: clash`, `vendor/gpui/crates/gpui/src/clash.rs`): something drawn square past a round box's corner, with how far and which, and a scroll bar whose column runs over letters or pictures, shown or not. Every page, sheet, menu and card is opened once with content long enough to scroll, at the least width and an ordinary one, and the lines read:
+
+```
+STARTER_HOME=<scratch>/home STARTER_SETTINGS=general STARTER_GO=x STARTER_SHOT=<file.png> ./target/debug/Starter 2>&1 | grep 'gpui: clash'
+```
+
+With `GPUI_BARS=1` every scroll bar is drawn whole at all times, so a picture shows where it stands in its box, at the top and the foot of what scrolls. Pictures taken while the Mac's screen sleeps show no motion at all: the system gives a window no frames then.
+
+None is the only good answer. What is meant (a page zoomed wider than its window runs under its bar) is written in the product's own document with the reason. The rest is looked at in a picture, enlarged: buttons over words, a label cut, a list that ends under a button are not told by it.
 
 ## What a press leaves undrawn
 

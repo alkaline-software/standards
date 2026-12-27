@@ -37,6 +37,39 @@ pub const REVEAL_LABEL: &str = if cfg!(target_os = "macos") {
     phrase("Show in folder")
 };
 
+/// A file or a folder put in the trash.
+#[cfg(target_os = "macos")]
+pub fn trash(path: &std::path::Path) -> Result<(), String> {
+    use objc2_foundation::{NSFileManager, NSString, NSURL};
+    let url = NSURL::fileURLWithPath(&NSString::from_str(&path.to_string_lossy()));
+    NSFileManager::defaultManager().trashItemAtURL_resultingItemURL_error(&url, None).map_err(|e| e.localizedDescription().to_string())
+}
+#[cfg(not(target_os = "macos"))]
+pub fn trash(_path: &std::path::Path) -> Result<(), String> {
+    Err(crate::i18n::t("There is no trash here.").to_string())
+}
+
+/// The first of the account's names, for a person who gave none; the
+/// account's short name when it has no full one.
+#[cfg(target_os = "macos")]
+pub fn user_first_name() -> String {
+    let full = objc2_foundation::NSFullUserName().to_string();
+    let name = full.split_whitespace().next().map(str::to_string).unwrap_or_else(|| objc2_foundation::NSUserName().to_string());
+    capitalized(&name)
+}
+#[cfg(not(target_os = "macos"))]
+pub fn user_first_name() -> String {
+    capitalized(&std::env::var("USER").or_else(|_| std::env::var("USERNAME")).unwrap_or_default())
+}
+
+fn capitalized(name: &str) -> String {
+    let mut chars = name.chars();
+    match chars.next() {
+        Some(c) => c.to_uppercase().collect::<String>() + chars.as_str(),
+        None => String::new(),
+    }
+}
+
 /// The Dock icon, for a bare binary run from `target/`. A bundle carries
 /// the same picture as its `.icns` and is left to it: decoding the PNG
 /// took 60 ms of every launch and held 32 MB for the app's life.
@@ -465,3 +498,12 @@ pub fn keep_on_top(window: &gpui::Window) {
 #[cfg(not(target_os = "macos"))]
 pub fn keep_on_top(_window: &gpui::Window) {}
 
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn an_accounts_name_begins_with_a_capital() {
+        assert_eq!(super::capitalized("ana"), "Ana");
+        assert_eq!(super::capitalized("élise"), "Élise");
+        assert_eq!(super::capitalized(""), "");
+    }
+}

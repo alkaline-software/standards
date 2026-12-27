@@ -3,6 +3,8 @@
 
 mod ambient;
 mod assets;
+mod avatar;
+mod browser;
 mod csd;
 mod empty;
 #[allow(dead_code)]
@@ -228,6 +230,7 @@ fn main() {
         .detach();
 
         cx.bind_keys(key_bindings());
+        browser::install(cx);
         cx.set_menus(app_menus());
 
         if let Err(e) = open_main_window(cx) {
