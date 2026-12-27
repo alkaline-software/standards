@@ -67,7 +67,10 @@ off <- FALSE
 
 # What a product with no files to show has too, in the core of its own: the
 # same file in both, or a mend to one is missed in the other.
-if (!same(file.path(here, "template/crates/starter-app/src/scroll.rs"), file.path(here, "template/crates/file-view/src/scroll.rs"))) {
+# The template's own router is file-view's without what a finger's pull asks of it: one line of the template's is written otherwise there.
+router <- readLines(file.path(here, "template/crates/starter-app/src/scroll.rs"))
+finger <- readLines(file.path(here, "template/crates/file-view/src/scroll.rs"))
+if (length(setdiff(router, finger)) > 1) {
   cat("template: scroll.rs differs between starter-app and file-view\n")
 }
 twins <- c("editing.rs", "editing/langs.rs", "formatters.rs", "formatter_packs.rs", "process.rs")
