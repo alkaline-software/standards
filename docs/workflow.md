@@ -31,6 +31,7 @@ Several agents at once, for work that falls into parts: a review of every kind o
 - **No part commits, pushes, relaunches the app or writes in the to-do list.** It gives its changes as a patch against the commit it began from.
 - **The brief says**: the aim, the files, what to read first, what is settled already, how to look at the window, the checks that have to pass, and the form of the report. A finding is looked at in the running app before it is called one, and mended in the same part.
 - **As many at once as the machine builds for**: four or five on 14 cores, each with `CARGO_BUILD_JOBS=3`, so the person can still use it.
+- **The person's Mac is left as it was.** A part ends every process it started, stand-ins and their children too, by their process ids, and says so in its report. The conductor looks for itself before the last word: the processes whose parent is gone (`ps -axo pid,ppid,etime,command`), the Dock, the menu bar and the windows.
 - **The conductor takes the patches in one at a time**, reads each, builds and runs every test after the last, and looks at the window itself. A part's word that a thing works is not the check.
 
 ## The assets
