@@ -32,6 +32,10 @@ How a product is kept fast and light: what a pass of optimization aims at, how o
 - **One crate at one version.** `cargo tree -d` names what is linked twice: a second SVG engine, with its fonts and its shaper, was 1.9 MB of a product of 25.
 - **A path is a name, not a look at the disk.** The function every path starts from runs many times a frame. Whatever it once did to the disk (a folder moved from an old name, a directory made) is done once a run, not at every call. What it asks of the system then (another copy running, a process to run) is asked only when the answer can change what it does: a new install with no old folder to move asks nothing.
 - **A loop off the main thread costs on both ends.** A watch that polls another machine or a folder is timed by what one turn costs there and here, and how often it turns. A clock or a check that runs only while its section shows stops when it is hidden.
+- **What can be read again is written now and then, and news of one is a look at each in memory.** A count kept of a growing file is held in memory and written with the others every half minute; a launch reads on from where the last writing ended. An index told of every session at each row compares sizes and times it holds. Asked of the disk or the database, that question took longer than the row.
+- **What is freed is not given back.** The allocator of macOS keeps a large block's written pages for as long as the app runs. What needs megabytes for a moment takes pages from the system and returns them, or works in parts.
+- **Many files in a row are written in order and flushed once.** Each is told to be down before its name (`F_BARRIERFSYNC`), and the last is flushed for all.
+- **A window behind others is drawn once.** A probe out of the person's way measures its first frame unless the script draws. A picture or a memory figure from it says nothing of what comes after.
 
 ## A pass
 
