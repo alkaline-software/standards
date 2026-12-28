@@ -158,8 +158,8 @@ What stays the product's: which files are open and how they are chosen, the ques
 
 ## The copilot
 
-`copilot`: what comes next in a text, from a small model of the person's own subscription, reached through the command line they have (Claude Code, Codex) and kept running. It has no window: `file-view` draws the gray text (`suggest.rs`), and a product asks its own small questions through it too, as Emaki does for its explanations and labels. Its rules, its wire and its figures are in `template/crates/copilot/README.md`.
+`copilot`: what comes next in a text, from a small model of the person's own subscription, reached through the command line they have (Claude Code, Codex, Antigravity) and kept running. It has no window: `file-view` draws the gray text (`suggest.rs`), and a product asks its own small questions through it too, as Emaki does for its explanations and labels. Its rules, its wire and its figures are in `template/crates/copilot/README.md`.
 
 - **`file-view` rests on it**, so a product that shows files has it. It asks nothing until the person turns it on in the product's settings.
-- **What a product gives it** is a `House` (its name, where the programs are, an empty folder of its own), and in its settings three rows: on or off with whose servers the words go to, which program, which model.
-- **What must hold**: a file that may hold a secret is never sent, a child has no tools and none of the person's settings, no question sees the one before it, and every child ends with the product.
+- **What a product gives it** is a `House` (its name, where the programs are, an empty folder of its own), and in its settings three rows: on or off with whose servers the words go to, which program, which model. Every program is listed, whether it is here or not. Where the one chosen is not installed or nobody is signed in to it, the third row has that in the place of its models: a word, and the command that signs in, which a press copies, or a button to its page on installing it. `Copilot::look` says which, as the page is shown and as its window comes to the front.
+- **What must hold**: a file that may hold a secret is never sent, a child has no tools and none of the person's settings, nothing asked is left in a list or a folder of the person's, no question sees the one before it, and every child ends with the product.

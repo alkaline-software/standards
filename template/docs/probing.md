@@ -41,7 +41,7 @@ It prints, for the left column (the settings' rail, 190 wide, or the sidebar wit
 
 ## Two things in one place
 
-A debug build says on the standard error, once a place, what a picture hides until somebody happens on it (`gpui: clash`, `vendor/gpui/crates/gpui/src/clash.rs`): something drawn square past a round box's corner, with how far and which, and a scroll bar whose column runs over letters or pictures, shown or not. Every page, sheet, menu and card is opened once with content long enough to scroll, at the least width and an ordinary one, and the lines read:
+A debug build says on the standard error, once a place, what a picture hides until somebody happens on it (`gpui: clash`, `vendor/gpui/crates/gpui/src/clash.rs`): something drawn square past a round box's corner, with how far and which, a scroll bar whose column runs over letters or pictures, shown or not, and a plate that lit under the pointer on another that did, said once the pointer has rested there for a fifth of a second (a row and its button, a tab and its cross): the pointer is brought to the row first and then to what is on it. Every page, sheet, menu and card is opened once with content long enough to scroll, at the least width and an ordinary one, and the lines read:
 
 ```
 STARTER_HOME=<scratch>/home STARTER_SETTINGS=general STARTER_GO=x STARTER_SHOT=<file.png> ./target/debug/Starter 2>&1 | grep 'gpui: clash'
