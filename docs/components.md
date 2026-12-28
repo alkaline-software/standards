@@ -121,6 +121,8 @@ The answer is a `Chosen`: the computer and the paths, or none. With the system's
 | the sizes, the way a file opens, the language of the spelling, what a save formats | `pane::set(Settings)`, at the start and at each change |
 | the faces a document is set in, the window's language, the keys chosen for commands | `fonts::set`, `i18n::set`, `shortcuts` |
 
+A product that saves by itself in a folder a cloud keeps (Onyx) has its texts joined word by word with another device's or person's (`merge`, `together`; `Host::alone`, `began`, `wrote`): the versions the cloud puts aside are read and joined, and undo takes back only what was typed here. A product whose person saves (Sekai, Emaki) has a change from outside as a step of undo.
+
 On an iPhone and an iPad the same panes answer a finger (`touch.rs`, `template/crates/file-view/docs/touch.md`): it is left out as the crate is built for any other system. Two features are on by default and off in a program that has not the room, as an App Store's under 200 MB: `languages` (the largest grammars, and those fetched) and `parquet`.
 
 What stays the product's: which files are open and how they are chosen, the question before a file with changes closes, a notice, the settings' window, the theme. Pictures, video and sound as files of their own are no part of it, only as they stand in a document.
