@@ -42,7 +42,7 @@ A step is committed and pushed on the product's branch once the whole of it is d
 | Notices in the app | done | done | done | done | done | done | done |
 | What anyone expects | done | done | done | done | done | done | done |
 | The README's picture | done | done | done | done | done | done | done |
-| The settings | done | | | done | done | done | done |
+| The settings | done | done | done | done | done | done | done |
 
 `done` is moved to, `none` is not wanted there, and an empty one is still to do. What each asks for is under Products, by the same name.
 
