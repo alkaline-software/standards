@@ -87,6 +87,17 @@ A part every product draws the same and that is too large to copy by hand and ke
 4. Take `no_cursor_is_named_by_its_shape` with `assets.rs`, and name each line it finds by what a press there does.
 5. Go over every place by `docs/design.md`, Cursors, with a probe that puts the pointer there and prints `cursor_style_now()`: each kind of thing, a thing chosen and not, a tool in hand, a drag under way, the room beside and under what can be written in.
 
+## The settings
+
+`settings-panel`: what every product's settings are built from (`docs/design.md`, The settings). `SIZE`, `LEAST` and the measures of the rail, the page and its controls; `group`, `card`, `line`, `line_noted`, `halves`, `top`, `field` and `pick`; `passing`, a note a press leaves; and `plan.rs`, the sections every product shares with their names, icons and order. It draws nothing by itself: a product's `settings.rs` has the rail's rows, whose hovers are its own, and the pages.
+
+### Moving a product to it
+
+1. `cp -R template/crates/settings-panel <product>/crates/`, add it to the root `Cargo.toml`'s `members` and to the app crate's dependencies by path.
+2. Take the product's own copies of the measures, `group`, `card`, `line`, `line_noted`, `Said` and `passing` out, and use the crate's.
+3. Order and name the sections by the plan, with the test that holds them to it (the template's `settings.rs`). A section that is gone is kept as a name that leads to where its rows went (`section_named`), since `ui.json` and the menu may name it.
+4. Picture every section in English, German and Chinese, light and dark, beside the ones before: every row that was there is still there.
+
 ## The file browser
 
 `file-browser`: a window that asks for a folder, for files, or for a place to save. Places at the left (pinned, and the folders used lately), back and forward, the folder as a list, columns or icons, a search, a right click's menu, new folders, renaming, moving, the trash with undo; for a save, a field with the name and a question before a file is replaced. A name that cannot be chosen is pale and deaf.

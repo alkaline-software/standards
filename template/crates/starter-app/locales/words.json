@@ -139,7 +139,7 @@
     "zh-Hant": "移除",
     "ja": "削除",
     "ko": "제거",
-    "fr": "Retirer",
+    "fr": "Supprimer",
     "de": "Entfernen",
     "es": "Quitar"
   },
@@ -530,15 +530,6 @@
     "de": "Zeile {n}",
     "es": "Fila {n}"
   },
-  "Sample": {
-    "zh-Hans": "示例",
-    "zh-Hant": "範例",
-    "ja": "サンプル",
-    "ko": "예시",
-    "fr": "Exemple",
-    "de": "Beispiel",
-    "es": "Ejemplo"
-  },
   "Save": {
     "zh-Hans": "存储",
     "zh-Hant": "儲存",
@@ -810,12 +801,12 @@
     "es": "Ventana"
   },
   "You": {
-    "zh-Hans": "你",
-    "zh-Hant": "你",
-    "ja": "あなた",
-    "ko": "나",
+    "zh-Hans": "个人",
+    "zh-Hant": "個人",
+    "ja": "プロフィール",
+    "ko": "프로필",
     "fr": "Vous",
-    "de": "Sie",
+    "de": "Du",
     "es": "Tú"
   },
   "Your name": {
@@ -907,5 +898,23 @@
     "fr": "Les éléments apparaîtront ici…",
     "de": "Hier erscheinen die Einträge …",
     "es": "Aquí aparecerán los elementos…"
+  },
+  "Theme": {
+    "zh-Hans": "主题",
+    "zh-Hant": "主題",
+    "ja": "テーマ",
+    "ko": "테마",
+    "fr": "Thème",
+    "de": "Design",
+    "es": "Tema"
+  },
+  "App": {
+    "zh-Hans": "应用",
+    "zh-Hant": "App",
+    "ja": "アプリ",
+    "ko": "앱",
+    "fr": "App",
+    "de": "App",
+    "es": "App"
   }
 }

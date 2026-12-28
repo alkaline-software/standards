@@ -9,7 +9,6 @@
 //! and a change shows in both windows at once. Every section fits the
 //! window as it opens; the page scrolls only for a window made smaller.
 
-use std::cell::Cell;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
@@ -20,6 +19,7 @@ use gpui_component::scroll::ScrollableElement as _;
 use gpui_component::tooltip::ManagedTooltipExt as _;
 use gpui_component::{h_flex, v_flex, ActiveTheme as _, Icon, Sizable as _};
 
+use settings_panel::{group, line, line_noted, passing, rail_ground, APART, CONTROL_H, CONTROL_W, FOOT, LEAST, NOTE_FOR, PAGE_X, RAIL_ROW, RAIL_W, SIZE, TOP_H};
 use starter_core::config::Config;
 use starter_core::update;
 
@@ -29,42 +29,23 @@ use crate::menu::Entry;
 use crate::shell::{Escape, OpenSettings, Outcome, Shell};
 use crate::widgets::{Lights as _, choice_pill, hover_layer, kanji, lit, mix, page_in, small_pill, tip, wordmark, Press};
 
-/// The window's size as it opens, and the least it is dragged to. It is
-/// never narrower than it opens: the rows are laid out for that width,
-/// and narrower, names broke mid-word. Shorter, the page scrolls.
-pub const SETTINGS_W: Pixels = px(860.);
-pub const SETTINGS_H: Pixels = px(600.);
 /// About's name in kanji, for a product with a Japanese name (`Some("絵巻")`);
 /// a product with an English name has none.
 const KANJI: Option<&str> = None;
 /// The product's site, for About's first pill, once it has one.
 const SITE: Option<&str> = None;
-const SETTINGS_MIN: Size<Pixels> = Size { width: SETTINGS_W, height: px(460.) };
-const RAIL_W: Pixels = px(190.);
 /// How long the settings take to fade into a new language.
 const LANG_FADE: Duration = Duration::from_millis(240);
-const PAGE_X: Pixels = px(36.);
-/// The window's top, clear for the traffic lights and dragged by.
-const TOP_H: Pixels = px(52.);
-/// What the widest controls at a row's right take, so those on a page
-/// start and end together.
-const CONTROL_W: Pixels = px(336.);
-const CONTROL_H: Pixels = px(28.);
 /// Controls whose words change with their state, each in one width that
 /// holds its longest words in every language, so a press that changes the
 /// words moves no edge (`docs/design.md`, A press moves nothing).
 const UPDATE_W: Pixels = px(224.);
 const LANG_W: Pixels = px(128.);
-const CARD_R: Pixels = px(12.);
-/// How long a note a press leaves stands before it goes, and how long it
-/// takes to come and to go (`passing`).
-pub const NOTE_FOR: Duration = Duration::from_secs(6);
-const NOTE_FADE: Duration = Duration::from_millis(400);
 pub const SETTINGS_CONTEXT: &str = "Settings";
 
-/// The sections in the rail's order: key, name, icon. About is last.
+/// The sections in the rail's order: key, name, icon. What every product has
+/// is the same in all of them (`settings_panel::amiss`).
 pub const SECTIONS: &[(&str, &str, &str)] = &[
-    ("appearance", phrase("Appearance"), "icons/palette.svg"),
     ("general", phrase("General"), "icons/settings.svg"),
     ("about", phrase("About"), "icons/info.svg"),
 ];
@@ -101,7 +82,7 @@ pub fn open(shell: WeakEntity<Shell>, cx: &mut App) {
             return;
         }
     }
-    let bounds = Bounds::centered(None, size(SETTINGS_W, SETTINGS_H), cx);
+    let bounds = Bounds::centered(None, SIZE, cx);
     let titlebar = if cfg!(target_os = "macos") {
         TitlebarOptions { title: Some(t("Settings").into()), appears_transparent: true, traffic_light_position: Some(point(px(17.), px(19.))) }
     } else {
@@ -112,7 +93,7 @@ pub fn open(shell: WeakEntity<Shell>, cx: &mut App) {
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
             titlebar: Some(titlebar),
-            window_min_size: Some(SETTINGS_MIN),
+            window_min_size: Some(LEAST),
             app_id: Some("Starter".into()),
             // The top is the app's to drag by: left to AppKit, a press on
             // a control there moved the window.
@@ -158,135 +139,17 @@ pub fn open(shell: WeakEntity<Shell>, cx: &mut App) {
     }
 }
 
-/// A group of the settings: its name over it, what belongs to the whole
-/// group at the name's right, and its rows on one card.
-fn group(title: Option<SharedString>, aside: Option<AnyElement>, rows: Vec<AnyElement>, theme: &gpui_component::Theme) -> AnyElement {
-    let head = (title.is_some() || aside.is_some()).then(|| {
-        h_flex()
-            .min_h(px(20.))
-            // In line with the rows' names and controls under it.
-            .px(px(14.))
-            .gap(px(12.))
-            .items_center()
-            .justify_between()
-            .child(div().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).text_color(theme.muted_foreground).children(title))
-            .children(aside)
-    });
-    v_flex().gap(px(6.)).children(head).child(card(rows, theme)).into_any_element()
-}
-
-/// The ground of a group: a card a shade off the page, with a hairline
-/// between its rows. A row that paints its own ground rounds it where it
-/// meets the card's corners, by the card's radius less its border: a clip
-/// in gpui is a rectangle.
-fn card(rows: Vec<AnyElement>, theme: &gpui_component::Theme) -> Div {
-    v_flex().w_full().rounded(CARD_R).border_1().border_color(theme.border).bg(card_ground(theme)).children(rows.into_iter().enumerate().map(|(i, row)| div().when(i > 0, |d| d.border_t_1().border_color(theme.border)).child(row)))
-}
-
-/// A card's ground: the muted shade thinned in the light appearance, the
-/// sidebar's in the dark.
-fn card_ground(theme: &gpui_component::Theme) -> Hsla {
-    if theme.mode.is_dark() { theme.sidebar } else { theme.muted.opacity(0.4) }
-}
-
-/// A row of a card: its name, under it a line only where the name does
-/// not say it all, and its control at the right. Every row is made here,
-/// never laid out by hand.
-fn line(title: SharedString, detail: Option<SharedString>, control: AnyElement, theme: &gpui_component::Theme) -> AnyElement {
-    h_flex()
-        .min_h(px(46.))
-        .px(px(14.))
-        .py(px(8.))
-        .gap(px(16.))
-        .items_center()
-        .child(v_flex().flex_1().min_w_0().gap(px(1.)).child(div().text_size(px(13.)).child(title)).children(detail.map(|d| div().text_size(px(11.5)).line_height(px(15.)).text_color(theme.muted_foreground).child(d))))
-        .child(div().flex_shrink_0().child(control))
-        .into_any_element()
-}
-
-/// A row whose name has a note beside it, on the name's own line, in room
-/// the row has in every state: the row is one height with the note or
-/// without it. A line that came under the name after a press grew the row
-/// and moved the card under it (`docs/design.md`, A press moves nothing).
-fn line_noted(title: SharedString, note: Option<AnyElement>, control: AnyElement, theme: &gpui_component::Theme) -> AnyElement {
-    h_flex()
-        .min_h(px(46.))
-        .px(px(14.))
-        .py(px(8.))
-        .gap(px(16.))
-        .items_center()
-        .child(
-            h_flex()
-                .flex_1()
-                .min_w_0()
-                .gap(px(10.))
-                .items_baseline()
-                .child(div().flex_shrink_0().text_size(px(13.)).child(title))
-                .children(note.map(|n| div().min_w_0().flex().text_size(px(11.5)).text_color(theme.muted_foreground).child(n))),
-        )
-        .child(div().flex_shrink_0().child(control))
-        .into_any_element()
-}
-
-/// Where a note a press left is in its time (`passing`): not drawn yet,
-/// drawn since an instant, or fading out since one. `New` again at each
-/// new saying.
-#[derive(Clone, Copy, Default)]
-pub(crate) enum Said {
-    #[default]
-    New,
-    Since(Instant),
-    Going(Instant),
-}
-
-/// A note a press left, fading in where it stands as it is first drawn,
-/// standing `NOTE_FOR`, then fading out over `NOTE_FADE` from the first
-/// frame after that; none once it has gone. A frame is asked for at each
-/// end, since nothing else moves then. The fade out is timed from the
-/// frame that starts it: the system wakes a timer of six seconds up to a
-/// tenth of its wait late, to gather wakeups, and a fade timed from the
-/// note's first drawing was cut to a frame or two.
-fn passing(id: &str, note: impl IntoElement, said: &Cell<Said>, cx: &mut Context<Shell>) -> Option<AnyElement> {
-    fn wake(wait: Duration, cx: &mut Context<Shell>) {
-        cx.spawn(async move |this, cx| {
-            cx.background_executor().timer(wait).await;
-            this.update(cx, |_, cx| cx.notify()).ok();
-        })
-        .detach();
-    }
-    let now = Instant::now();
-    let out = match said.get() {
-        Said::New => {
-            said.set(Said::Since(now));
-            wake(NOTE_FOR, cx);
-            false
-        }
-        Said::Since(t) if now.duration_since(t) < NOTE_FOR => false,
-        Said::Since(_) => {
-            said.set(Said::Going(now));
-            wake(NOTE_FADE, cx);
-            true
-        }
-        Said::Going(t) if now.duration_since(t) < NOTE_FADE => true,
-        Said::Going(_) => return None,
-    };
-    let key = ElementId::Name(format!("{id}-{}", if out { "out" } else { "in" }).into());
-    // It may shrink, so words cut to the room there is end in an ellipsis.
-    Some(div().min_w_0().child(note).with_animation(key, Animation::new(NOTE_FADE).with_easing(ease_out_quint()), move |d, t| d.opacity(if out { 1. - t } else { t })).into_any_element())
-}
-
 impl Shell {
     pub(crate) fn render_settings(&mut self, focus: FocusHandle, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let theme = cx.theme().clone();
         let lang_fade = self.lang_at.map(|at| crate::widgets::run(at, LANG_FADE)).filter(|(_, moving)| *moving).map(|(t, _)| t);
         let section = self.settings_section;
         let rows = match section {
-            "general" => self.general_rows(window, cx),
             "about" => self.about_rows(cx),
-            _ => self.appearance_rows(window, cx),
+            _ => self.general_rows(window, cx),
         };
-        let title = SECTIONS.iter().find(|(k, _, _)| *k == section).map(|(_, name, _)| t(name)).unwrap_or(t("Appearance"));
-        let language = (section == "appearance").then(|| self.language_pill(cx));
+        let title = SECTIONS.iter().find(|(k, _, _)| *k == section).map(|(_, name, _)| t(name)).unwrap_or(t("General"));
+        let language = (section == "general").then(|| self.language_pill(cx));
         let pick = Rc::new(|this: &mut Self, what: &'static str, id: SharedString, window: &mut Window, cx: &mut Context<Self>| this.settings_pick(what, id, window, cx));
         let close = Rc::new(|this: &mut Self, cx: &mut Context<Self>| {
             this.menus.close(cx);
@@ -330,22 +193,18 @@ impl Shell {
                             .flex_1()
                             .min_w_0()
                             .min_h_0()
-                            // The title, and at its right what the section offers. Where a
-                            // language's words leave no room for both, what is offered goes
-                            // under the title whole: it never meets the title, and never
-                            // leaves the page.
-                            .child(
-                                drag_region(h_flex().min_h(TOP_H).flex_wrap().flex_shrink_0().w_full().pl(PAGE_X).pr(PAGE_X + crate::csd::room(window, cx).1).items_center())
-                                    .child(page_in(format!("title-{section}"), h_flex().h(TOP_H).flex_shrink_0().text_size(px(15.)).font_weight(FontWeight::SEMIBOLD).child(title)))
-                                    .when_some(language, |d, l| d.child(div().flex_1().min_w(px(20.))).child(h_flex().h(px(40.)).flex_shrink_0().child(l))),
-                            )
+                            .child(drag_region(settings_panel::top(
+                                page_in(format!("title-{section}"), h_flex().h(TOP_H).flex_shrink_0().text_size(px(15.)).font_weight(FontWeight::SEMIBOLD).child(title)),
+                                language,
+                                crate::csd::room(window, cx).1,
+                            )))
                             // One pane: the settings have no gesture to route.
                             .child({
                                 v_flex()
                                     .relative()
                                     .flex_1()
                                     .min_h_0()
-                                    .child(v_flex().id("settings-body").flex_1().min_h_0().overflow_y_scroll().track_scroll(&self.settings_scroll).px(PAGE_X).pt(px(2.)).pb(px(24.)).child(page_in(format!("page-{section}"), v_flex().gap(px(18.)).children(rows))))
+                                    .child(v_flex().id("settings-body").flex_1().min_h_0().overflow_y_scroll().track_scroll(&self.settings_scroll).px(PAGE_X).pt(px(2.)).pb(FOOT).child(page_in(format!("page-{section}"), v_flex().gap(APART).children(rows))))
                                     .vertical_scrollbar(&self.settings_scroll)
                             }),
                     ),
@@ -362,7 +221,7 @@ impl Shell {
         let theme = cx.theme().clone();
         let current = self.settings_section;
         let waiting = self.update.found.is_some();
-        drag_region(v_flex().w(RAIL_W).h_full().flex_shrink_0().pt(TOP_H).px(px(10.)).gap(px(2.)).bg(if theme.mode.is_dark() { theme.sidebar } else { theme.muted.opacity(0.5) }).border_r_1().border_color(theme.border))
+        drag_region(v_flex().w(RAIL_W).h_full().flex_shrink_0().pt(TOP_H).px(px(10.)).gap(px(2.)).bg(rail_ground(&theme)).border_r_1().border_color(theme.border))
             .children(SECTIONS.iter().map(|(key, label, icon)| {
                 let active = *key == current;
                 let key: &'static str = key;
@@ -372,7 +231,7 @@ impl Shell {
                 h_flex()
                     .id(SharedString::from(format!("settings-nav-{key}")))
                     .relative()
-                    .h(px(30.))
+                    .h(RAIL_ROW)
                     .px(px(10.))
                     .gap(px(9.))
                     .items_center()
@@ -397,7 +256,8 @@ impl Shell {
             .into_any_element()
     }
 
-    fn appearance_rows(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
+    /// The theme and the accent.
+    fn appearance_group(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let theme = cx.theme().clone();
         let looks = div().w(px(CONTROL_W.into())).child(self.motion.segmented(
             "appearance",
@@ -418,7 +278,9 @@ impl Shell {
         ));
         let dark = theme.mode.is_dark();
         let chosen = crate::look::accent(&self.cfg.app.accent).key;
-        let swatches = h_flex().gap(px(10.)).children(crate::look::offered().map(|a| {
+        // The first and the last at the ends of the controls' room, as a
+        // choice of three has its own.
+        let swatches = h_flex().w(CONTROL_W).justify_between().children(crate::look::offered().map(|a| {
             let key = a.key;
             let color = Rgba::try_from(crate::look::accent_hex(key, dark)).map(Hsla::from).unwrap_or(theme.primary);
             div()
@@ -443,12 +305,12 @@ impl Shell {
                 }))
         }));
         let accent_name = t(crate::look::accent(&self.cfg.app.accent).name);
-        vec![group(
+        group(
+            Some(t("Appearance").into()),
             None,
-            None,
-            vec![line(t("Appearance").into(), None, looks.into_any_element(), &theme), line(t("Accent").into(), Some(accent_name.into()), swatches.into_any_element(), &theme)],
+            vec![line(t("Theme"), None, looks.into_any_element(), &theme), line(t("Accent"), Some(accent_name.into_any_element()), swatches.into_any_element(), &theme)],
             &theme,
-        )]
+        )
     }
 
     fn general_rows(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
@@ -463,7 +325,7 @@ impl Shell {
             .child(small_pill("picture-choose", "icons/image.svg", t("Choose…"), Press::Quiet, false, &theme).h(CONTROL_H).on_click(cx.listener(|this, _, _, cx| this.pick_picture(cx))))
             .when(self.person.you.picture.is_some(), |d| d.child(small_pill("picture-remove", "icons/trash.svg", t("Remove"), Press::Quiet, false, &theme).h(CONTROL_H).on_click(cx.listener(|this, _, _, cx| this.use_picture(None, cx)))));
         let field = self.name_field(window, cx);
-        let name = h_flex().w(CONTROL_W).h(CONTROL_H).px(px(9.)).rounded(px(7.)).bg(gpui_component::input::ground(&theme)).child(Input::new(&field).appearance(false).bordered(false).px_0().text_size(px(13.)));
+        let name = settings_panel::field(&theme).child(Input::new(&field).appearance(false).bordered(false).px_0().text_size(px(13.)));
         // What could not be kept is said beside its row's name, the reason
         // in the tooltip.
         let (mut picture_note, mut name_note) = (None, None);
@@ -474,9 +336,9 @@ impl Shell {
             };
             let why = SharedString::from(why.clone());
             let said = div().id("person-refused").min_w_0().truncate().managed_tooltip(move |window, cx| tip(why.clone(), window, cx)).child(words.to_string());
-            *note = passing("person-refused", said, &self.person.said, cx);
+            *note = passing("person-refused", said, &self.person.said, NOTE_FOR, cx);
         }
-        let you = vec![line_noted(t("Picture").into(), picture_note, picture.into_any_element(), &theme), line_noted(t("Name").into(), name_note, name.into_any_element(), &theme)];
+        let you = vec![line_noted(t("Picture"), picture_note, picture.into_any_element(), &theme), line_noted(t("Name"), name_note, name.into_any_element(), &theme)];
         let switch = self.motion.switch(
             "settings-sample",
             self.cfg.app.sample_switch,
@@ -487,7 +349,12 @@ impl Shell {
             }),
             cx,
         );
-        vec![group(Some(t("You").into()), None, you, &theme), group(Some(t("Sample").into()), None, vec![line(t("A switch").into(), Some(t("A line under a name only where the name does not say it all.").into()), switch, &theme)], &theme)]
+        let look = self.appearance_group(cx);
+        vec![
+            group(Some(t("You").into()), None, you, &theme),
+            look,
+            group(Some(t("App").into()), None, vec![line(t("A switch"), Some(t("A line under a name only where the name does not say it all.").into_any_element()), switch, &theme)], &theme),
+        ]
     }
 
     /// About, the same in every product: the title card, set as a film's
@@ -572,7 +439,7 @@ impl Shell {
         };
         let note = match note {
             Some(n) if u.installing => Some(n),
-            Some(n) => passing("update-note", n, &u.said, cx),
+            Some(n) => passing("update-note", n, &u.said, NOTE_FOR, cx),
             None => None,
         };
         let button = if u.installing {
@@ -599,7 +466,7 @@ impl Shell {
         );
         let mut rows = vec![group(None, None, vec![title.into_any_element()], &theme), pills.into_any_element()];
         if !update::from_store() {
-            rows.push(div().w_full().pt(px(12.)).child(group(None, None, vec![line_noted(t("Updates").into(), note, button, &theme), line(t("Check automatically").into(), None, check, &theme)], &theme)).into_any_element());
+            rows.push(div().w_full().pt(px(12.)).child(group(None, None, vec![line_noted(t("Updates"), note, button, &theme), line(t("Check automatically"), None, check, &theme)], &theme)).into_any_element());
         }
         rows
     }
@@ -614,26 +481,16 @@ impl Shell {
             Some((_, flag, letters)) => (*flag, letters.to_string(), true),
             None => ("icons/globe.svg", t("System").to_string(), false),
         };
+        let mark = if picture { img(icon).w(px(17.)).h(px(12.)).flex_shrink_0().into_any_element() } else { Icon::default().path(icon).with_size(px(14.)).text_color(theme.muted_foreground).into_any_element() };
         // One width for every language it can name: a pick from its list
         // changes its words and moves none of its edges.
-        h_flex()
+        settings_panel::pick(Some(mark), label, lit("set-language"), &theme)
             .id("language-pill")
             .w(LANG_W)
-            .justify_center()
-            .h(CONTROL_H)
-            .px(px(12.))
-            .gap(px(7.))
-            .items_center()
-            .rounded_full()
-            .border_1()
-            .border_color(theme.foreground.opacity(0.16))
-            .text_size(px(12.5))
             .cursor_pointer()
-            .bg(theme.foreground.opacity(0.06 * lit("set-language")))
             .child(hover_layer("set-language"))
             // A press on it is not a drag of the window's top.
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .relative()
             .child(crate::widgets::anchor(&self.anchors, "language-pill"))
             .on_click(cx.listener(move |this, ev: &ClickEvent, _, cx| {
                 let chosen = crate::i18n::chosen(&this.cfg.app.language);
@@ -645,9 +502,6 @@ impl Shell {
                 }
                 cx.notify();
             }))
-            .map(|d| if picture { d.child(img(icon).w(px(17.)).h(px(12.))) } else { d.child(Icon::default().path(icon).with_size(px(14.))) })
-            .child(label)
-            .child(Icon::default().path("icons/chevron-down.svg").with_size(px(12.)).text_color(theme.muted_foreground))
             .into_any_element()
     }
 
@@ -689,4 +543,13 @@ fn drag_region(el: Div) -> Div {
             window.start_window_move();
         }
     })
+}
+
+#[cfg(test)]
+mod tests {
+    /// The sections every product has are named, drawn and ordered as in the others.
+    #[test]
+    fn the_sections_are_the_studios() {
+        assert_eq!(settings_panel::amiss(super::SECTIONS), Vec::<String>::new());
+    }
 }

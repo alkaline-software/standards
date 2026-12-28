@@ -14,7 +14,7 @@ use gpui_component::{Icon, Sizable as _};
 use starter_core::you::{self, You};
 
 use crate::i18n::t;
-use crate::settings::Said;
+use settings_panel::Said;
 use crate::shell::{Shell, PICTURE};
 
 /// The person as the window draws them.

@@ -42,6 +42,7 @@ A step is committed and pushed on the product's branch once the whole of it is d
 | Notices in the app | done | done | done | done | done | done | done |
 | What anyone expects | done | done | done | done | done | done | done |
 | The README's picture | done | done | done | done | done | done | done |
+| The settings | done | | | done | done | done | done |
 
 `done` is moved to, `none` is not wanted there, and an empty one is still to do. What each asks for is under Products, by the same name.
 
@@ -78,6 +79,7 @@ Finished:
 - **No box in a box.** Done in every product (`docs/design.md`, Controls).
 - **What anyone expects.** A calendar file opened Toki and nothing happened, and the person asked on December 25, 2026 that every product be looked through for what a person takes for granted and does not find. All that was found missing that day is made in every product. A new product is looked through the same way before its first release.
 - **The README's picture.** Every README opens with the product's moving picture (`docs/design.md`, The README's picture), and `release-check.sh` holds a release to it.
+- **The settings.** One frame, one plan of sections and one word for one thing in every product (`docs/design.md`, The settings; `docs/components.md`, The settings, Moving a product to it).
 - **The cursors.** The studio's own, a crate apart from the icons (`docs/components.md`, The cursors; `docs/design.md`, Cursors). The person chose them for the products a document is written in: Sekai, Emaki and Onyx, which have them; the other four keep the system's.
 - **Export and print.** In the crates (`file-view`'s `docs/export.md`), with Sekai, Emaki and Onyx on it: `Host::export` says how what a note links to is found, and its faces.
 - **Marks on a PDF.** In the crates (`file-view`'s `docs/pdf.md`), with Sekai and Emaki on it, by Preview's own tools, with signatures kept once for every app (`docs/you.md`). Of Preview's own, only a signature by the camera is not there.

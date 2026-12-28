@@ -11792,6 +11792,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "settings-panel"
+version = "0.1.0"
+dependencies = [
+ "gpui",
+ "gpui-component",
+]
+
+[[package]]
 name = "sha1"
 version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -12169,6 +12177,7 @@ dependencies = [
  "rust-embed",
  "serde",
  "serde_json",
+ "settings-panel",
  "starter-core",
  "sys-locale",
  "velopack",

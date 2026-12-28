@@ -18,6 +18,8 @@ cursors = { path = "../cursors" }
 # The panel that asks for a file, the same crate in every product: here for
 # the person's picture.
 file-browser = { path = "../file-browser" }
+# What the settings are built from, the same crate in every product.
+settings-panel = { path = "../settings-panel" }
 anyhow.workspace = true
 serde.workspace = true
 serde_json.workspace = true

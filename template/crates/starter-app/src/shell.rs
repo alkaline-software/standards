@@ -27,7 +27,7 @@ use crate::avatar::Person;
 use crate::i18n::{count, t, tf};
 use crate::menu::{Entry, Menus};
 use crate::scroll::Scrollers;
-use crate::settings::Said;
+use settings_panel::Said;
 use crate::ui_state::{Rect, UiState};
 use crate::widgets::{choice_pill, hover_layer, lit, page_in, round_corners, small_pill, tip, Fig, Glide, Motion, Press, SLIDE};
 
@@ -197,7 +197,7 @@ impl Shell {
             pressed_row: None,
             bounds_saved: None,
             settings: None,
-            settings_section: crate::settings::section_named(ui.settings_section.as_deref().unwrap_or("appearance")),
+            settings_section: crate::settings::section_named(ui.settings_section.as_deref().unwrap_or("general")),
             settings_scroll: ScrollHandle::new(),
             lang_at: None,
             update: UpdateRow::default(),
