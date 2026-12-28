@@ -94,6 +94,7 @@ The template's files, each with one job; a product keeps the names, so a reader 
 
 Every product can be driven from a script, so a change is looked at by an agent without the person's hands. The template's `docs/probing.md` lists its variables:
 
+- **A probe makes no sound and opens no microphone or camera.** Whatever can be heard (words read aloud, a video, a chime) asks whether a script drives the run and is silent then (`file_view::sys::silent`), so it does not rest on anyone remembering. A sweep that pressed every tool read a report aloud at two in the night, beside the person asleep (December 29, 2026). A script that presses many tools is given the list of those it may press, never of those it may not.
 - A second copy runs with its own `<APP>_HOME`, never the copy the person is using.
 - Variables pick what the copy shows: an appearance, a language, a section of the settings (`<APP>_APPEARANCE`, `<APP>_LANG`, `<APP>_SETTINGS`), and a list of steps (`<APP>_GO`).
 - `<APP>_SHOT=<file>` writes a picture of the window once it is drawn, then quits. A process may take a picture of its own windows without Screen Recording access.

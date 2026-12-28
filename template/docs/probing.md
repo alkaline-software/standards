@@ -6,6 +6,7 @@ How to look at a state of the window from a script, without the person's hands.
 
 - Probe with a second copy, never the copy the person is using: `STARTER_HOME` at a scratch folder.
 - A run with `STARTER_GO` copies and pastes on a clipboard of its own (`GPUI_OWN_PASTEBOARD`, `vendor/gpui/UPSTREAM.md`), so cut, copy and paste are tried like any key and the person's clipboard is never written over.
+- A probe makes no sound and comes in front of nothing: `docs/structure.md` of the standards, Probing. Never a script that presses every tool.
 - Say what was checked and what was not. A synthetic click does not reach a click handler in a background window, so a picture of the state a click leads to does not show the click works.
 
 ## A copy
@@ -41,7 +42,7 @@ It prints, for the left column (the settings' rail, 190 wide, or the sidebar wit
 
 ## Two things in one place
 
-A debug build says on the standard error, once a place, what a picture hides until somebody happens on it (`gpui: clash`, `vendor/gpui/crates/gpui/src/clash.rs`): something drawn square past a round box's corner, with how far and which, a scroll bar whose column runs over letters or pictures, shown or not, and a plate that lit under the pointer on another that did, said once the pointer has rested there for a fifth of a second (a row and its button, a tab and its cross): the pointer is brought to the row first and then to what is on it. Every page, sheet, menu and card is opened once with content long enough to scroll, at the least width and an ordinary one, and the lines read:
+A debug build says on the standard error, once a place, what a picture hides until somebody happens on it (`gpui: clash`, `vendor/gpui/crates/gpui/src/clash.rs`): something drawn square past a round box's corner, with how far and which, a scroll bar whose column runs over letters or pictures, shown or not, and a plate that lit under the pointer on another that did, said once the pointer has rested there for a fifth of a second (a row and its button, a tab and its cross): the pointer is brought to the row first and then to what is on it. And what scrolls, down or sideways, and shows no bar, said once it has been drawn so for 0.4 seconds, with its place in the sources; one that has none on purpose says `.scrolls_bare()`. Every page, sheet, menu and card is opened once with content long enough to scroll, at the least width and an ordinary one, and the lines read:
 
 ```
 STARTER_HOME=<scratch>/home STARTER_SETTINGS=general STARTER_GO=x STARTER_SHOT=<file.png> ./target/debug/Starter 2>&1 | grep 'gpui: clash'
