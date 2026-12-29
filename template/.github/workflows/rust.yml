@@ -59,14 +59,14 @@ jobs:
           shared-key: rust-${{ matrix.os }}
 
       - name: Tests
-        run: cargo test -p starter-core --locked
+        run: cargo test -p starter-core --locked --no-fail-fast
         env:
           # Never let a CI run touch a real ~/.alkaline/starter.
           STARTER_HOME: ${{ runner.temp }}/starter-home
 
       # Every phrase in every language, every icon named is carried.
       - name: The app's tests
-        run: cargo test -p starter-app -p file-browser -p icons -p cursors --locked
+        run: cargo test -p starter-app -p file-browser -p icons -p cursors --locked --no-fail-fast
 
       - name: Build the app
         run: cargo build -p starter-app -p starter-core --locked

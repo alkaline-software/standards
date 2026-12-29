@@ -1,0 +1,2 @@
+# Text has LF on every system: tests read files of the repository as they stand.
+* text=auto eol=lf

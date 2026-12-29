@@ -17,3 +17,5 @@ date,version,part,kind,seen,cause,test
 2026-12-29,onyx 1.2.0,Reading,data,Turning the iPhone on its side switched Reading off for good,The turn to a wide window wrote the switch as off,looked at
 2026-12-29,sekai 0.3.0,find,layout,A found word in code or a link could not be read on the find's orange,The mark was painted under letters that kept their own ink,inline::a_found_word_is_in_the_ink_of_its_line
 2026-12-29,onyx 1.2.0,iPad keyboard,input,"⌘A, ⌘B and ⌘Z did nothing in an editor with a keyboard joined",secondary- was read as Control on iOS,pressed in the simulator
+2026-12-30,,file-core,data,A markdown file with a line such as 你好> closed the app,picture_line took off a first letter of one byte before it had asked whether the line begins with a tag; it is asked now,html::a_picture_line_is_read_as_it_is_written
+2026-12-30,,onyx-core links,system,Links did not follow a rename on Windows,"Paths put together had both slashes, and were compared as text; one slash now",core::renaming_an_asset_follows_every_link_to_it
