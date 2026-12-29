@@ -28,6 +28,7 @@ What the answers have been:
 - **Select All leaves the view where it is.** They asked for the words, and their eyes are still on the same line.
 - **A found word comes to the upper middle of the window,** with the words that follow it in sight, since those are read next.
 - **A name is changed where it stands.** The name is what they are looking at, so the caret goes there and nothing else moves.
+- **What looks like a field is one.** A search standing on a page is typed in right there, and what it finds drops from it. A press on it never brings up a card with another field in it. A card with a field is for a place that has none: a key pressed while a note or a conversation fills the window.
 - **An app opens on its landing page.** It is where a person arrives, and arriving comes before working: a drawing, a greeting, what they had lately, and time for a coffee. Nobody wants to be put to work the moment they open their eyes. The sidebar and the recent files are beside it, and take them back to their work in one press, when they choose to.
 - **A new file has its name and its place before its first word.** Every year a great many people write for hours in a document that was never saved and lose it. The question at the start is what protects them, and it is why Sekai asks for a name and a folder at ⌘N, and Onyx for a container and a vault before the first note. A draft kept somewhere by the app is a second net under that and never a reason to drop it.
 - **Return makes a new line where what is written runs to several.** A request to an agent is a few paragraphs, a list, a pasted error: a person breaks the line far more often than they send. So ⌘↩ sends in Emaki by default, and whoever writes one line at a time turns it round in Settings.
@@ -36,6 +37,13 @@ What the answers have been:
 - **A deck opens at its first slide.** It is opened to be shown, or looked through from the start.
 - **A text of words is a page,** a `.txt` as much as a markdown file: a column, a face to read, no line numbers.
 - **A clock reads as the Mac's does,** and a new app takes no key another app already uses.
+- **Whatever is opened or made is shown in the sidebar.** From a link, the search, a card or a key, its row is lit and in view, and a folder that is shut opens for it, since the first question after opening a thing is where it is. A thing just made opens a sidebar that is folded away, too: they want to see where it was put.
+- **A view that is a switch stays as it was set.** Reading on a phone, the source beside the page, all the tools out: turned on, it is there in every file and after every launch, until the person turns it off. The app never turns one off by itself, and closing the last tab is no answer to it.
+- **Opening a thing to read puts no caret in it.** A caret blinking in the middle of a page nobody has pressed yet spoils the page. It comes with their first press.
+- **Sending a message moves nothing for someone reading further up.** They stayed there on purpose. The button that says there are new messages takes them down when they want to go.
+- **Settings open at their first section.** Each visit is for something else. What leads to one section (the dot of an update, to About) opens it, and settings already open stay where they are.
+- **What was made can be heard, seen or read again as it was.** Words made from a voice keep the voice beside them, for as long as the words are kept.
+- **A language with variants is told by the text.** Colour or color, whichever the writer uses, says which English it is; where the text says neither, the Mac's region does.
 
 How it is worked by:
 
@@ -44,7 +52,7 @@ How it is worked by:
 3. Where people differ, the default is what most of them want most of the time, and the other is one press away.
 4. A fault a person reports is an expectation that was broken. Name the expectation, and look for every other place that breaks it.
 5. Where the answer is not plain, ask the person whose product it is.
-6. A rule that is already there was somebody's answer to the same question. Read it and its reason before proposing another, and propose one only with what has changed since. A decision is written down with its reason, in the person's own terms, so that whoever comes next has it: three of these were argued against on December 29, 2026 by someone who had read the rule and not the reason.
+6. A rule that is already there was somebody's answer to the same question. Read it and its reason before proposing another, and propose one only with what has changed since. A decision is written down with its reason, in the person's own terms, so that whoever comes next has it: three of these were argued against on December 29, 2026 by someone who had read the rule and not the reason. And a rule nobody can say who set, or why, is only a habit of the code: ask before defending the product with it.
 7. A choice the settings already offer both ways is only a question of the default, and the default is what most people do most of the time.
 
 ## Rules

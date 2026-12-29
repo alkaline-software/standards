@@ -197,7 +197,7 @@ impl Shell {
             pressed_row: None,
             bounds_saved: None,
             settings: None,
-            settings_section: crate::settings::section_named(ui.settings_section.as_deref().unwrap_or("general")),
+            settings_section: crate::settings::SECTIONS[0].0,
             settings_scroll: ScrollHandle::new(),
             lang_at: None,
             update: UpdateRow::default(),
@@ -221,7 +221,6 @@ impl Shell {
             ui.window = Some(Rect { x: f32::from(b.origin.x), y: f32::from(b.origin.y), w: f32::from(b.size.width), h: f32::from(b.size.height) });
         }
         ui.sidebar_open = Some(self.sidebar_open);
-        ui.settings_section = Some(self.settings_section.to_string());
         ui.save();
     }
 
@@ -657,7 +656,10 @@ impl Shell {
 
     // -- the settings and updates ------------------------------------------------
 
+    /// The settings, at the section asked for: the first when none is, since each visit is for something else, or the one showing while the window is open.
     pub fn open_settings(&mut self, section: Option<&'static str>, _window: &mut Window, cx: &mut Context<Self>) {
+        let open = self.settings.is_some_and(|h| cx.windows().iter().any(|w| w.window_id() == h.window_id()));
+        let section = section.or((!open).then_some(crate::settings::SECTIONS[0].0));
         if let Some(s) = section.filter(|s| *s != self.settings_section) {
             self.settings_section = s;
             self.settings_scroll.set_offset(point(px(0.), px(0.)));

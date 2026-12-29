@@ -30,8 +30,6 @@ pub struct Rect {
 pub struct UiState {
     pub window: Option<Rect>,
     pub sidebar_open: Option<bool>,
-    /// The settings' section last shown, where they open again.
-    pub settings_section: Option<String>,
     /// What the file browser remembers: its view, its columns, its places.
     pub browser: file_browser::Kept,
 }
@@ -116,14 +114,14 @@ fn write() {
 
 #[cfg(test)]
 mod tests {
-    use super::{file, finish, UiState};
+    use super::{file, finish, Rect, UiState};
 
     /// What is saved is what is read next, whatever the file has yet; once
     /// waited for, the file has the last of it. The same again is no write,
     /// and one that failed is written at the next save.
     #[test]
     fn what_is_remembered_is_written_away_from_the_window() {
-        let at = |n: u32| UiState { sidebar_open: Some(n % 2 == 0), settings_section: Some(n.to_string()), ..UiState::default() };
+        let at = |n: u32| UiState { sidebar_open: Some(n % 2 == 0), window: Some(Rect { x: n as f32, y: 0., w: 900., h: 600. }), ..UiState::default() };
         let dir = file().parent().unwrap().to_path_buf();
         let _ = std::fs::remove_dir_all(&dir);
         let on_disk = || starter_core::paths::read_as::<UiState>(&file());

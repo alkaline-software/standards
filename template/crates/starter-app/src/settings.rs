@@ -240,12 +240,11 @@ impl Shell {
                     .lights_or(light.clone(), active, theme.sidebar_accent.opacity(0.6), theme.sidebar_accent)
                     // A press on a section is not a drag of the window.
                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                    .on_click(cx.listener(move |this, _, window, cx| {
+                    .on_click(cx.listener(move |this, _, _, cx| {
                         if this.settings_section != key {
                             this.settings_section = key;
                             this.settings_scroll.set_offset(point(px(0.), px(0.)));
                             this.menus.close(cx);
-                            this.save_ui_now(window, cx);
                         }
                         cx.notify();
                     }))
@@ -521,13 +520,6 @@ impl Shell {
         self.menus.close(cx);
         cx.refresh_windows();
         cx.notify();
-    }
-
-    fn save_ui_now(&self, _window: &mut Window, cx: &mut Context<Self>) {
-        let mut ui = crate::ui_state::UiState::load();
-        ui.settings_section = Some(self.settings_section.to_string());
-        ui.save();
-        let _ = cx;
     }
 }
 
