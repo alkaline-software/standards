@@ -12,11 +12,11 @@ Everything below serves one aim. A person opens a page, presses a button, scroll
 
 It is a standard of judgment, with no number to check it by, so it is kept by asking. Of whatever opens, answers a press or follows a gesture, ask:
 
-- **What did they come to do?** The thing they came for is in front of them at once, at a size they can read, with nothing to set first.
+- **What did they come to do?** The thing they came for is in front of them at once, at a size they can read. Nothing is asked first but what keeps their work safe.
 - **How is this kind of thing used?** Two things drawn by the same code can be used in different ways, and each gets the behavior its use asks for. One rule for both is a saving for the code and a cost to the person.
 - **What will they want the next time?** What was done for a moment (a zoom, a find, a selection) ends with that moment. What says how they like to work (a language, an accent, a list or a grid) is kept. Ask it of every value before it is saved.
 - **What does their hand already know?** The system and the apps they use every day have taught them what a key, a gesture and a press do. The product does the same, and leaves it only for something people find better without being told.
-- **What stands in their way?** A step, a question, a setting, a movement of the page they did not ask for, a thing they have to undo. Each is taken out, or has a reason that serves them.
+- **What stands in their way?** A step, a question, a setting, a movement of the page they did not ask for, a thing they have to undo. Each is taken out, or has a reason that serves them. Find that reason before calling a step an obstacle: some are there because of what people lost without them.
 - **Would it have to be explained?** Then it is drawn again until it need not be.
 
 What the answers have been:
@@ -28,14 +28,24 @@ What the answers have been:
 - **Select All leaves the view where it is.** They asked for the words, and their eyes are still on the same line.
 - **A found word comes to the upper middle of the window,** with the words that follow it in sight, since those are read next.
 - **A name is changed where it stands.** The name is what they are looking at, so the caret goes there and nothing else moves.
+- **An app opens on its landing page.** It is where a person arrives, and arriving comes before working: a drawing, a greeting, what they had lately, and time for a coffee. Nobody wants to be put to work the moment they open their eyes. The sidebar and the recent files are beside it, and take them back to their work in one press, when they choose to.
+- **A new file has its name and its place before its first word.** Every year a great many people write for hours in a document that was never saved and lose it. The question at the start is what protects them, and it is why Sekai asks for a name and a folder at ⌘N, and Onyx for a container and a vault before the first note. A draft kept somewhere by the app is a second net under that and never a reason to drop it.
+- **Return makes a new line where what is written runs to several.** A request to an agent is a few paragraphs, a list, a pasted error: a person breaks the line far more often than they send. So ⌘↩ sends in Emaki by default, and whoever writes one line at a time turns it round in Settings.
+- **A choice made for one piece of work ends with it.** A permission mode picked for one session is that session's. The next begins as the settings say, which is the agent's own automatic mode.
+- **A table is not proofread unasked.** Names, towns and codes are most of what is in one. A table inside a document is part of its words and is read with them.
+- **A deck opens at its first slide.** It is opened to be shown, or looked through from the start.
+- **A text of words is a page,** a `.txt` as much as a markdown file: a column, a face to read, no line numbers.
+- **A clock reads as the Mac's does,** and a new app takes no key another app already uses.
 
 How it is worked by:
 
-1. Before building, write the expectation in one sentence: "Someone who opens a table expects…". If the sentence is hard to write, the use is not understood yet: look at how the best-known apps answer it, and why.
+1. Before building, write the expectation in one sentence: "Someone who opens a table expects…". If the sentence is hard to write, the use is not understood yet: look at how the best-known apps answer it, and why. What another app does is evidence of what its people do there, and the answer comes from what ours do here: chat apps send on Return because people write them one line at a time.
 2. Try the result as that person: with the files they have, large and ordinary, in the order they would do things, from opening to closing and opening again.
 3. Where people differ, the default is what most of them want most of the time, and the other is one press away.
 4. A fault a person reports is an expectation that was broken. Name the expectation, and look for every other place that breaks it.
 5. Where the answer is not plain, ask the person whose product it is.
+6. A rule that is already there was somebody's answer to the same question. Read it and its reason before proposing another, and propose one only with what has changed since. A decision is written down with its reason, in the person's own terms, so that whoever comes next has it: three of these were argued against on December 29, 2026 by someone who had read the rule and not the reason.
+7. A choice the settings already offer both ways is only a question of the default, and the default is what most people do most of the time.
 
 ## Rules
 
