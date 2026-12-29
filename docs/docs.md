@@ -34,6 +34,14 @@ What the first three say in a line each is whole in `docs/principles.md`: the on
 - No section on probing. How the window is driven from a script is one file for the product, `docs/probing.md`, since the variables and steps are one set the whole window answers to; a part's doc points to it where a state of the part is to be looked at (Checking in `docs/design.md`, a language in the window's doc).
 - A change that crosses two parts reads both docs and writes in the one whose code changed.
 
+## The README
+
+A short introduction for a person who finds the repository: the moving picture (`docs/design.md`), what the app does, where to get it. Before the license it has `## Acknowledgments`, and `release-check.sh` stops where it has none.
+
+- **Every project the product owes something to is thanked by name, with a link and its makers**: one whose code runs in it and does a job a person would notice, one copied and changed, one whose way of doing a thing was followed though none of its code is here (Rectangle in Mado), one that gave its icons, its fonts or its data. A line for each job, in the words of what a person sees. The hundreds of small crates under them are in the notices.
+- **A copy says that it is one.** Where the product carries its own changed copy, the README says so, and `docs/attribution.md` says where it is and what has gone its own way.
+- **A project taken up is added in the same piece of work**, to the README and to `docs/attribution.md`, and one let go is taken out; then `Rscript scripts/licenses.R`.
+
 ## The changelog
 
 `## vX.Y.Z` a release, newest first, written for the person installing the app: what changed for them, not which files moved. A numbered list, a topic in bold and then one sentence, small fixes gathered under **Fixes**, ten items at most. The release job uses the section as the release's notes and refuses a tag without one.
