@@ -8,6 +8,7 @@ It is a template, not a dependency. A new product is made from `template/` by `s
 
 ## Rules
 
+- **The person first** is the first of the standards, and the others serve it: a rule that gives people something they did not expect is mended. (`docs/design.md`, The person first)
 - **It stands alone.** Nothing here names or points to another repository, product or folder outside this one. A rule says what is so and why in general terms; a pattern that needs code has it in `template/`. A product's history (its versions, its names) does not appear.
 - **The documents and the template agree.** A helper, a file or a variable a document names exists in `template/` under that name. A change to one is a change to both.
 - **A published font or grammar pack is never replaced.** Every copy of every product out there takes only the bytes it was built with. (`docs/fonts.md`, `docs/grammars.md`)
@@ -24,12 +25,13 @@ It is a template, not a dependency. A new product is made from `template/` by `s
 | The grammars that color code, and editing it: taking the languages from Helix, building the packs and their release, where a new line starts, the pairs, comments, format on save, the formatters' programs and their entries, moving a product to them | `docs/grammars.md` |
 | The person's name and picture, kept once for every app (`~/.alkaline/you/`), moving a product to them | `docs/you.md` |
 | A part that is one crate in every product (the icons, the cursors, the file browser, what shows a file and lets it be written in), what a product says to it, moving a product to it, keeping the copies the same | `docs/components.md` |
-| What the products share and have not all moved to yet: the fonts, the grammars and editing, the person, motion with no blink, where a line breaks, the file browser, the icons, the cursors, showing files | `TODO.md` |
+| What the products share and which has it, and what waits for a person's hand | `TODO.md`, whose rows are `records/todo.csv` |
+| What is kept over time: the measures of the shared parts, the faults mended, what each product has; how a record is made, read and added to | `docs/docs.md` (Records), `scripts/records.R` |
 | How a product is put together: Rust and GPUI, the two crates, the vendored toolkit, the repository's folders, the files of the app crate, probing | `docs/structure.md` |
 | macOS, Windows and Linux on Intel and ARM: what each needs, what is gated, the installers, checking off a Mac | `docs/platforms.md` |
 | An iPhone and an iPad, only for a product the person has said goes to the App Store for them (a decision made once, at any point in the product's life, and kept from then on; otherwise not read): what a product adds to the template, the developer account and App Store Connect, a simulator and a device, what differs under a finger, checking there, the App Store's release and review, the 200 MB limit | `docs/ios.md` |
 | How a product keeps its words: `AGENTS.md`, a part's doc, the changelog, how a doc is written | `docs/docs.md` |
-| Making a product faster or lighter: the three aims of a pass, how one is done, the log that makes passes incremental | `docs/optimize.md` |
+| Making a product faster or lighter: the three aims of a pass, how one is done, the record that makes passes incremental | `docs/optimize.md` |
 | How a product is built and released: the dev build, the version, the checks, the tag, CI, signing and notarizing, trying the installers in VMs, the stores, the update inside the app, cleaning up | `docs/workflow.md`, then `template/docs/release.md` |
 | The template's code | `template/AGENTS.md` |
 
@@ -44,9 +46,10 @@ A standard a product learned that any product would hit (a palette rule, a motio
 1. The fix, in the product at hand.
 2. The rule and its reason here, in the document it belongs to, in general terms.
 3. The code in `template/` where it is code, with a test that fails without it where one can be written: a fault a test catches is not met by a person again.
-4. A line in `TODO.md` for the products that have not moved, naming the document's steps, and a row in its table.
+4. A row in `records/todo.csv` for each product that has not moved, its note naming the document's steps.
+5. A row in `records/faults.csv`, here for a shared part and in the product for its own: what was seen, its cause, the test that holds it.
 
-`TODO.md` is only the list of what is left, and goes when it is done. A session that moves a product to a thing writes `done` in the product's column there before it ends, and reads that column before it begins, so nothing is done twice. Nothing is known from it alone: a rule, a reason or a way to do a thing is in a document.
+The record only says what is left. A session that moves a product to a thing asks for the product's rows before it begins and writes `done` in its own before it ends, so nothing is done twice. Nothing is known from it alone: a rule, a reason or a way to do a thing is in a document.
 
 The other products' code is changed only when the person asks for that product. Where the fault may be in them too, the reply says so.
 

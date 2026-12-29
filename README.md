@@ -11,9 +11,10 @@ The standards the studio's products are built to: ten documents under `docs/`, `
 | [`docs/docs.md`](docs/docs.md) | how a product keeps its words: `AGENTS.md`, a doc a part, the changelog, how a doc is written |
 | [`docs/fonts.md`](docs/fonts.md) | the faces: where each is kept, the packs products fetch them in, adding one, moving a product to them |
 | [`docs/grammars.md`](docs/grammars.md) | the grammars that color code: the languages taken from Helix, their licenses, the packs products fetch them in, building and publishing them, moving a product to them; and editing code in every one of them: where a new line starts, the pairs an open closes, comments, format on save, and the formatters' programs a product fetches |
-| [`TODO.md`](TODO.md) | what the products share and have not all moved to yet |
+| [`TODO.md`](TODO.md) | what the products share and which of them has it, a row each in [`records/todo.csv`](records/todo.csv) |
+| [`records/`](records) | what is kept over time, a row a thing: the measures of the shared parts, the faults mended, what each product has |
 | [`docs/you.md`](docs/you.md) | the person's name and picture, kept once in `~/.alkaline/you/` for every app, and moving a product to them |
-| [`docs/optimize.md`](docs/optimize.md) | how a product is kept fast and light: the three aims of a pass (the best speed, the least use, nothing lost), how one is done, the rules passes left, and the log each product keeps so the next pass covers only what is new |
+| [`docs/optimize.md`](docs/optimize.md) | how a product is kept fast and light: the three aims of a pass (the best speed, the least use, nothing lost), how one is done, the rules passes left, and the record each product keeps so the next pass covers only what is new |
 | [`docs/workflow.md`](docs/workflow.md) | how a product is built and released: the dev build, the version, the checks before a tag, CI, signing and notarizing, trying the installers in VMs, the stores, the update inside the app, cleaning up, and what went wrong before |
 | [`assets/fonts/`](assets/fonts) | the eighteen faces, each with its license, and `fonts.json`, the manifest |
 | [`assets/grammars/`](assets/grammars) | the languages, each with its queries and licenses, and `grammars.json`, the manifest with each grammar's repository and commit |

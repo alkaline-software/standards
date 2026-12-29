@@ -1290,6 +1290,12 @@ mod tests {
     }
 }
 
+/// What is told where a card has nothing left to hang from (`gpui::Hung`): the view it is of, to put it away.
+pub fn told<V: 'static>(cx: &Context<V>, does: impl Fn(&mut V, &mut Window, &mut Context<V>) + 'static) -> impl Fn(&mut Window, &mut App) + 'static {
+    let this = cx.weak_entity();
+    move |window, cx| drop(this.update(cx, |this, cx| does(this, window, cx)))
+}
+
 /// The layer over the whole window under a sheet's, a menu's or a list's
 /// card: a press anywhere off the card, either button, puts it away and
 /// goes no further, so nothing under it is pressed. It takes no hover:
@@ -1317,7 +1323,9 @@ pub type Anchors = Rc<RefCell<HashMap<&'static str, Bounds<Pixels>>>>;
 /// Laid in a control, keeps its bounds in `anchors` under `id` as it is drawn.
 pub fn anchor(anchors: &Anchors, id: &'static str) -> AnyElement {
     let anchors = anchors.clone();
-    canvas(move |b, _, _| { anchors.borrow_mut().insert(id, b); }, |_, _, _, _| ()).absolute().top_0().left_0().size_full().into_any_element()
+    let kept = canvas(move |b, _, _| { anchors.borrow_mut().insert(id, b); }, |_, _, _, _| ()).absolute().top_0().left_0().size_full();
+    // What drops from it goes where it goes (`gpui::Hung`).
+    div().absolute().top_0().left_0().size_full().child(kept).child(gpui::mark(id)).into_any_element()
 }
 
 /// Where a drawing is in its answer to the pointer: how far it is drawn to

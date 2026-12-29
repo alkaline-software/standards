@@ -42,6 +42,22 @@ A short introduction for a person who finds the repository: the moving picture (
 - **A copy says that it is one.** Where the product carries its own changed copy, the README says so, and `docs/attribution.md` says where it is and what has gone its own way.
 - **A project taken up is added in the same piece of work**, to the README and to `docs/attribution.md`, and one let go is taken out; then `Rscript scripts/licenses.R`.
 
+## Records
+
+What goes on being added to is a table: a CSV in `records/`, at the repository's root, a row a thing. A document says what is so now; a record says what was found, when, and how much. In prose the two grew together: seven products' `docs/optimize.md` came to 288 KB on December 29, 2026, six sevenths of it their logs, read whole before each pass.
+
+| Record | A row is | Its document |
+|---|---|---|
+| `records/optimize.csv` | one thing a pass timed, looked at, or left | `docs/optimize.md` |
+| `records/faults.csv` | one fault that was mended: what was seen, its cause, the test that holds it | the part's doc, where a rule came of it |
+| `records/todo.csv`, in this repository | one thing the studio shares, in one product | `TODO.md` |
+
+- **`Rscript scripts/records.R` reads and writes them**, the same script in every repository. It says the last pass and what is left, finds the rows with a word, adds a row, draws a measure over time, and `--check`, which `release-check.sh` runs, holds each file to its columns. A file is not read whole and not written by hand.
+- **A row is one thing, and each cell one fact.** A number stands alone in its column with its unit beside it; a range is its middle, and the note has its ends. A thing measured in three places is three rows.
+- **A note is a sentence.** What a row teaches, so that it is not done wrong again, is a rule in the document, with its reason. A row has at most 400 letters a cell.
+- **What the shared parts cost is recorded once, here**, in this repository's `records/`. A product records what is its own.
+- **A thing that is added to again and again and has the same parts each time is a record** from its first day. What is read by a person from top to bottom stays a document: the changelog, a design, a rule, a license's words.
+
 ## The changelog
 
 `## vX.Y.Z` a release, newest first, written for the person installing the app: what changed for them, not which files moved. A numbered list, a topic in bold and then one sentence, small fixes gathered under **Fixes**, ten items at most. The release job uses the section as the release's notes and refuses a tag without one.

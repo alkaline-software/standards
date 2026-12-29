@@ -1,12 +1,12 @@
 # Optimization
 
-How a product is kept fast and light: what a pass of optimization aims at, how one is done, the rules passes have left, and the log each product keeps so the next pass starts where the last one stopped. The frame rules (the window's clock, kept views, nothing slow while a frame is built) are in `docs/design.md`, Frames; measuring from a script is in `docs/structure.md`, Probing.
+How a product is kept fast and light: what a pass of optimization aims at, how one is done, the rules passes have left, and the record each product keeps so the next pass starts where the last one stopped. The frame rules (the window's clock, kept views, nothing slow while a frame is built) are in `docs/design.md`, Frames; measuring from a script is in `docs/structure.md`, Probing.
 
 ## Rules
 
 - **A pass has three aims:** the best speed; the least use of the computer (CPU, memory, power, wakeups, disk, network, processes); and nothing the product does lost. The third is never traded for the other two. A change that saves time and changes what a person sees or can do is not made, and every pass ends by checking that it was not.
-- **Measured before and after.** A stopwatch in a copy or a throwaway test, taken out when done, timing the real call the same way both times. The first guess is often wrong: a change that looked right saved nothing until it was timed. A measure is looked at while it runs, or its last picture is: a wheel turned the wrong way timed a page that never moved. The numbers go in the log.
-- **Incremental, by a log.** Each product keeps `docs/optimize.md` with a log of its passes, each entry naming the commit it covers to. A pass reads the last entry and looks only at what changed since that commit, plus anything an entry left for later. A product with no log, or an empty one, gets a pass over everything. A pass that is not logged is lost to the next one, which then does it again.
+- **Measured before and after.** A stopwatch in a copy or a throwaway test, taken out when done, timing the real call the same way both times. The first guess is often wrong: a change that looked right saved nothing until it was timed. Two builds are run turn about, two or three times each, and on a busy computer their ratio is what to read. `ps` counts hundredths of a second, so 0.05% of a core over twenty seconds is one of them. A measure is looked at while it runs, or its last picture is: a wheel turned the wrong way timed a page that never moved. The numbers go in the record.
+- **Incremental, by a record.** Each product keeps `records/optimize.csv`, whose rows name the commit a pass covered to. A pass asks it for the last one (`Rscript scripts/records.R optimize`) and looks only at what changed since that commit, plus what is `left`. A product with no record, or an empty one, gets a pass over everything. A pass that is not recorded is lost to the next one, which then does it again.
 - **A row's call runs once a row a frame.** What a list's row asks for while it is drawn is asked, in a list of 300 rows at 120 frames a second, 36,000 times a second. A lookup that costs two microseconds is then most of a frame. Count what a row asks, not only what the view asks once.
 - **A lookup made at every frame is answered from memory.** A small file the window reads per row or per frame (a list of saved things, a record of what another machine said) is held in memory. The process's own writes go into the memory as they go to the disk, so nothing it writes is ever shown stale. The disk is looked at no more than every half second, for another process's write, so nothing waits long on that either. A read hands out a shared list (an `Arc`) and copies nothing; a lookup by id copies the one item, never the list.
 - **A view that keeps one layout is asked for one width a frame.** A box given a width wider than its room and a percentage to cut it (`max_w_full`) has what is in it laid out twice, at the width asked and again at the width cut to; a view that keeps its last layout then loses it at every frame, and lays its whole content out twice at every blink of a caret. It shows only with a long document, and idle. The width is figured within the room where it is figured, and the percentage stays only as a guard. Count the widths a measure is asked for in a frame, not only how long it takes.
@@ -23,7 +23,7 @@ How a product is kept fast and light: what a pass of optimization aims at, how o
 - **An optimization that quiets a window is followed by a look at everything in it.** What drew too much had also been drawing what others forgot to ask for (`docs/design.md`, Frames, What changes says so).
 - **A folder shown is followed.** Where the system says what is written in it, neither git nor the disk is asked while nothing is; what the question itself writes is passed over, or each asks for the next. Emaki's files panel started some fifteen processes every two seconds beside a repository nobody touched (`watcher::Follow` in its core).
 - **What goes with something that grows is read again only where it changed.** A file beside it is kept by its size and time, a table's rows by where they are, and a write touches what differs. A long session had all its side files read, and its thousands of rows in the search index put back, at each line added.
-- **A question to the system is timed as it is met,** once in a turn of the run loop. Asked again at once, AppKit answers from what it keeps for the turn: which of a Mac's two hundred processes are apps (`NSRunningApplication.activationPolicy`) read 0.15 ms that way in Tabflip's log and cost 8 ms at each press. Off the main thread, with whatever else a press asks.
+- **A question to the system is timed as it is met,** once in a turn of the run loop. Asked again at once, AppKit answers from what it keeps for the turn: which of a Mac's two hundred processes are apps (`NSRunningApplication.activationPolicy`) read 0.15 ms that way in Tabflip's record and cost 8 ms at each press. Off the main thread, with whatever else a press asks.
 - **What the person's finger waits for runs at the person's priority.** gpui's `Priority::High` for the task, and `pthread_set_qos_class_self_np` in a thread of one's own, which starts at the default one, behind every build on the Mac.
 - **What is moved off the main thread arrives late,** and what stood there at once is gone meanwhile: a list remembered from the last look has no row for what was opened since, and an answer may come to a page the person has left. Each is tried by a script, in that order.
 - **What is said of a choice is worked out when the choice is another.** A count of the words chosen, a sum of cells, a language at the caret stands in a bar that every frame draws. Each is kept with what it was worked out from; one that takes longer than a frame can spare waits until the choice stands still, or a drag works it out at every move. With all of a 300-page document chosen, the count alone was 7 ms of each frame.
@@ -34,29 +34,42 @@ How a product is kept fast and light: what a pass of optimization aims at, how o
 - **A loop off the main thread costs on both ends.** A watch that polls another machine or a folder is timed by what one turn costs there and here, and how often it turns. A clock or a check that runs only while its section shows stops when it is hidden.
 - **What can be read again is written now and then, and news of one is a look at each in memory.** A count kept of a growing file is held in memory and written with the others every half minute; a launch reads on from where the last writing ended. An index told of every session at each row compares sizes and times it holds. Asked of the disk or the database, that question took longer than the row.
 - **What is freed is not given back.** The allocator of macOS keeps a large block's written pages for as long as the app runs. What needs megabytes for a moment takes pages from the system and returns them, or works in parts.
+- **What replaces a reader is held to it.** A faster way to read or build a thing is easily another way: what the code gives before and after is compared, byte for byte or pixel for pixel, over many real things and many put together at random.
+- **A frame costs what it lays out.** Many small parts (a year's days, a heat map's cells) are painted on one canvas, and what is out of sight is a box of its size.
+- **What the system answers is kept until it says the answer changed.** Asked at every frame it is a system call a frame, and asked by a clock it is late as well.
+- **A piece copied out of a file holds the piece.** One page of a PDF, copied, held the whole 30 MB file.
+- **What is kept ready to paint has a bound,** by its weight and not only by how many: 80,000 pieces of one chart were over a gigabyte.
+- **Pictures are decoded two at a time.** The allocator keeps what is freed, so a folder's photographs decoded at once hold that much for as long as the app runs.
+- **A simulator says nothing of a device's waits:** for the screen's next buffer, for a file that is in iCloud and here by its name alone, for a clock that wakes the processor. Those are timed on one.
 - **Many files in a row are written in order and flushed once.** Each is told to be down before its name (`F_BARRIERFSYNC`), and the last is flushed for all.
 - **A window behind others is drawn once.** A probe out of the person's way measures its first frame unless the script draws. A picture or a memory figure from it says nothing of what comes after.
 
 ## A pass
 
-1. Read the product's log: the last entry's commit, and what it left for later. With no log, the pass covers everything.
+1. Ask the product's record for the last pass's commit and what is left: `Rscript scripts/records.R optimize`. With no record, the pass covers everything.
 2. List what is new since that commit (`git log`, `git diff`): the files, and the parts of the window they draw.
 3. Find the hot paths in it. What `render` and each row call: a disk read, a system call, a lock, a copy of a list, a parse. Clocks and timers: does anything wake while nothing moves. The main thread: does it wait. Loops off it: how often they turn, and what each turn costs. What grows with use: memory, a list drawn whole, files kept.
-4. Time each suspect as it is now.
+4. Time each suspect as it is now, the way the record has it timed where it was before (`Rscript scripts/records.R optimize <part>`).
 5. Fix the cause, in the place every caller goes through, not in each caller.
 6. Time it again, the same way.
 7. Check that nothing is lost: the tests, and a probe copy of each part changed, in each state it has.
-8. Write the log entry.
+8. Write the rows, and what was learned as a rule.
 
-## The log
+## The record
 
-Newest first, in the product's `docs/optimize.md` under `## Log`. An entry is:
+`records/optimize.csv` in the product, a row a thing (`docs/docs.md`, Records):
 
-- the version and the date;
-- the commits it covers, as `<last entry's commit or tag>..` the commit that adds the entry;
-- what was looked at, by file and by part of the window;
-- what was found and done, with the numbers before and after in a table;
-- what was looked at and left as it is, with why, so the next pass does not look again;
-- what was left for later, or "nothing".
+| Column | What it holds |
+|---|---|
+| `date`, `version` | the day of the pass and the version it was made in |
+| `commit` | the last commit the pass looked at: the next one starts there |
+| `part` | the part of the product, by one or two words that stay the same from pass to pass (`transcript`, `sidebar`, `launch`, `rest`) |
+| `item` | what was timed or looked at, said so that the next pass times the same |
+| `unit`, `before`, `after` | the measure; a thing timed once has its number in `after` |
+| `status` | `done` (changed), `checked` (looked at, and well as it is), `left` (for a later pass) |
+| `note` | how it was timed, on what, or why it was left: a sentence |
 
-A product that had passes before it kept a log starts it with one entry, "Before the log", naming the version those passes covered to; the first logged pass starts there.
+- A pass that found nothing has a row all the same, `checked`, or the next one starts too far back.
+- What is `left` is one row until it is done. The pass that does it takes that row up (`--take`), and adds none beside it.
+- What a pass found out about how to make things fast is a rule above, in the document of the product it concerns or in this one.
+- The engine, the toolkit and the shared crates are timed once, and their rows are in this repository's record, `version` naming the product they were timed in (`sekai 0.2.2`) and `commit` that product's. A product's pass that covers them says so in a row of its own.

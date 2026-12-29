@@ -1,0 +1,9 @@
+date,version,part,kind,seen,cause,test
+2026-12-28,sekai 0.2.2,fonts,language,Fonts with a Chinese name were listed by their English one,An app given a language of its own is told of that one alone by preferredLanguages; the system's list is in the global domain,font_list::a_style_is_read_as_its_family_is
+2026-12-29,sekai 0.2.2,probe,sound,A probe pressed Read Aloud at night and woke the person,"A sweep pressed every tool, and a scripted run made sounds",sys::silent in every scripted run; no test
+2026-12-29,emaki 0.8.4,sessions,data,The display slept while a subagent worked,"A finished notice of a subagent that was told to go on came again after it had begun anew, and was taken for its end",
+2026-12-29,onyx 1.1.1,editor,input,Command-Backspace in a table's cell with several lines erased the lines over it too,Only the drawing knew of a <br>; every key by the line went by the text's line,live::rows::a_cells_lines_are_lines
+2026-12-29,sekai 0.2.2,editor,data,The words of a note were counted one short at each <br>,The tag was read as letters between two words,pane::zoom::a_break_parts_two_words
+2026-12-29,sekai 0.2.2,menus,layout,A menu stood where its button had been once the window was made wider or narrower,A card kept the bounds its control had as it opened,gpui elements::tether
+2026-12-29,toki 2.0.1,calendar,layout,A month's name was cut at the head of a narrow window,The parts' real edges came to a few points more than the room was reckoned with,"looked at: 1100 by 560, week"
+2026-12-29,onyx 1.1.1,iPhone front page,data,The page chosen last was not the one shown after a relaunch,"A vault opening made the page anew, its chosen tab with it","looked at in the simulator, KEEP=1"

@@ -32,5 +32,6 @@ crates/file-core/          what a file is, read and written, with no window; onl
 crates/file-view/          a file shown and written in, with its documents (docs/) and the least window that has one (examples/one_file.rs)
 vendor/                    the toolkit, gpui and the blocks crate, each with an UPSTREAM.md
 scripts/                   the dev build, the icon, the README's picture (make-readme-gif.sh, readme/), the release, the checks on a press, a corner, a motion, a line written in and the languages (press-diff.R, corners.R, film.R, caret.R, languages.R), the notices of all that is linked in (licenses.R, the usual texts in licenses/)
-docs/                      principles.md (the rules whole), layout.md, running.md, release.md, probing.md, optimize.md (the optimization passes and their log)
+docs/                      principles.md (the rules whole), layout.md, running.md, release.md, probing.md, optimize.md (how a pass is done, and its rules)
+records/                   what is kept over time, a row a thing: optimize.csv, and faults.csv from the first fault; read and written with scripts/records.R
 ```

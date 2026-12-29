@@ -6,6 +6,37 @@ This is the template a new product's `docs/design.md` is written from: the produ
 
 The products are Rust and GPUI (Zed's toolkit) with the vendored `gpui-component`. The names in brackets are the helpers in `template/crates/starter-app/src/` that draw each pattern (`choice_pill`, `Motion::segmented`, `Motion::amount`), working in the template's window; a new product made from the template has them. A product on another stack draws the same thing by the same rule and names its own helpers.
 
+## The person first
+
+Everything below serves one aim. A person opens a page, presses a button, scrolls, closes a window, and each time they expect something. The product does what they expect. This is the first question of every design, ahead of how a thing looks and of what is easy to build, and where a rule of this document gives people something they did not expect, the rule is mended.
+
+It is a standard of judgment, with no number to check it by, so it is kept by asking. Of whatever opens, answers a press or follows a gesture, ask:
+
+- **What did they come to do?** The thing they came for is in front of them at once, at a size they can read, with nothing to set first.
+- **How is this kind of thing used?** Two things drawn by the same code can be used in different ways, and each gets the behavior its use asks for. One rule for both is a saving for the code and a cost to the person.
+- **What will they want the next time?** What was done for a moment (a zoom, a find, a selection) ends with that moment. What says how they like to work (a language, an accent, a list or a grid) is kept. Ask it of every value before it is saved.
+- **What does their hand already know?** The system and the apps they use every day have taught them what a key, a gesture and a press do. The product does the same, and leaves it only for something people find better without being told.
+- **What stands in their way?** A step, a question, a setting, a movement of the page they did not ask for, a thing they have to undo. Each is taken out, or has a reason that serves them.
+- **Would it have to be explained?** Then it is drawn again until it need not be.
+
+What the answers have been:
+
+- **A document opens at a comfortable width.** Pages run downward and are read line by line, so the width decides how easy they are to read, and the height is left to scrolling.
+- **A table opens at 100%, whatever its size.** Tables are often larger than any window, and nobody expects to see one whole. What they expect is that the words and the cells are the same comfortable size in every table they open. They scroll to the rest themselves.
+- **No zoom is remembered.** Someone brings a table to 300% to show it to a colleague, and closes it. The next time they open it they want to read it, at its usual size.
+- **One gesture turns one page of a deck,** however far the fingers went. A turn is a yes or a no; only a scrolled page has a distance.
+- **Select All leaves the view where it is.** They asked for the words, and their eyes are still on the same line.
+- **A found word comes to the upper middle of the window,** with the words that follow it in sight, since those are read next.
+- **A name is changed where it stands.** The name is what they are looking at, so the caret goes there and nothing else moves.
+
+How it is worked by:
+
+1. Before building, write the expectation in one sentence: "Someone who opens a table expects…". If the sentence is hard to write, the use is not understood yet: look at how the best-known apps answer it, and why.
+2. Try the result as that person: with the files they have, large and ordinary, in the order they would do things, from opening to closing and opening again.
+3. Where people differ, the default is what most of them want most of the time, and the other is one press away.
+4. A fault a person reports is an expectation that was broken. Name the expectation, and look for every other place that breaks it.
+5. Where the answer is not plain, ask the person whose product it is.
+
 ## Rules
 
 - **Calm.** One accent, for what is on, in use, chosen, or the one thing a page is for. Nothing else competes with it: a page with many of the same action (seven Downloads) draws them quiet. A color that stands for something else (an agent's own color, a model maker's mark) marks that thing and nothing else, and is never an accent.
@@ -376,6 +407,7 @@ The window opens at 860 by 600 in every product, whatever its sections. It is ne
 - **A mark with colors of its own turns to them when it is meant.** Where an agent's or another product's mark stands in a choice (a segmented control, a list, a menu, a button), it is in the quiet ink at rest, and goes to its own colors under the pointer and while it is chosen or open, over a hover's time. A mark that names a thing and is no choice (a session's row, a card's head) has its colors always. What belongs to one agent wears that agent's mark: its command line's button too, which with a terminal's icon was taken for the shell's (the person, December 28, 2026).
 - **A list of many** drops down from a pill, from under it and at least as wide as it (`Menus::show_under`, `widgets::anchor`), never from where the pointer pressed, so the list stands in one place whatever part of the pill was pressed; the one list that opens downward only is the one at a page's foot. The toolkit's popover has no way out but at once, so the list is the product's own.
 - **A list of what the person's computer has holds all of it, and finds a thing by every name it goes by.** Fonts first: the ones the machine has, by family once with its weights in a card beside it, the last chosen near the top, each name in the letters the person reads (by the languages the system is set to, whatever the window's own is) and drawn in its own face (a face of drawings in the window's). A search takes any of its names in any language, either hand of Chinese, the sound of a Chinese one or its first letters, and leaves out spaces. Typed and not found, a thing says so, and never an empty card. Sekai's font list had 仓耳今楷02 under its English name alone, and the person who looked for it in Chinese found nothing (December 29, 2026). (`file_browser::names`, `file_view::font_list`, `office_ui::Picker`)
+- **What drops from a control stays by it, and a label goes with the pointer.** A menu, a list, a card opened from a button is drawn where the button is now, in the same frame, however the window is resized or its row laid out anew, and goes away where the button is folded in. A menu at the pointer goes as its window is made another size, and so does a label. A card with a person's words in it stays, inside the window. The button has a `mark` in it (`widgets::anchor` lays one), and the card keeps a `Hung` and is drawn through `Anchored::hangs` or `hanging` (`vendor/gpui`, `elements/tether.rs`): bounds kept from the press are where the button was. Every card is tried so: opened, and its window drawn wide and narrow. A font list stood across the window from its field (December 29, 2026).
 - **What the system keeps is read where it is kept, at each asking.** Font Book's collections, the languages, the accounts: a list of them is the system's own as it stands now, by its names, and never one of ours beside it or one read once at the launch.
 - **A card beside a row waits for the pointer.** It may lead to another, as a menu's do: each opens on the side the one before went to, over to the other where the window ends, its first row level with the row it is of. It comes a moment after the pointer is on its row, stays while the pointer crosses the rows between on its way there, and the keys go to it with → and come back with ←.
 - **A key goes by what is seen.** Where words are drawn as several lines, by a wrap or by a break written into them (`<br>` in a table's cell, ⇧↩ in Word, ⌥↩ in a sheet's cell), the beginning and the end of a line, what ⌘⌫ takes and what three clicks choose are the drawn line's. An editor is tried at the middle line of three in every place that can hold a break: ⌘⌫ in a cell of Onyx's took the lines over it as well (December 29, 2026).

@@ -1020,6 +1020,19 @@ impl Shell {
                 self.pressed_row = Some(2);
                 self.menus.show("row", point(px(420.), px(560.)), vec![Entry::choice("open", "icons/external-link.svg", t("Open")), Entry::Rule, Entry::choice("copy", "icons/copy.svg", t("Copy Name")), Entry::choice("delete", "icons/trash.svg", t("Delete"))]);
             }
+            // The settings, or with none open the window, that wide and that
+            // tall, as a hand on its edge makes it: `size=900,600`.
+            s if s.starts_with("size=") => {
+                let mut n = s["size=".len()..].split(',').filter_map(|n| n.parse().ok()).map(px);
+                if let (Some(w), Some(h)) = (n.next(), n.next()) {
+                    match self.settings {
+                        Some(settings) => cx.defer(move |cx| drop(settings.update(cx, |_, window, _| window.resize(size(w, h))))),
+                        None => window.resize(size(w, h)),
+                    }
+                }
+            }
+            // The language's list, dropped from its pill in the settings.
+            "languages" => self.drop_languages(cx),
             _ => {}
         }
         cx.notify();

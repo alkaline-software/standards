@@ -492,17 +492,17 @@ impl Shell {
             // A press on it is not a drag of the window's top.
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .child(crate::widgets::anchor(&self.anchors, "language-pill"))
-            .on_click(cx.listener(move |this, ev: &ClickEvent, _, cx| {
-                let chosen = crate::i18n::chosen(&this.cfg.app.language);
-                let mut entries = vec![Entry::Choice { id: "system".into(), icon: "icons/globe.svg", label: t("System").into(), picture: false, chosen: chosen == "system" }, Entry::Rule];
-                entries.extend(crate::i18n::CHOICES.iter().map(|(code, flag, letters)| Entry::Choice { id: (*code).into(), icon: flag, label: (*letters).into(), picture: true, chosen: chosen == *code }));
-                match this.anchors.borrow().get("language-pill").copied() {
-                    Some(b) => this.menus.show_under("language", b, entries),
-                    None => this.menus.show("language", ev.position(), entries),
-                }
-                cx.notify();
-            }))
+            .on_click(cx.listener(|this, _, _, cx| this.drop_languages(cx)))
             .into_any_element()
+    }
+
+    pub(crate) fn drop_languages(&mut self, cx: &mut Context<Self>) {
+        let Some(under) = self.anchors.borrow().get("language-pill").copied() else { return };
+        let chosen = crate::i18n::chosen(&self.cfg.app.language);
+        let mut entries = vec![Entry::Choice { id: "system".into(), icon: "icons/globe.svg", label: t("System").into(), picture: false, chosen: chosen == "system" }, Entry::Rule];
+        entries.extend(crate::i18n::CHOICES.iter().map(|(code, flag, letters)| Entry::Choice { id: (*code).into(), icon: flag, label: (*letters).into(), picture: true, chosen: chosen == *code }));
+        self.menus.show_under_end("language", under, entries);
+        cx.notify();
     }
 
     fn settings_pick(&mut self, what: &'static str, id: SharedString, window: &mut Window, cx: &mut Context<Self>) {

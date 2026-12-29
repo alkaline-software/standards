@@ -42,9 +42,14 @@ pub struct Menu {
     /// Which menu it is, for the view that answers its choices.
     pub what: &'static str,
     pub at: Point<Pixels>,
+    /// The control it drops from, where that stood as it opened, and what keeps it there since.
+    under: Option<Bounds<Pixels>>,
+    hung: Hung,
     /// Its least width, where it drops from a control: as wide as the
     /// control, or its rows' where they are wider.
     pub least: Option<Pixels>,
+    /// Its right edge stands on the control's (`show_under_end`).
+    ends: bool,
     pub entries: Vec<Entry>,
     /// When it was first drawn: its coming is drawn off this, from the
     /// frame it first shows, as an animation's would be.
@@ -60,7 +65,7 @@ pub struct Menus {
 
 impl Menus {
     pub fn show(&mut self, what: &'static str, at: Point<Pixels>, entries: Vec<Entry>) {
-        self.open = Some(Menu { what, at, least: None, entries, born: Default::default() });
+        self.open = Some(Menu { what, at, under: None, hung: Hung::default(), least: None, ends: false, entries, born: Default::default() });
     }
 
     /// The same, dropped from under a control that stands at `under`
@@ -71,6 +76,16 @@ impl Menus {
         self.show(what, point(under.origin.x, under.bottom() + px(4.)), entries);
         if let Some(m) = self.open.as_mut() {
             m.least = Some(under.size.width);
+            m.under = Some(under);
+        }
+    }
+
+    /// The same, its right edge on the control's: one at a card's right end,
+    /// whose list may be wider than it.
+    pub fn show_under_end(&mut self, what: &'static str, under: Bounds<Pixels>, entries: Vec<Entry>) {
+        self.show_under(what, under, entries);
+        if let Some(m) = self.open.as_mut() {
+            m.ends = true;
         }
     }
 
@@ -173,6 +188,7 @@ fn card<V: 'static>(m: &Menu, going: Option<Duration>, pick: std::rc::Rc<dyn Fn(
     };
     let (solid, shadow) = crate::widgets::lift(t);
     let body = body.shadow(crate::widgets::float_shadow_at(&theme, shadow)).opacity(solid).when(moving, |d| d.child(crate::widgets::next_frame())).into_any_element();
+    let loose = close.clone();
     let sheet = div().absolute().inset_0();
     let sheet = match going {
         // A press anywhere off the card puts it away; the pointer's hover
@@ -188,7 +204,11 @@ fn card<V: 'static>(m: &Menu, going: Option<Duration>, pick: std::rc::Rc<dyn Fn(
         .absolute()
         .inset_0()
         .child(sheet)
-        // Kept inside the window, so the room at its right is the room at its left.
-        .child(anchored().position(m.at).snap_to_window_with_margin(px(8.)).child(body))
+        // Kept inside the window, so the room at its right is the room at its left. One
+        // that ends with its control has its right edge on the control's.
+        .child(anchored().map(|a| match m.under.filter(|_| m.ends).map(|u| m.hung.bounds(u)) {
+            Some(u) => a.anchor(Anchor::TopRight).position(point(u.right(), u.bottom() + px(4.))),
+            None => a.position(m.hung.moved(m.at)),
+        }).hangs(&m.hung, m.under.map_or(Hook::Point(m.at), Hook::Control), crate::widgets::told(cx, move |this, _, cx| loose(this, cx))).snap_to_window_with_margin(px(8.)).child(body))
         .into_any_element()
 }

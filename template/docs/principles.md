@@ -2,6 +2,19 @@
 
 What the product stands on, the bar every change meets, and the rules that hold in every session, each with why. `AGENTS.md` names them in a line each; this is where they are whole.
 
+## The person first
+
+A person opens a page, presses a button, scrolls, closes a window, and each time they expect something. The product does what they expect. This comes ahead of how a thing looks and of what is easy to build, and a rule here that gives people something they did not expect is mended. It is a standard of judgment, with no number to check it by, so of everything that opens, answers a press or follows a gesture, ask:
+
+- **What did they come to do?** It is in front of them at once, at a size they can read, with nothing to set first.
+- **How is this kind of thing used?** A document is read down its lines and opens at a comfortable width; a table is larger than any window and opens at 100%. Each kind gets the behavior its use asks for.
+- **What will they want the next time?** What was done for a moment (a zoom, a find, a selection) ends with it. How they like to work (a language, an accent, a list or a grid) is kept.
+- **What does their hand already know?** A key, a gesture and a press do what the system and the apps used every day have taught.
+- **What stands in their way?** A step, a question, a setting, a movement they did not ask for: taken out, or there for a reason that serves them.
+- **Would it have to be explained?** Then it is drawn again until it need not be.
+
+Before building, the expectation is written in one sentence ("Someone who opens a table expects…"), and the result is tried as that person, from opening to closing and opening again. A fault someone reports is an expectation that was broken: name it, and look for every other place that breaks it.
+
 ## Rules that hold everywhere
 
 - **Nothing jumps.** What appears, goes, opens, closes, grows or moves does so over a moment, with the pattern its neighbors use (`widgets.rs`, `menu.rs`, `shell.rs`). No pause at the end of a motion. A hover's ground and what a press lights fade too: nothing uses gpui's `hover` or `group_hover` style, which is there or not from one frame to the next; an element takes `.lights(key, wash)`, or lays `widgets::hover_layer` among its children and colors itself by `widgets::lit` (`../docs/design.md`, Motion, A hover and a press). The way back too: what a press turns round part way is a `widgets::Glide` and sets off from where it is seen (`Glide::head`). `nothing_blinks_by_the_way_it_is_written` in `widgets.rs` fails on what is known to blink.
@@ -16,7 +29,7 @@ What the product stands on, the bar every change meets, and the rules that hold 
 - **A sidebar folds to a rail, and only what the two share moves.** The traffic lights (`sys::fold_lights`) and the strip's buttons (`render_strip`) go between the title row and the rail's head on the sidebar's one clock (`side_t`), each on a straight line; the sidebar and the rail stay where they stand and fade. Looked at part way (`STARTER_GO=sidebar=0.5`, `docs/probing.md`).
 - **The card's strip and the buttons at its two ends are there on every page.** One with nothing to act on in the page showing is pale in its place, with no hover, tip or press, and its key does nothing (`Motion::strip_button`). Buttons that came and went moved the window's top at every change of page.
 - **A sidebar with nothing in it shows a drawing and what goes there** (`empty.rs`), behind the list, once the list has been read; it answers the pointer on a spring and takes no press.
-- **Nothing slow is asked while a frame is built, and the main thread never waits.** A hover draws the window whole, so what `render` calls runs at every hover: what the system has is found once, at launch (`fonts::install`). A wait on the main thread holds every frame and event, and a motion that was under way appears whole: a lock a model holds, a large file, a sound go to a thread of their own. A list that grows with use draws what is in view. Speed is measured before and after (`docs/probing.md`, Measuring), and every optimization pass is logged (`docs/optimize.md`).
+- **Nothing slow is asked while a frame is built, and the main thread never waits.** A hover draws the window whole, so what `render` calls runs at every hover: what the system has is found once, at launch (`fonts::install`). A wait on the main thread holds every frame and event, and a motion that was under way appears whole: a lock a model holds, a large file, a sound go to a thread of their own. A list that grows with use draws what is in view. Speed is measured before and after (`docs/probing.md`, Measuring), and every optimization pass is recorded (`docs/optimize.md`).
 - **Every scroller that goes up and down names itself** to the router as it is drawn (`Scrollers::name`), or a flick in it scrolls whatever the pointer reaches next. What goes sideways inside one says so as it is painted (`scroll::name_side`), or it cannot be scrolled.
 - **A button is `choice_pill`**, a pill with an icon before its word. The toolkit's `Button` is only for an icon alone.
 - **Every word the window shows goes through `i18n::t`** and is in `locales/words.json` in every language; `cargo test -p starter-app` fails otherwise.
