@@ -1,19 +1,19 @@
 date,version,part,kind,seen,cause,test
-2026-12-28,sekai 0.2.2,fonts,language,Fonts with a Chinese name were listed by their English one,An app given a language of its own is told of that one alone by preferredLanguages; the system's list is in the global domain,font_list::a_style_is_read_as_its_family_is
-2026-12-29,sekai 0.2.2,probe,sound,A probe pressed Read Aloud at night and woke the person,"A sweep pressed every tool, and a scripted run made sounds",sys::silent in every scripted run; no test
-2026-12-29,emaki 0.8.4,sessions,data,The display slept while a subagent worked,"A finished notice of a subagent that was told to go on came again after it had begun anew, and was taken for its end",
-2026-12-29,onyx 1.1.1,editor,input,Command-Backspace in a table's cell with several lines erased the lines over it too,Only the drawing knew of a <br>; every key by the line went by the text's line,live::rows::a_cells_lines_are_lines
-2026-12-29,sekai 0.2.2,editor,data,The words of a note were counted one short at each <br>,The tag was read as letters between two words,pane::zoom::a_break_parts_two_words
-2026-12-29,sekai 0.2.2,menus,layout,A menu stood where its button had been once the window was made wider or narrower,A card kept the bounds its control had as it opened,gpui elements::tether
-2026-12-29,toki 2.0.1,calendar,layout,A month's name was cut at the head of a narrow window,The parts' real edges came to a few points more than the room was reckoned with,"looked at: 1100 by 560, week"
-2026-12-29,onyx 1.1.1,iPhone front page,data,The page chosen last was not the one shown after a relaunch,"A vault opening made the page anew, its chosen tab with it","looked at in the simulator, KEEP=1"
-2026-12-29,toki 2.0.1,editor,input,"An end typed as 2 on an event from 9 to 10 moved its start to 1 AM, and 20 to 23 could not be typed","The half of the day was kept, an end before the start took the start along, and a 2 went on to the minutes at once",typed hours on both clocks
-2026-12-29,kotoba 0.2.1,shortcut,input,"Right ⌘ held for a shortcut another app took, or rested on, would have started dictation","A tap was told by the keys Kotoba heard alone, and had no longest time","core.rs, a tap within TAP_WITHIN"
-2026-12-29,onyx 1.1.1,iPhone keyboard,input,The first word of a sentence was never corrected,"The editor changed the letter to a capital after it was in, which the system takes for another's edit",a UI test that presses the simulator's keys
-2026-12-29,mado 0.1.6,placing,system,"Bottom Left after Maximize came out taller than asked, and Smaller did nothing at the screen's foot","A Mac window whose foot is past the usable area takes no lesser height, and the place was set before the size",layout::first
-2026-12-29,sekai 0.2.2,file browser,data,b2.pdf stood after papers,natural_key counted a number in a name before its letters,disk::names_order_as_a_person_reads_them
-2026-12-29,sekai 0.2.2,text zoom,layout,Code at a larger size was cramped,The code editor's line height did not grow with its letters,looked at
-2026-12-29,sekai 0.2.2,rendered and raw,layout,Turning to Raw and back left the page three lines off,The raw editor's top was taken 8 points too high,looked at
-2026-12-29,onyx 1.1.1,Reading,data,Turning the iPhone on its side switched Reading off for good,The turn to a wide window wrote the switch as off,looked at
-2026-12-29,sekai 0.2.2,find,layout,A found word in code or a link could not be read on the find's orange,The mark was painted under letters that kept their own ink,inline::a_found_word_is_in_the_ink_of_its_line
-2026-12-29,onyx 1.1.1,iPad keyboard,input,"⌘A, ⌘B and ⌘Z did nothing in an editor with a keyboard joined",secondary- was read as Control on iOS,pressed in the simulator
+2026-12-28,sekai 0.3.0,fonts,language,Fonts with a Chinese name were listed by their English one,An app given a language of its own is told of that one alone by preferredLanguages; the system's list is in the global domain,font_list::a_style_is_read_as_its_family_is
+2026-12-29,sekai 0.3.0,probe,sound,A probe pressed Read Aloud at night and woke the person,"A sweep pressed every tool, and a scripted run made sounds",sys::silent in every scripted run; no test
+2026-12-29,emaki 0.9.0,sessions,data,The display slept while a subagent worked,"A finished notice of a subagent that was told to go on came again after it had begun anew, and was taken for its end",
+2026-12-29,onyx 1.2.0,editor,input,Command-Backspace in a table's cell with several lines erased the lines over it too,Only the drawing knew of a <br>; every key by the line went by the text's line,live::rows::a_cells_lines_are_lines
+2026-12-29,sekai 0.3.0,editor,data,The words of a note were counted one short at each <br>,The tag was read as letters between two words,pane::zoom::a_break_parts_two_words
+2026-12-29,sekai 0.3.0,menus,layout,A menu stood where its button had been once the window was made wider or narrower,A card kept the bounds its control had as it opened,gpui elements::tether
+2026-12-29,toki 2.1.0,calendar,layout,A month's name was cut at the head of a narrow window,The parts' real edges came to a few points more than the room was reckoned with,"looked at: 1100 by 560, week"
+2026-12-29,onyx 1.2.0,iPhone front page,data,The page chosen last was not the one shown after a relaunch,"A vault opening made the page anew, its chosen tab with it","looked at in the simulator, KEEP=1"
+2026-12-29,toki 2.1.0,editor,input,"An end typed as 2 on an event from 9 to 10 moved its start to 1 AM, and 20 to 23 could not be typed","The half of the day was kept, an end before the start took the start along, and a 2 went on to the minutes at once",typed hours on both clocks
+2026-12-29,kotoba 0.3.0,shortcut,input,"Right ⌘ held for a shortcut another app took, or rested on, would have started dictation","A tap was told by the keys Kotoba heard alone, and had no longest time","core.rs, a tap within TAP_WITHIN"
+2026-12-29,onyx 1.2.0,iPhone keyboard,input,The first word of a sentence was never corrected,"The editor changed the letter to a capital after it was in, which the system takes for another's edit",a UI test that presses the simulator's keys
+2026-12-29,mado 0.2.0,placing,system,"Bottom Left after Maximize came out taller than asked, and Smaller did nothing at the screen's foot","A Mac window whose foot is past the usable area takes no lesser height, and the place was set before the size",layout::first
+2026-12-29,sekai 0.3.0,file browser,data,b2.pdf stood after papers,natural_key counted a number in a name before its letters,disk::names_order_as_a_person_reads_them
+2026-12-29,sekai 0.3.0,text zoom,layout,Code at a larger size was cramped,The code editor's line height did not grow with its letters,looked at
+2026-12-29,sekai 0.3.0,rendered and raw,layout,Turning to Raw and back left the page three lines off,The raw editor's top was taken 8 points too high,looked at
+2026-12-29,onyx 1.2.0,Reading,data,Turning the iPhone on its side switched Reading off for good,The turn to a wide window wrote the switch as off,looked at
+2026-12-29,sekai 0.3.0,find,layout,A found word in code or a link could not be read on the find's orange,The mark was painted under letters that kept their own ink,inline::a_found_word_is_in_the_ink_of_its_line
+2026-12-29,onyx 1.2.0,iPad keyboard,input,"⌘A, ⌘B and ⌘Z did nothing in an editor with a keyboard joined",secondary- was read as Control on iOS,pressed in the simulator
