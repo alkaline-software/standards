@@ -4,15 +4,18 @@ How an Alkaline Software product is built, run while it is made, and released on
 
 ## Rules
 
-- **A release is a tag.** A `v*` tag on the repository starts the release workflow, which builds every installer and makes a GitHub Release as a **draft**. Nothing is public until the signer publishes it, and `releases/latest`, which the app's own update check follows, names only published releases. A release left as a draft is not out.
-- **The version lives in one file**, the workspace `Cargo.toml`, and the tag must agree with it; the workflow refuses otherwise. `Cargo.lock` is refreshed after a bump and committed with it, since CI builds with `--locked`.
-- **The changelog is the release's notes** (`docs/docs.md`, The changelog). The workflow refuses a tag with no section.
-- **Everything a tag will be held to is checked before it is pushed** (`scripts/release-check.sh`): the version, the changelog section, the notary credential, a lock that builds `--locked`, a clean tree, no tag of that name yet, the tests (once more with Windows' one-megabyte stack), the build, and the Windows type check. A tag that fails in CI is a tag redone, with the Mac images built and notarized again.
-- **The tests run on a clean runner on every system before the tag.** A push to `main` runs the test workflow on all six runners; the tag goes out only once it is green. It is the only place the tests run on Windows and Linux.
-- **The installers are tried on the other systems before the release is public**, in VMs, from the draft itself (step 6). CI builds and tests the code; nothing else installs what a person downloads.
+- **Everything is built and tested on the studio's Mac.** The dev build, the tests, a release's builds, its signing and its publishing: all of it here, and nothing waits for GitHub. The Mac has 14 cores and 64 GB; a runner GitHub lends for a Mac has 3 and 7 GB, is waited for when there are few, and took 2 to 3 hours and more over a link the Mac did in minutes. What the Mac cannot build natively it builds in a virtual machine or a container on it. `rust.yml` and `release.yml` stay for a stranger's pull request and for a day with no such Mac, and run by hand.
+- **A virtual machine is lent memory for a build, and gives it back.** Linking a large product whole takes up to 37 GB, and a machine short of that builds from the disk. The person's machines stay at 16 GB, since the Mac has 64 and one takes what it is given for as long as it runs. For a release each is raised to 48, one at a time and with the other shut down, then shut down and set back, whatever came of the build (Emaki's `scripts/release-vm.sh`). The machines are there for this work alone, so one that is running is shut down first, as its own Shut Down does, and nobody is asked. (The owner's decision, December 30, 2026.)
+- **A step that makes the person wait, or does a thing twice, is said the first time it is met,** with the faster way beside it, whatever the document says to do. Until December 30, 2026 every release built its Mac images twice, once here and once on GitHub, waited for the second and threw it away. Each session followed the steps as written, and none told the person, who asked more than once why it took so long. A written step is there to be questioned: before waiting on anything more than a few minutes, ask what the wait buys, and whether the thing is here already.
+- **A release is a tag.** A `v*` tag names the commit a release is built from. `release-publish.sh` makes the GitHub Release from this Mac's installers as a **draft**, checks what arrived, and makes it public; `releases/latest`, which the app's own update check follows, names only published releases. A release left as a draft is not out.
+- **The version lives in one file**, the workspace `Cargo.toml`, and the tag must agree with it; `release-check.sh` refuses otherwise. `Cargo.lock` is refreshed after a bump and committed with it, since a release is built with `--locked`.
+- **The changelog is the release's notes** (`docs/docs.md`, The changelog). `release-check.sh` refuses a version with no section.
+- **Everything a tag will be held to is checked before it is pushed** (`scripts/release-check.sh`): the version, the changelog section, the notary credential, a lock that builds `--locked`, a clean tree, no tag of that name yet, every test of the workspace (the core's once more with Windows' one-megabyte stack), the build, and the Windows type check. It writes down the commit that passed, and `release-publish.sh` publishes no other.
+- **Where a product is published, its tests run before the tag.** On the Mac for all of them; on Windows and Linux in the virtual machines, for a product with installers there. A product published for the Mac alone is type-checked for Windows and tested nowhere else; `gh workflow run rust --ref <branch>` runs its tests on every system before it is published for another.
+- **The installers are tried on the other systems before the release is public**, in VMs, from the files that will be uploaded (step 6).
 - **Stable asset names.** Each installer is attached under a name that never changes, so `releases/latest/download/<name>` stays valid and the app fetches its own update without an API.
-- **Nothing personal is in the repository.** The scripts find the signing identity in the keychain and the notary credential in a keychain profile, or take them from the environment; CI signs ad-hoc unless secrets are set.
-- **The Mac images on a release are signed with the Developer ID, notarized and stapled.** CI's ad-hoc ones are replaced by the signer's before the draft is published; a release published with ad-hoc images is one macOS refuses after an update.
+- **Nothing personal is in the repository.** The scripts find the signing identity in the keychain and the notary credential in a keychain profile, or take them from the environment.
+- **The Mac images on a release are signed with the Developer ID, notarized and stapled.** A release published with ad-hoc images is one macOS refuses after an update.
 - **A release ends with nothing compiled left.** `target/` and `dist/` are deleted (`scripts/release-clean.sh`), the installed copy is the only bundle on the disk, and the dev build hands over to it.
 - **A tool installed for the work stays if the work will want it again.** A toolchain, a command, a package or a browser fetched to build, test or measure is left in place when a later session would fetch it again, and what it is for and how it is had is written in the doc whose step needs it. What is taken away is what served once: a second copy of a tool already here, a toolchain another project's own files asked for and no product builds with, a scratch checkout. The reply says what was installed and what was left.
 - **A fault seen on the way is mended,** though nobody asked for it and it is outside the task. It may be met anywhere: in a picture, a log, a test, the code read for something else, a figure that is larger than it should be. A picture taken to check one thing shows others: a word cut, two controls that meet, a color wrong, a line of the log that says error. Whoever sees it mends it in the same piece of work, though it has nothing to do with the task, and then looks for the same fault in the other pages, languages and appearances, since the one seen is seldom the only one: a title that nearly met its buttons in French had buttons past the window's edge in Spanish. The reply says what was found and mended. Only what would change how the product is meant to work, or would need another product's code, is asked about first. A fault that is reported and left is met again by a person.
@@ -39,13 +42,13 @@ Several agents at once, for work that falls into parts: a review of every kind o
 
 | asset | built by | signed |
 |---|---|---|
-| `<App>-mac-arm64.dmg`, `<App>-mac-x64.dmg` | CI, then replaced from the signer's Mac | Developer ID, notarized, stapled |
-| `<App>-windows-x64-setup.exe`, `<App>-windows-arm64-setup.exe` | CI (Velopack) | Azure Artifact Signing once its secrets are set |
-| `<pack id>-<version>-win-<arch>-full.nupkg`, `releases.win-<arch>.json` | CI (Velopack) | the package and the feed a Windows copy updates itself from |
-| `<App>-linux-x64.AppImage`, `<App>-linux-arm64.AppImage` | CI | n/a |
-| `<App>-linux-x64.deb`, `<App>-linux-arm64.deb` | CI | n/a |
+| `<App>-mac-arm64.dmg`, `<App>-mac-x64.dmg` | the signer's Mac | Developer ID, notarized, stapled |
+| `<App>-windows-x64-setup.exe`, `<App>-windows-arm64-setup.exe` | a Windows VM (Velopack) | Azure Artifact Signing once its secrets are set |
+| `<pack id>-<version>-win-<arch>-full.nupkg`, `releases.win-<arch>.json` | a Windows VM (Velopack) | the package and the feed a Windows copy updates itself from |
+| `<App>-linux-x64.AppImage`, `<App>-linux-arm64.AppImage` | a Linux VM | n/a |
+| `<App>-linux-x64.deb`, `<App>-linux-arm64.deb` | a Linux VM | n/a |
 
-Every one is needed: each installer is a first install and the update for one kind of copy (`update.rs` picks by system, chip and how the copy was installed), and the `.nupkg` and its feed are how a Velopack copy updates. The Windows feed and package carry the version and are found through the feed, whose own name is stable. The Microsoft Store's `.msix` and the snaps are not on the release: CI keeps them with the run for their stores.
+Every one is needed: each installer is a first install and the update for one kind of copy (`update.rs` picks by system, chip and how the copy was installed), and the `.nupkg` and its feed are how a Velopack copy updates. The Windows feed and package carry the version and are found through the feed, whose own name is stable. The Microsoft Store's `.msix` and the snaps are not on the release; they go to their stores.
 
 ## The repository
 
@@ -54,10 +57,10 @@ What a product's repository carries for this, as the template has it:
 | Piece | What it is |
 |---|---|
 | `Cargo.toml` | the workspace; `[workspace.package] version` is the one version |
-| `CHANGELOG.md` | one section per release, newest first; the release job reads it |
+| `CHANGELOG.md` | one section per release, newest first; the release page shows it |
 | `docs/release.md` | the steps in order, with the commands, and the product's own lessons |
-| `.github/workflows/rust.yml` | the tests and an app build on every push to `main` and every pull request, on `macos-latest`, `windows-latest`, `windows-11-arm`, `ubuntu-24.04` and `ubuntu-24.04-arm`, with `Swatinem/rust-cache` a system; the core's home folders pointed at the runner's temp |
-| `.github/workflows/release.yml` | on a `v*` tag: the tag against the version and the changelog, one package job per installer, then a draft release with the installers under their stable names |
+| `.github/workflows/rust.yml` | the tests and an app build for a pull request, and by hand, on `macos-latest`, `windows-latest`, `windows-11-arm`, `ubuntu-24.04` and `ubuntu-24.04-arm`; the core's home folders pointed at the runner's temp |
+| `.github/workflows/release.yml` | by hand on a tag, for when no signer's Mac is at hand: one package job per installer, then a draft release with the installers under their stable names |
 | `scripts/dev-app.sh` | the build in `target/debug` as an app bundle of its own (`docs/platforms.md`, macOS) |
 | `scripts/relaunch.sh` | quit the dev build and start the new one once the agent's turn is over (`--installed` starts the one in `/Applications`) |
 | `scripts/make-icon.sh`, `scripts/icon/` | the app icon rendered from its page at every size (`docs/design.md`, The app icon) |
@@ -68,8 +71,9 @@ What a product's repository carries for this, as the template has it:
 | `scripts/linux-snap.sh` | the snap, from a Linux build |
 | `scripts/release-check.sh` | everything a tag will be held to, checked before it is pushed |
 | `scripts/release-notes.sh` | one release's section of the changelog, as the release page will show it; fails with no section |
-| `scripts/release-mac.sh` | package, sign, lay out the disk image, notarize, staple; one script for a laptop and for CI |
-| `scripts/release-publish.sh` | the notarized images over CI's, checked from the outside, and the draft published |
+| `scripts/release-mac.sh` | package, sign, lay out the disk image, notarize, staple |
+| `scripts/release-publish.sh` | the installers in `dist/` onto a draft, held to GitHub's checksums, and the draft published |
+| `scripts/release-install.sh` | the release put into `/Applications` beside the old copy, whose files are kept while it runs |
 | `scripts/release-clean.sh` | the end of a release: `target/` and `dist/` gone, one bundle left, the dev build handed over |
 | `crates/<app>-core/src/update.rs` | the newest version, the installer, and putting it in place (below) |
 
@@ -83,14 +87,14 @@ What a product's repository carries for this, as the template has it:
 
 The template's `docs/release.md` has each step's commands. In short, and why each is there:
 
-1. **Bump the version** in `Cargo.toml` and in the lock's entries for the two crates, by hand, since CI builds `--locked` and Cargo left to itself fetches gpui again (When something fails).
+1. **Bump the version** in `Cargo.toml` and in the lock's entries for the two crates, by hand, since a release is built `--locked` and Cargo left to itself fetches gpui again (When something fails).
 2. **Write the changelog section**, which is the release's notes. A release that changes what the README's picture shows draws the picture again in the same pass (`docs/design.md`, The README's picture), and one whose dependencies, faces or icons changed gathers the notices again (`scripts/licenses.R`).
 3. **Keep the display on and run `release-check.sh`.** The notary credential is out of reach while the screen is locked, and the check holds the commit to everything the tag will be held to, so a tag is not redone for a mistake a minute's check finds.
-4. **Push, wait for the tests on all six runners, then tag.** CI is the only place the tests run on Windows and Linux. A run is watched once a minute (`gh run watch <run-id> --interval 60`), never at `gh`'s 3 seconds, which spends the account's 5,000 requests an hour.
-5. **Build, sign and notarize the Mac images on the signer's Mac**, from the tagged commit, while CI builds the rest.
-6. **Install and run the draft's installers on Windows and Linux**, in VMs: CI builds and tests the code, and nothing else installs what a person downloads.
-7. **Publish with `release-publish.sh`**, which puts the notarized images over CI's ad-hoc ones and checks them from the outside before the draft goes public.
-8. **Install the release build** beside the old bundle and rename it into place, never copied over a running app.
+4. **Push and tag.** The tests ran in step 3, on the commit tagged.
+5. **Build, sign and notarize the Mac images**, from the tagged commit, both chips in one `cargo build` with two `--target`s: the last step of each runs on one core, so the two take the time of one. A product published for Windows and Linux builds theirs in the VMs at the same time.
+6. **Install and run the installers on Windows and Linux**, in VMs, since nothing else installs what a person downloads.
+7. **Publish with `release-publish.sh`**, which puts the installers on a draft, holds each to the checksum GitHub has for it, and makes the draft public.
+8. **Install the release build** with `release-install.sh`: beside the old bundle and renamed into place, never copied over a running app, and a running app's old files are kept until the next install. Deleted under it, the system no longer knows the copy that runs, and every app that reads or moves windows is refused at its window.
 9. **Delete the compiled files** with `release-clean.sh`, every time, without being asked. A product the person has sent to the App Store sends its iPhone's and iPad's build from the same commit before this (`docs/ios.md`, Each version).
 
 Redoing a release under the same tag deletes the release and the tag on both sides and repeats from step 3 with the new commit.
@@ -120,7 +124,7 @@ A product keeps itself current from the release's stable asset names, with no AP
 
 ## Signing in CI
 
-The release workflow signs and notarizes the Mac images on the runner when five repository secrets exist (the Developer ID certificate as a base64 `.p12` and its passphrase, the Apple ID, an app-specific password and the team ID); step 5 then disappears and step 7 is only taking the draft public. Until then CI's images are ad-hoc and the signer's replace them.
+For a release with no signer's Mac at hand. `release.yml`, run by hand on the tag, signs and notarizes the Mac images on the runner when five repository secrets exist (the Developer ID certificate as a base64 `.p12` and its passphrase, the Apple ID, an app-specific password and the team ID); what is left is taking the draft public. Without them its images are ad-hoc signed and are not published.
 
 ## Signing on Windows
 

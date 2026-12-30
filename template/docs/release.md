@@ -4,17 +4,17 @@ What to run, in order, to cut a release, and what to do when a step fails.
 
 ## What a release is
 
-A `v*` tag pushed to the repository runs `release.yml`. Six package jobs build the app on macOS (both architectures, from the Apple Silicon runner), Windows and Linux (x64 and ARM each), then one `release` job creates the GitHub Release as a draft, with the tag's section of `CHANGELOG.md` as its notes, and attaches the installers under stable names:
+A `v*` tag names the commit, and everything on the release is built, tested and tried on the studio's Mac: the Mac's images natively, Windows' and Linux's in VMs on it. Nothing waits for GitHub's runners, which are many times slower (a Mac runner has 3 cores and 7 GB). `scripts/release-publish.sh` makes the GitHub Release as a draft, with the tag's section of `CHANGELOG.md` as its notes, attaches the installers under stable names and publishes it:
 
 | asset | built by | signed |
 |---|---|---|
-| `Starter-mac-arm64.dmg`, `Starter-mac-x64.dmg` | CI, then replaced from the signer's Mac | Developer ID, notarized, stapled |
-| `Starter-windows-x64-setup.exe`, `Starter-windows-arm64-setup.exe` | CI (Velopack) | Azure Artifact Signing, once its secrets are set |
-| `AlkalineSoftware.Starter-<version>-win-<arch>-full.nupkg`, `releases.win-<arch>.json` | CI (Velopack) | the package and feed a Windows copy updates itself from |
-| `Starter-linux-x64.AppImage`, `Starter-linux-arm64.AppImage` | CI | n/a |
-| `Starter-linux-x64.deb`, `Starter-linux-arm64.deb` | CI | n/a |
+| `Starter-mac-arm64.dmg`, `Starter-mac-x64.dmg` | the signer's Mac | Developer ID, notarized, stapled |
+| `Starter-windows-x64-setup.exe`, `Starter-windows-arm64-setup.exe` | a Windows VM (Velopack) | Azure Artifact Signing, once its secrets are set |
+| `AlkalineSoftware.Starter-<version>-win-<arch>-full.nupkg`, `releases.win-<arch>.json` | a Windows VM (Velopack) | the package and feed a Windows copy updates itself from |
+| `Starter-linux-x64.AppImage`, `Starter-linux-arm64.AppImage` | a Linux VM | n/a |
+| `Starter-linux-x64.deb`, `Starter-linux-arm64.deb` | a Linux VM | n/a |
 
-The names never change, so `releases/latest/download/<name>` links stay valid. The Microsoft Store's `.msix` packages and the snaps are kept with the run (`store-*`, `snap-*`), not on the release.
+The names never change, so `releases/latest/download/<name>` links stay valid. The Microsoft Store's `.msix` packages and the snaps go to their stores and are not on the release.
 
 ## One-time setup on a Mac
 
@@ -58,26 +58,23 @@ scripts/release-check.sh X.Y.Z
 
 The notary credential is out of reach while the screen is locked (When something fails). An agent starts `caffeinate` as a background command of its own. Do not tag until the check says "ready to tag".
 
-### 4. Push, wait for the tests, then tag
+### 4. Push and tag
 
 ```
-git push origin HEAD:main            # starts rust.yml on all six runners
-gh run list --workflow rust --limit 1
-gh run watch <run-id> --interval 60 --exit-status
+git push origin HEAD:main
 git tag -a vX.Y.Z -m "Starter vX.Y.Z"
 git push origin refs/tags/vX.Y.Z
 ```
 
-The tag starts `release.yml`, about twenty minutes, ending in a draft. Watch it with `gh run list --workflow release --limit 3` and `gh run watch <run-id> --interval 60`.
+The tests that count are the ones step 3 ran on this commit: `release-publish.sh` refuses a tag on any other.
 
-### 5. Build, sign and notarize the Mac images here
+### 5. Build, sign and notarize the Mac images
 
-From the tagged commit, while CI runs:
+From the tagged commit, both chips in one build: the last step of each runs on one core, so the two take the time of one. `release-publish.sh` refuses an image older than the tag's commit.
 
 ```
-cargo build --release --locked -p starter-app
-cargo build --release --locked -p starter-app --target x86_64-apple-darwin
-scripts/release-mac.sh --no-build --notarize
+cargo build --release --locked -p starter-app --target aarch64-apple-darwin --target x86_64-apple-darwin
+scripts/release-mac.sh --no-build --notarize --target aarch64-apple-darwin
 scripts/release-mac.sh --no-build --notarize --target x86_64-apple-darwin
 ```
 
@@ -85,11 +82,7 @@ Each run ends with `built dist/Starter-mac-<arch>.dmg (X.Y.Z, <arch>, signed, no
 
 ### 6. Install and run it on Windows and Linux
 
-In VMs, from the draft itself:
-
-```
-gh release download vX.Y.Z --dir dist/try --pattern 'Starter-windows-*-setup.exe' --pattern 'Starter-linux-arm64.*'
-```
+In VMs, from the installers in `dist/`:
 
 - **Windows**: mark each copied installer as downloaded (``Set-Content <file> -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"``), run it, and see what SmartScreen shows, then the splash and the window. Both architectures (ARM Windows runs x64 emulated).
 - **Linux**: `sudo apt install ./Starter-linux-arm64.deb`, open it from the app grid; make the AppImage executable and run it. A terminal beside each shows no error.
@@ -103,19 +96,15 @@ A package that does not install or open is a reason to stop and redo from step 3
 scripts/release-publish.sh X.Y.Z
 ```
 
-It refuses until the release workflow for the tag has succeeded and both images are notarized, stapled and newer than the tag's commit; then uploads them over CI's, downloads them back and compares checksums, checks them as Gatekeeper will, and publishes the draft as the latest release. The release is not done until it prints "published with notarized Mac images".
+It refuses unless `release-check.sh` passed on the tag's commit and both images are notarized, stapled and newer than that commit; then it uploads them to a draft, holds each to the checksum GitHub has for it, and publishes the draft as the latest release. A draft is not out: `releases/latest`, which the app's update check follows, names only published releases. The release is not done until it prints "published with notarized Mac images".
 
 ### 8. Install the release build here
 
 ```
-hdiutil attach -nobrowse dist/Starter-mac-arm64.dmg
-ditto "/Volumes/Starter vX.Y.Z/Starter.app" /Applications/Starter.app.new
-mv /Applications/Starter.app "$TMPDIR/Starter.app.old" && mv /Applications/Starter.app.new /Applications/Starter.app
-rm -rf "$TMPDIR/Starter.app.old"
-hdiutil detach "/Volumes/Starter vX.Y.Z"
+scripts/release-install.sh X.Y.Z
 ```
 
-Beside the old bundle and renamed into place, never copied over it: the installed app may be running, and a copy over a running app's executable can end it.
+It puts the new bundle beside the old and in its place by a rename, never copied over it, since the installed app may be running and a copy over a running app's executable can end it. While the old one runs its files are kept, in `~/Library/Caches/Starter-replaced.noindex`, until the next install: with them deleted the system refuses every question about its windows, and nothing can move or read them (Mado, December 30, 2026).
 
 ### 9. Delete the compiled files
 
@@ -139,7 +128,7 @@ An agent's auto mode refuses these as destructive unless the person allowed them
 
 ## Signing in CI
 
-With five repository secrets, `release.yml` signs and notarizes the Mac images itself; step 5 goes, and step 7 is `gh release edit vX.Y.Z --draft=false --latest`:
+For a release with no signer's Mac at hand. With five repository secrets, `release.yml`, run by hand on the tag, signs and notarizes the Mac images itself, and the last step is `gh release edit vX.Y.Z --draft=false --latest`:
 
 ```
 security export -k login.keychain-db -t identities -f pkcs12 -P "<passphrase>" -o /tmp/cert.p12
@@ -178,7 +167,7 @@ Every failure met while cutting a release gets a line here once it is solved, wi
 
 - **"No Keychain password item found for profile"** while the profile is in place: the screen is locked, and the profile's keychain opens only while it is unlocked. Keep the display on (step 3) and notarize while the person is at the Mac.
 - **gpui's build fails, or the lock names other commits, after a version bump**: Cargo re-resolved the members' dependencies and fetched gpui's newest commit. Put back the lock as the last commit has it and write the new version in its two entries by hand (step 1).
-- **A test passes here and fails on Windows or Linux**: wait for `rust.yml` before tagging (step 4).
+- **A test passes here and fails on Windows or Linux**: only step 3's Windows type check looks at them here. `gh workflow run rust --ref <branch>` runs the tests on every system, by hand, before either is published again.
 - **A Mac job of `release.yml` is cancelled after about 15 minutes with no step run** ("The job was not acquired by Runner of type hosted"): GitHub had no Mac to give. Nothing is wrong with the tag or the code; run it again with `gh run rerun <run-id> --failed`, which keeps the jobs that passed.
 - **A runner stops with "received a shutdown signal" and exit code 143, no test failed**: it ran out of memory. The compilers of a large crate's tests hold 10 GB at once, and the linker takes more on top for the debugging information. `rust.yml` builds with none and gives Linux 8 GB of swap. Once may be GitHub's; twice at one place is not, so read the log's last lines before running it again.
 - **"API rate limit exceeded" from `gh`** (Emaki v0.7.0 and Kotoba v0.2.0, released together): GitHub allows an account 5,000 requests an hour, shared by every tool signed in to it (`gh`, each agent's session, GitHub Desktop), and `gh run watch` asks every 3 seconds unless told otherwise, several requests each time, so two releases watched at once spent the hour and publishing was refused until it reset. Step 4 watches once a minute (`--interval 60`); keep to one watcher a run, and a loop of your own that asks GitHub waits a minute between asks too. `gh api rate_limit` says what is left and does not count against it.

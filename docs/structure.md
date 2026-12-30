@@ -48,7 +48,7 @@ How an Alkaline Software product is put together: the stack, the workspace, the 
 | `vendor/` | the toolkit and any crate that had to be changed, each with an `UPSTREAM.md` |
 | `docs/` | how each part works and its traps, one file a part (`docs/docs.md`); `principles.md`, the rules whole; `layout.md`, the tree; `running.md`, the dev build; `release.md`, how to cut a release; `probing.md`, how to look at the window from a script |
 | `scripts/` | the dev build, the icon, the README's picture, the release (`docs/workflow.md`), the checks on a press and a corner (`press-diff.R`, `corners.R`), and the notices of what is linked in (`licenses.R`) |
-| `.github/workflows/` | `rust.yml` on every push, `release.yml` on a tag |
+| `.github/workflows/` | `rust.yml` for a pull request, `release.yml` by hand; our own builds are on the Mac (`docs/workflow.md`) |
 
 Nothing else at the root. A plan or a roadmap kept as a file goes stale the week it is written; what is so now is in `docs/`, and what each release changed is in `CHANGELOG.md`.
 

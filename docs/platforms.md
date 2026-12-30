@@ -1,6 +1,6 @@
 # Platforms
 
-How a product works on macOS, Windows and Linux, each on Intel-class and ARM machines: what each system needs, what is gated, and how each is checked before a release. The template builds for all six, and its CI tests on all six. A Mac-only product (a menu bar app) reads the Mac part and the rules, and keeps the code ready for the others: nothing in it assumes the Mac where a gate would do. An iPhone and an iPad, which the template does not build for, are `docs/ios.md`.
+How a product works on macOS, Windows and Linux, each on Intel-class and ARM machines: what each system needs, what is gated, and how each is checked before a release. The template builds for all six. A Mac-only product (a menu bar app) reads the Mac part and the rules, and keeps the code ready for the others: nothing in it assumes the Mac where a gate would do. An iPhone and an iPad, which the template does not build for, are `docs/ios.md`.
 
 ## Rules
 
@@ -11,7 +11,7 @@ How a product works on macOS, Windows and Linux, each on Intel-class and ARM mac
 - **Windows links the C runtime in** (`+crt-static` in `.cargo/config.toml`). Linked as a DLL it wants `VCRUNTIME140.dll`, which a fresh Windows does not have, and the app stopped at launch with a system error. A C dependency built another way than through the `cc` crate follows the same flag.
 - **Paths are the system's.** `PATH` is split with `std::env::split_paths`; a tool is looked for under each system's names (`claude.exe` and an npm `.cmd` shim on Windows) and its installers' folders after `PATH`; a test's temp folder on Windows is `C:/Users/...`, and a parser that takes `x:y` for `host:path` reads it as a host "C". One letter before the colon is a drive.
 - **A key is named as the Mac has it**, and bound as `secondary-<key>`, which gpui makes ⌘ on a Mac and Ctrl elsewhere. Where the window draws a key, ⌘ and ⌥ are the words Ctrl and Alt off a Mac (`docs/design.md`, Icons in the window).
-- **The tests run on all six in CI** (`rust.yml`), since that is the only place most of them run off a Mac. A tag waits for that run to go green (`docs/workflow.md`).
+- **The tests run on every system a product is published for,** on the Mac and in the virtual machines on it, before the tag (`docs/workflow.md`).
 
 ## macOS
 
@@ -45,6 +45,6 @@ How a product works on macOS, Windows and Linux, each on Intel-class and ARM mac
 
 ## Checking off a Mac
 
-- **Before the tag:** a MinGW type check of Windows from the Mac (`release-check.sh`), which catches every `cfg` mistake but not a linker one; then `rust.yml` on all six runners. The MSVC target and Linux cannot be checked from a Mac.
-- **Before the release is published:** the draft's own installers are installed and opened in VMs on the Mac (Windows 11 and Ubuntu, both ARM), since CI builds and tests the code and nothing else installs what a person downloads (the template's `docs/release.md`, step 6). On Windows the copied installer is first marked as downloaded (`Zone.Identifier`, ZoneId 3), so SmartScreen shows what a person sees.
+- **Before the tag:** a MinGW type check of Windows from the Mac (`release-check.sh`), which catches every `cfg` mistake but not a linker one; then, for a product published there, the tests in the Windows and Linux machines. The MSVC target and Linux cannot be checked from the Mac itself.
+- **Before the release is published:** its installers are installed and opened in VMs on the Mac (Windows 11 and Ubuntu, both ARM), since nothing else installs what a person downloads (the template's `docs/release.md`, step 6). On Windows the copied installer is first marked as downloaded (`Zone.Identifier`, ZoneId 3), so SmartScreen shows what a person sees.
 - **In a VM**, an app started by the VM tool's command runner lives in that command's job and ends with it. Start it the person's way: Explorer, or the desktop's app search.
