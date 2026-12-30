@@ -31,7 +31,7 @@ crates/file-browser/       the panel files, folders and places are asked for in,
 crates/file-core/          what a file is, read and written, with no window; only in a product that shows files, as the next
 crates/file-view/          a file shown and written in, with its documents (docs/) and the least window that has one (examples/one_file.rs)
 vendor/                    the toolkit, gpui and the blocks crate, each with an UPSTREAM.md
-scripts/                   the dev build, the icon, the README's picture (make-readme-gif.sh, readme/), the release, the checks on a press, a corner, a motion, a line written in and the languages (press-diff.R, corners.R, film.R, caret.R, languages.R), the notices of all that is linked in (licenses.R, the usual texts in licenses/)
+scripts/                   the dev build, the icon, the README's picture (make-readme-gif.sh, readme/), the release and the virtual machines emptied after it (vm-clean.R), the checks on a press, a corner, a motion, a line written in and the languages (press-diff.R, corners.R, film.R, caret.R, languages.R), the notices of all that is linked in (licenses.R, the usual texts in licenses/)
 docs/                      principles.md (the rules whole), layout.md, running.md, release.md, probing.md, optimize.md (how a pass is done, and its rules)
 records/                   what is kept over time, a row a thing: optimize.csv, and faults.csv from the first fault; read and written with scripts/records.R
 ```
