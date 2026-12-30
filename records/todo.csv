@@ -205,9 +205,10 @@ Reduce Motion as the system has it,tabflip,todo,2026-12-30,Only Onyx reads the s
 Reduce Motion as the system has it,kotoba,todo,2026-12-30,"Its glow follows the system's setting, and its windows do not."
 Reduce Motion as the system has it,mado,todo,2026-12-30,"Its footprint follows the system's setting, and its settings window does not."
 The vendored code's changes as a record,standards,todo,2026-12-30,"Each vendor/*/UPSTREAM.md lists its changes in prose and grows; a CSV in records/, as optimization has."
-A swipe from the left edge on iPhone,onyx,ask,2026-12-30,"It opens the drawer. The other way is to go back, as other apps have it."
-Files no note uses,onyx,ask,2026-12-30,They go to the folder unused. The other way is each to the folder of its type.
-The records as the owner reads them,standards,ask,2026-12-30,"The documents whose histories became CSV on December 29, 2026 wait for a look."
+A swipe from the left edge on iPhone,onyx,release,2026-12-30,"Made (onyx, shell/back.rs): from a file to the one before it, else to the vault's page. It is only an iPhone's and a narrow iPad's, so it can go with the App Store's 1.2.1."
+Files no note uses,onyx,done,2026-12-30,"Settled: they stand together in unused, to be looked over and deleted in one go, and a file used again goes to its type's folder by itself."
+The records as the owner reads them,standards,done,2026-12-30,Looked at and liked.
 A paste from another app with a joined keyboard,onyx,hand,2026-12-30,"Command-V on an iPhone or iPad, tried in a simulator alone."
 Linux on an Intel computer,emaki,hand,2026-12-30,There is none here: the packages are compared with the last release's and never opened.
 A test that counts through a shared cache,standards,todo,2026-12-30,tongue::tests::a_long_document_is_told_once in file-core failed once in a full run and passed alone; most likely the tests beside it fill the same cache.
+A list typed taller than Claude Code's input,emaki,release,2026-12-30,"With its first line scrolled out of the box the input was not known for one: a list in it could be read as a question, and the message waited."
