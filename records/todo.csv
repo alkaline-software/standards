@@ -212,3 +212,4 @@ A paste from another app with a joined keyboard,onyx,hand,2026-12-30,"Command-V 
 Linux on an Intel computer,emaki,hand,2026-12-30,There is none here: the packages are compared with the last release's and never opened.
 A test that counts through a shared cache,standards,todo,2026-12-30,tongue::tests::a_long_document_is_told_once in file-core failed once in a full run and passed alone; most likely the tests beside it fill the same cache.
 A list typed taller than Claude Code's input,emaki,release,2026-12-30,"With its first line scrolled out of the box the input was not known for one: a list in it could be read as a question, and the message waited."
+The README's picture as the window is now,emaki,todo,2026-12-30,"The sidebar's rows (Open a Project, then All Sessions, Agents and Usage on one line, the computer's band over the projects) and the agent's own mark on the CLI's knob; light and dark. The words of the README and the other six pictures are done."
