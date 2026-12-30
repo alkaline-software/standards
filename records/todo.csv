@@ -183,6 +183,31 @@ A vault shared with another person,onyx,hand,,"docs/ios.md in onyx, Several devi
 Two devices writing one note at once,onyx,hand,,"docs/ios.md in onyx, Several devices, tried by hand."
 Accessibility taken away while it runs,tabflip,hand,,The system's own Command-Tab is to come back.
 Dictation in a day's use,kotoba,hand,,
-Windows and Linux,emaki,hand,,What came since v0.8.3 has been looked at on a Mac alone.
+Windows and Linux,emaki,done,2026-12-30,0.9.0 was installed and used on Windows (ARM and x64) and on Ubuntu (ARM).
 Ink to Math,sekai,none,,The machine reads none: of 80 formulas its recognizer read none right.
 Microsoft's online services,sekai,none,,"Scripts, add-ins, Designer, Power Query and its data model, maps, stock data: they are Microsoft's to run."
+What is deleted is in the Trash at once,onyx,done,2026-12-30,In v1.2.1.
+What is deleted is in the Trash at once,emaki,release,2026-12-30,"The file browser's held.rs; before, it reached the Trash only once undo could no longer bring it back."
+What is deleted is in the Trash at once,sekai,release,2026-12-30,"The file browser's held.rs; before, it reached the Trash only once undo could no longer bring it back."
+What is deleted is in the Trash at once,toki,release,2026-12-30,"The file browser's held.rs; before, it reached the Trash only once undo could no longer bring it back."
+What is deleted is in the Trash at once,kotoba,release,2026-12-30,"The file browser's held.rs; before, it reached the Trash only once undo could no longer bring it back."
+What is deleted is in the Trash at once,mado,none,2026-12-30,It deletes no file.
+What is deleted is in the Trash at once,tabflip,none,2026-12-30,It deletes no file.
+A double click opens a file and leaves it open,emaki,release,2026-12-30,"In the files panel, the second press closed the file the first had opened."
+Spelling's language on a system with none,emaki,release,2026-12-30,"Ubuntu calls it C, and the foot of a file read C; it is English now."
+The App Store at the Mac's version,onyx,todo,2026-12-30,"1.2.0 is out there since December 30, 2026, and the Mac has 1.2.1. The owner wants one version everywhere, some days on; sending it needs their word."
+A whole release from this Mac alone,emaki,todo,2026-12-30,"Each part ran by itself for 0.9.0. The next release is the first from start to end: release-vm.sh round the Windows and Linux builds at 48 GB, whose times are to be written down."
+Reduce Motion as the system has it,onyx,done,2026-12-30,In v1.2.0.
+Reduce Motion as the system has it,emaki,todo,2026-12-30,Only Onyx reads the system's setting.
+Reduce Motion as the system has it,sekai,todo,2026-12-30,Only Onyx reads the system's setting.
+Reduce Motion as the system has it,toki,todo,2026-12-30,Only Onyx reads the system's setting.
+Reduce Motion as the system has it,tabflip,todo,2026-12-30,Only Onyx reads the system's setting.
+Reduce Motion as the system has it,kotoba,todo,2026-12-30,"Its glow follows the system's setting, and its windows do not."
+Reduce Motion as the system has it,mado,todo,2026-12-30,"Its footprint follows the system's setting, and its settings window does not."
+The vendored code's changes as a record,standards,todo,2026-12-30,"Each vendor/*/UPSTREAM.md lists its changes in prose and grows; a CSV in records/, as optimization has."
+A swipe from the left edge on iPhone,onyx,ask,2026-12-30,"It opens the drawer. The other way is to go back, as other apps have it."
+Files no note uses,onyx,ask,2026-12-30,They go to the folder unused. The other way is each to the folder of its type.
+The records as the owner reads them,standards,ask,2026-12-30,"The documents whose histories became CSV on December 29, 2026 wait for a look."
+A paste from another app with a joined keyboard,onyx,hand,2026-12-30,"Command-V on an iPhone or iPad, tried in a simulator alone."
+Linux on an Intel computer,emaki,hand,2026-12-30,There is none here: the packages are compared with the last release's and never opened.
+A test that counts through a shared cache,standards,todo,2026-12-30,tongue::tests::a_long_document_is_told_once in file-core failed once in a full run and passed alone; most likely the tests beside it fill the same cache.

@@ -50,7 +50,7 @@ What goes on being added to is a table: a CSV in `records/`, at the repository's
 |---|---|---|
 | `records/optimize.csv` | one thing a pass timed, looked at, or left | `docs/optimize.md` |
 | `records/faults.csv` | one fault that was mended: what was seen, its cause, the test that holds it | the part's doc, where a rule came of it |
-| `records/todo.csv`, in this repository | one thing the studio shares, in one product | `TODO.md` |
+| `records/todo.csv`, in this repository | one thing still to do, waiting for a release or an answer, or shared by the studio, in one product | `TODO.md` |
 
 - **`Rscript scripts/records.R` reads and writes them**, the same script in every repository. It says the last pass and what is left, finds the rows with a word, adds a row, draws a measure over time, and `--check`, which `release-check.sh` runs, holds each file to its columns. A file is not read whole and not written by hand.
 - **A row is one thing, and each cell one fact.** A number stands alone in its column with its unit beside it; a range is its middle, and the note has its ends. A thing measured in three places is three rows.
