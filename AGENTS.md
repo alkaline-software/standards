@@ -27,6 +27,7 @@ It is a template, not a dependency. A new product is made from `template/` by `s
 | The person's name and picture, kept once for every app (`~/.alkaline/you/`), moving a product to them | `docs/you.md` |
 | A part that is one crate in every product (the icons, the cursors, the file browser, what shows a file and lets it be written in), what a product says to it, moving a product to it, keeping the copies the same | `docs/components.md` |
 | What the products share and which has it, and what waits for a person's hand | `TODO.md`, whose rows are `records/todo.csv` |
+| Writing down work for later that a row cannot hold, or beginning work whose row names a plan | `TODO.md` (Plans), then the plan in `plans/` |
 | What is kept over time: the measures of the shared parts, the faults mended, what each product has; how a record is made, read and added to | `docs/docs.md` (Records), `scripts/records.R` |
 | How a product is put together: Rust and GPUI, the two crates, the vendored toolkit, the repository's folders, the files of the app crate, probing | `docs/structure.md` |
 | macOS, Windows and Linux on Intel and ARM: what each needs, what is gated, the installers, checking off a Mac | `docs/platforms.md` |

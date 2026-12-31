@@ -14,6 +14,7 @@ The standards the studio's products are built to: twelve documents under `docs/`
 | [`docs/grammars.md`](docs/grammars.md) | the grammars that color code: the languages taken from Helix, their licenses, the packs products fetch them in, building and publishing them, moving a product to them; and editing code in every one of them: where a new line starts, the pairs an open closes, comments, format on save, and the formatters' programs a product fetches |
 | [`studio.md`](studio.md) | the map of the studio's repositories, for the folder they all stand in, whose `AGENTS.md` is a link to it: `Rscript standards/scripts/studio.R`, run in that folder, makes the link |
 | [`TODO.md`](TODO.md) | what the products share and which of them has it, a row each in [`records/todo.csv`](records/todo.csv) |
+| [`plans/`](plans) | what is agreed and not made, where a row of the to-do list is too short for it; each leads to its rows and goes when they are done |
 | [`records/`](records) | what is kept over time, a row a thing: the measures of the shared parts, the faults mended, what each product has |
 | [`docs/you.md`](docs/you.md) | the person's name and picture, kept once in `~/.alkaline/you/` for every app, and moving a product to them |
 | [`docs/optimize.md`](docs/optimize.md) | how a product is kept fast and light: the three aims of a pass (the best speed, the least use, nothing lost), how one is done, the rules passes left, and the record each product keeps so the next pass covers only what is new |
