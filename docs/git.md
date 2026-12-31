@@ -12,6 +12,8 @@ How a piece of work on a product begins and ends in git: from `main` to a branch
 
 ## Beginning
 
+Once, on the computer at hand: the folder the repositories stand in has its `AGENTS.md`, a link into these standards. `Rscript scripts/studio.R --check`, run in the standards, says whether it is there. Where it is not, as on a new computer, tell the person, and make it with `Rscript scripts/studio.R` on their word.
+
 For each product the work is in:
 
 1. **See where it stands.** `git fetch --tags`, then `git status -sb` and `git branch -vv`.

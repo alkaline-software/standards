@@ -12,6 +12,7 @@ The standards the studio's products are built to: twelve documents under `docs/`
 | [`docs/components.md`](docs/components.md) | the parts that are one crate in every product: what a product says to each, moving a product to one, keeping the copies the same |
 | [`docs/fonts.md`](docs/fonts.md) | the faces: where each is kept, the packs products fetch them in, adding one, moving a product to them |
 | [`docs/grammars.md`](docs/grammars.md) | the grammars that color code: the languages taken from Helix, their licenses, the packs products fetch them in, building and publishing them, moving a product to them; and editing code in every one of them: where a new line starts, the pairs an open closes, comments, format on save, and the formatters' programs a product fetches |
+| [`studio.md`](studio.md) | the map of the studio's repositories, for the folder they all stand in, whose `AGENTS.md` is a link to it: `Rscript standards/scripts/studio.R`, run in that folder, makes the link |
 | [`TODO.md`](TODO.md) | what the products share and which of them has it, a row each in [`records/todo.csv`](records/todo.csv) |
 | [`records/`](records) | what is kept over time, a row a thing: the measures of the shared parts, the faults mended, what each product has |
 | [`docs/you.md`](docs/you.md) | the person's name and picture, kept once in `~/.alkaline/you/` for every app, and moving a product to them |
@@ -51,4 +52,4 @@ cargo build -p starter-app && STARTER_HOME=/tmp/starter ./target/debug/Starter
 
 ## Writing here
 
-Plain words, short declarative sentences, the reason after the rule, numbers in tables, no em dashes, no hard wraps, American spelling. Nothing here names another repository: what a product learned is written here in general terms, and what it built is copied into `template/`. `AGENTS.md` says the rest.
+Plain words, short declarative sentences, the reason after the rule, numbers in tables, no em dashes, no hard wraps, American spelling. Nothing here but `studio.md` and the records names another repository: what a product learned is written here in general terms, and what it built is copied into `template/`. `AGENTS.md` says the rest.

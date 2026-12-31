@@ -9,12 +9,13 @@ It is a template, not a dependency. A new product is made from `template/` by `s
 ## Rules
 
 - **The person first** is the first of the standards, and the others serve it: a rule that gives people something they did not expect is mended. (`docs/design.md`, The person first)
-- **It stands alone.** Nothing here names or points to another repository, product or folder outside this one. A rule says what is so and why in general terms; a pattern that needs code has it in `template/`. A product's history (its versions, its names) does not appear.
+- **It stands alone.** Nothing here names or points to another repository, product or folder outside this one, but `studio.md` and the records. A rule says what is so and why in general terms; a pattern that needs code has it in `template/`. A product's history (its versions, its names) does not appear.
 - **The documents and the template agree.** A helper, a file or a variable a document names exists in `template/` under that name. A change to one is a change to both.
 - **A published font or grammar pack is never replaced.** Every copy of every product out there takes only the bytes it was built with. (`docs/fonts.md`, `docs/grammars.md`)
 - **What several products share is in `assets/`, a folder a kind.** `assets/fonts/` is the first, `assets/grammars/` the second, `assets/formatters/` the third. Another kind gets a folder beside it, with its own manifest, its licenses, a document in `docs/`, and, where products fetch it, a release named for it (`<kind>-v1`), so one kind changes without the others. A kind's files may be kept here whole (the faces), or the folder may be the kind's entry, saying where each thing is had and the sum it is checked by, with the things on their own projects' releases (the formatters). What only one product uses stays in that product.
 - **The template builds and its tests pass** (`cargo test --locked -p starter-core -p starter-app -p file-browser -p settings-panel -p icons -p cursors -p copilot -p file-core -p file-view` in `template/`), and a product made by `scripts/new-product.sh` does too, with `--files` and without. Check both after a change to either.
 - **The template is looked at, not only built.** A change to what it draws is shot in both appearances and in a long language (`template/docs/probing.md`).
+- **`studio.md` is the `AGENTS.md` of the folder all the repositories stand in,** which is no repository itself and has a link to it. `Rscript scripts/studio.R --check` says whether the link is there. Where it is not (a new computer), tell the person, and make it with `Rscript scripts/studio.R` on their word.
 
 ## The files
 
@@ -32,6 +33,7 @@ It is a template, not a dependency. A new product is made from `template/` by `s
 | An iPhone and an iPad, only for a product the person has said goes to the App Store for them (a decision made once, at any point in the product's life, and kept from then on; otherwise not read): what a product adds to the template, the developer account and App Store Connect, a simulator and a device, what differs under a finger, checking there, the App Store's release and review, the 200 MB limit | `docs/ios.md` |
 | How a product keeps its words: `AGENTS.md`, a part's doc, the changelog, how a doc is written | `docs/docs.md` |
 | Making a product faster or lighter: the three aims of a pass, how one is done, the record that makes passes incremental | `docs/optimize.md` |
+| The map of the studio's repositories and what holds across them, read from the folder they stand in | `studio.md`, linked there by `scripts/studio.R` |
 | Beginning a piece of work on a product, or ending one: a plan or the work, the branch and its name, the small and the big version, back to `main` after the release | `docs/git.md` |
 | How a product is built and released: the dev build, the version, the checks, the tag, CI, signing and notarizing, trying the installers in VMs, the stores, the update inside the app, cleaning up | `docs/workflow.md`, then `template/docs/release.md` |
 | The template's code | `template/AGENTS.md` |
