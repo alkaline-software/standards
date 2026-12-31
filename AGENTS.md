@@ -2,9 +2,9 @@
 
 ## What this is
 
-The standards of **Alkaline Software**: what the studio's products are built to, kept in one place so the next product starts where the last one got to. Eleven documents under `docs/` say what the standard is and why; `template/` is the standard as a product that builds, tests and runs.
+The standards of **Alkaline Software**: what the studio's products are built to, kept in one place so the next product starts where the last one got to. Twelve documents under `docs/` say what the standard is and why; `template/` is the standard as a product that builds, tests and runs.
 
-It is a template, not a dependency. A new product is made from `template/` by `scripts/new-product.sh`; once the product has its own docs, those docs are its whole standard and nothing in the product points back here. The exceptions: every product fetches its faces, and the grammars of the languages it does not carry, from this repository's releases (`docs/fonts.md`, `docs/grammars.md`), and a shared component is a crate kept the same here and in each product (`docs/components.md`).
+It is a template, not a dependency. A new product is made from `template/` by `scripts/new-product.sh`; once the product has its own docs, those docs are its whole standard and nothing in the product points back here. The exceptions: how a piece of work begins and ends in git is kept here for all of them, and each product's `AGENTS.md` leads to it (`docs/git.md`); every product fetches its faces, and the grammars of the languages it does not carry, from this repository's releases (`docs/fonts.md`, `docs/grammars.md`), and a shared component is a crate kept the same here and in each product (`docs/components.md`).
 
 ## Rules
 
@@ -32,6 +32,7 @@ It is a template, not a dependency. A new product is made from `template/` by `s
 | An iPhone and an iPad, only for a product the person has said goes to the App Store for them (a decision made once, at any point in the product's life, and kept from then on; otherwise not read): what a product adds to the template, the developer account and App Store Connect, a simulator and a device, what differs under a finger, checking there, the App Store's release and review, the 200 MB limit | `docs/ios.md` |
 | How a product keeps its words: `AGENTS.md`, a part's doc, the changelog, how a doc is written | `docs/docs.md` |
 | Making a product faster or lighter: the three aims of a pass, how one is done, the record that makes passes incremental | `docs/optimize.md` |
+| Beginning a piece of work on a product, or ending one: a plan or the work, the branch and its name, the small and the big version, back to `main` after the release | `docs/git.md` |
 | How a product is built and released: the dev build, the version, the checks, the tag, CI, signing and notarizing, trying the installers in VMs, the stores, the update inside the app, cleaning up | `docs/workflow.md`, then `template/docs/release.md` |
 | The template's code | `template/AGENTS.md` |
 

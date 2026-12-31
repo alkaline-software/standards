@@ -179,7 +179,7 @@ Ink from a trackpad and a tablet,sekai,hand,,It holds the pointer while it draws
 A recording and subtitles in a deck,sekai,hand,,They need the person's microphone.
 A screenshot put in a document,sekai,hand,,
 The system's print panel,sekai,hand,,
-A vault shared with another person,onyx,hand,,"docs/ios.md in onyx, Several devices, tried by hand; the last three steps need a second account."
+A vault shared with another person,onyx,hand,2026-12-31,"docs/ios.md in onyx, Several devices, tried by hand, steps 9 to 11. Between two Macs, sharing, moving the folder into Onyx's and both writing work (December 31, 2026). Left: an iPhone, View Only, and a folder of vaults shared whole."
 Two devices writing one note at once,onyx,hand,,"docs/ios.md in onyx, Several devices, tried by hand."
 Accessibility taken away while it runs,tabflip,hand,,The system's own Command-Tab is to come back.
 Dictation in a day's use,kotoba,hand,,
@@ -215,3 +215,4 @@ A list typed taller than Claude Code's input,emaki,release,2026-12-30,"With its 
 The README's picture as the window is now,emaki,done,2026-12-30,"Light and dark, drawn from 0.9.0's window."
 What the archive keeps and no list shows,emaki,plan,2026-12-30,"A few MB nobody can delete in the window, which Emaki is to clear by itself: sessions with nothing said (SessionRef::blank) that Claude Code no longer has; the Antigravity CLI's and Pi's folders under archive/claude, a level too deep to be listed, most likely put there by an older Emaki's settle_layout; archive/state.json.tmp* from a write cut short."
 The shell's PATH at login,emaki,plan,2026-12-30,"Opened 24 s after a restart, the app kept the system's PATH, and Rscript, brew and quarto were not found in its sessions until it is opened again. Likely login_shell_path in driver.rs gave up after its 5 s: the shell answers in 0.3 s once the Mac is at rest. Ask again when the first try fails, and give new sessions the answer."
+"Delete on a vault someone else shared, in Onyx's own folder",onyx,plan,2026-12-31,"Agreed: Delete stays, and its question (main window and menu bar note) says who shared the vault and who loses it. Try Delete first with a test vault between two accounts, as the guest, then as the owner. Three cases by sys::cloud::shared: someone else's, gone from here alone; one's own, gone for everyone; one inside a shared folder of vaults, gone for everyone."

@@ -1,6 +1,6 @@
 # The Alkaline Software standards
 
-The standards the studio's products are built to: ten documents under `docs/`, `template/`, a product that holds them as code, and `assets/`, what the products share, a folder a kind: the faces, the grammars and the formatters.
+The standards the studio's products are built to: twelve documents under `docs/`, `template/`, a product that holds them as code, and `assets/`, what the products share, a folder a kind: the faces, the grammars and the formatters.
 
 | File | What it holds |
 |---|---|
@@ -9,12 +9,14 @@ The standards the studio's products are built to: ten documents under `docs/`, `
 | [`docs/platforms.md`](docs/platforms.md) | macOS, Windows and Linux, each on Intel and ARM: what each system needs, what is gated, the installers, checking off a Mac |
 | [`docs/ios.md`](docs/ios.md) | what an iPhone and an iPad add, for a product that goes to the App Store for them |
 | [`docs/docs.md`](docs/docs.md) | how a product keeps its words: `AGENTS.md`, a doc a part, the changelog, how a doc is written |
+| [`docs/components.md`](docs/components.md) | the parts that are one crate in every product: what a product says to each, moving a product to one, keeping the copies the same |
 | [`docs/fonts.md`](docs/fonts.md) | the faces: where each is kept, the packs products fetch them in, adding one, moving a product to them |
 | [`docs/grammars.md`](docs/grammars.md) | the grammars that color code: the languages taken from Helix, their licenses, the packs products fetch them in, building and publishing them, moving a product to them; and editing code in every one of them: where a new line starts, the pairs an open closes, comments, format on save, and the formatters' programs a product fetches |
 | [`TODO.md`](TODO.md) | what the products share and which of them has it, a row each in [`records/todo.csv`](records/todo.csv) |
 | [`records/`](records) | what is kept over time, a row a thing: the measures of the shared parts, the faults mended, what each product has |
 | [`docs/you.md`](docs/you.md) | the person's name and picture, kept once in `~/.alkaline/you/` for every app, and moving a product to them |
 | [`docs/optimize.md`](docs/optimize.md) | how a product is kept fast and light: the three aims of a pass (the best speed, the least use, nothing lost), how one is done, the rules passes left, and the record each product keeps so the next pass covers only what is new |
+| [`docs/git.md`](docs/git.md) | how a piece of work on a product begins and ends in git: the branch, its name and its version, and back to `main` after the release |
 | [`docs/workflow.md`](docs/workflow.md) | how a product is built and released: the dev build, the version, the checks before a tag, CI, signing and notarizing, trying the installers in VMs, the stores, the update inside the app, cleaning up, and what went wrong before |
 | [`assets/fonts/`](assets/fonts) | the eighteen faces, each with its license, and `fonts.json`, the manifest |
 | [`assets/grammars/`](assets/grammars) | the languages, each with its queries and licenses, and `grammars.json`, the manifest with each grammar's repository and commit |
@@ -31,7 +33,7 @@ The bar is the work that wins Awwwards, the Webbys and the FWA: minimal, calm, i
 scripts/new-product.sh ../<folder> <Name> <bundle id> <owner/repo> [--files]
 ```
 
-(`--files` for a product that shows files, `docs/components.md`) copies `template/` to a folder of its own and renames every name Starter has. Then: replace the sample page (`Shell::render_page` in `shell.rs`), draw the product's icon in `scripts/icon/icon.html` and run `scripts/make-icon.sh`, and write the product's `docs/design.md` and `docs/platform.md` from this repository's, in the product's own terms (its accent, its icon's subject, its window, its parts), with what does not apply left out. From then on the product's own docs are its standard, and nothing in the product points back here: this is a template, not a dependency. The fonts and the grammars are the exceptions: a product fetches those from this repository's releases (`docs/fonts.md`, `docs/grammars.md`).
+(`--files` for a product that shows files, `docs/components.md`) copies `template/` to a folder of its own and renames every name Starter has. Then: replace the sample page (`Shell::render_page` in `shell.rs`), draw the product's icon in `scripts/icon/icon.html` and run `scripts/make-icon.sh`, and write the product's `docs/design.md` and `docs/platform.md` from this repository's, in the product's own terms (its accent, its icon's subject, its window, its parts), with what does not apply left out. From then on the product's own docs are its standard, and nothing in the product points back here: this is a template, not a dependency. The exceptions are the fonts and the grammars, which a product fetches from this repository's releases (`docs/fonts.md`, `docs/grammars.md`), and how work begins and ends in git, which is kept here for every product (`docs/git.md`).
 
 **With an agent.** Point it at this repository and at the folder to start in ("make a product called X from the standards, then build Y in it"). The documents are written for someone who can build software, with the reason beside each rule, so an agent applies them without being told what each is for.
 

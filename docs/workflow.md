@@ -92,12 +92,13 @@ The template's `docs/release.md` has each step's commands. In short, and why eac
 1. **Bump the version** in `Cargo.toml` and in the lock's entries for the two crates, by hand, since a release is built `--locked` and Cargo left to itself fetches gpui again (When something fails).
 2. **Write the changelog section**, which is the release's notes. A release that changes what the README's picture shows draws the picture again in the same pass (`docs/design.md`, The README's picture), and one whose dependencies, faces or icons changed gathers the notices again (`scripts/licenses.R`).
 3. **Keep the display on and run `release-check.sh`.** The notary credential is out of reach while the screen is locked, and the check holds the commit to everything the tag will be held to, so a tag is not redone for a mistake a minute's check finds.
-4. **Push and tag.** The tests ran in step 3, on the commit tagged.
+4. **Push and tag.** The branch is pushed and `main` fast-forwarded to it, then the tag. The tests ran in step 3, on the commit tagged.
 5. **Build, sign and notarize the Mac images**, from the tagged commit, both chips in one `cargo build` with two `--target`s: the last step of each runs on one core, so the two take the time of one. A product published for Windows and Linux builds theirs in the VMs at the same time.
 6. **Install and run the installers on Windows and Linux**, in VMs, since nothing else installs what a person downloads.
 7. **Publish with `release-publish.sh`**, which puts the installers on a draft, holds each to the checksum GitHub has for it, and makes the draft public.
 8. **Install the release build** with `release-install.sh`: beside the old bundle and renamed into place, never copied over a running app, and a running app's old files are kept until the next install. Deleted under it, the system no longer knows the copy that runs, and every app that reads or moves windows is refused at its window.
 9. **Delete the compiled files and empty the virtual machines** with `release-clean.sh`, every time, without being asked. A product the person has sent to the App Store sends its iPhone's and iPad's build from the same commit before this (`docs/ios.md`, Each version).
+10. **Go back to `main`**, with what was written after the tag merged into it, so the next piece of work begins from there (`docs/git.md`, Ending).
 
 Redoing a release under the same tag deletes the release and the tag on both sides and repeats from step 3 with the new commit.
 
