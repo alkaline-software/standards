@@ -22,6 +22,7 @@ In `records/todo.csv`, found with `Rscript scripts/records.R todo plans/demo.md`
 ## What is so now
 
 - **The way it is made:** `demo/docs/making.md`. The installed product does the steps of a script (`<APP>_GO`) past the screen's edge and its window is filmed at 60 frames a second; HyperFrames draws the camera, the pointer, the captions and the cards over it.
+- **Where things are:** `films/<product>/<film>/` has what each film is written in, and `engine/` everything they are made with, the desk too. `demo.R` is the one way in.
 - **Sekai:** `sekai/tour`, 46 seconds, five kinds of file in one window, and `sekai/number`, 19 seconds, a number changed in a workbook.
 - **The desk:** watches a film, changes its lines and who says them, records one line or a reading of them all, and makes the MP4.
 
