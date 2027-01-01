@@ -22,15 +22,15 @@ In `records/todo.csv`, found with `Rscript scripts/records.R todo plans/demo.md`
 ## What is so now
 
 - **The way it is made:** `demo/docs/making.md`. The installed product does the steps of a script (`<APP>_GO`) past the screen's edge and its window is filmed at 60 frames a second; HyperFrames draws the camera, the pointer, the captions and the cards over it.
-- **Where things are:** `films/<product>/<film>/` has what each film is written in, and `engine/` everything they are made with, the desk too. `demo.R` is the one way in.
-- **Sekai:** `sekai/tour`, 46 seconds, five kinds of file in one window, and `sekai/number`, 19 seconds, a number changed in a workbook.
+- **Where things are:** `apps/<product>/films/<film>/` has what each film is written in and its MP4, `apps/<product>/files/` the files the films open, and `engine/` everything they are made with, the desk too. `demo.R` is the one way in.
+- **Sekai:** `sekai/tour`, 46 seconds, five kinds of file in one window, and `sekai/change-a-number`, 19 seconds, a number changed in a workbook.
 - **The desk:** watches a film, changes its lines and who says them, records one line or a reading of them all, and makes the MP4.
 
 ## What is to be made, in order
 
 1. **The owner's voice.** The owner listens to both films, records the sample (My Voice) or reads the lines (Read All), and says what to change in the words and the pace.
 2. **Where they are shown.** The MP4 is not in git. To be settled: YouTube, the products' sites, a release of `demo`, or the README beside its moving picture.
-3. **Short films of Sekai** for posts, 10 to 15 seconds each, one thing a film, as `sekai/number` is: export, a PDF signed, a notebook run.
+3. **Short films of Sekai** for posts, 10 to 15 seconds each, one thing a film, as `sekai/change-a-number` is: export, a PDF signed, a notebook run.
 4. **Emaki and Onyx,** whose probes say their marks already. Emaki's film needs sessions made up for it, never a person's own.
 5. **The mark in the other four.** Kotoba, Mado, Tabflip and Toki have no step `cursor=`, by which the recorder knows when a step happened. It is a few lines in each probe, as Sekai's `shell/probe.rs` has it, and goes with their next release.
 6. **A whole screen filmed.** Those four work over other apps' windows and the menu bar, and the recorder films one window. They are filmed in a virtual machine with a clean desktop, its whole display, so nothing of a person's Mac is in the picture.
