@@ -266,7 +266,7 @@ Nothing else is needed for the icon. A change to it is made on the page, looked 
 
 `release-check.sh` stops where README.md does not open with it: one went out twice with a still in its place, and nobody noticed.
 
-Every product's README opens with one moving picture: what the product does, played as a person does it, in the hand of the studio's sites. It is a drawing, never a screen recording: a recording carries one machine's fonts, one appearance and whatever happened to be open, goes stale with every change of the window, and cannot be made again the same way. A drawing is made again in seconds when the product changes.
+Every product's README opens with one moving picture: what the product does, played as a person does it, in the hand of the studio's sites. It is a drawing, never a screen recording: a recording carries one machine's fonts, one appearance and whatever happened to be open, goes stale with every change of the window, and cannot be made again the same way. A drawing is made again in seconds when the product changes. The films with a voice, in the repository `demo`, are of the real window, which a script opens with files made for it and films the same way each time.
 
 ### The hand
 

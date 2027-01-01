@@ -18,12 +18,13 @@ The folder of **Alkaline Software**'s repositories, one per folder, each its own
 | `tabflip` | Tabflip, a window switcher: hold the shortcut, a list of every window, let go on one | Rust and GPUI app, Mac |
 | `toki` | Toki, a menu bar calendar with lunar dates, events and reminders, in MiniCalendar's repository, renamed | Rust and GPUI app, Mac |
 | `standards` | The studio's standards: the design, structure, platform and release documents, and `template/`, a product that builds, which a new product is made from | Documents and a template |
+| `demo` | The films that show the products, made by scripts from the real windows, and the desk they are made at | R, Swift and web pages |
 | `emaki.lol` | The website for Emaki, a Quarto site | Website |
 | `.github` | The GitHub organization's profile | Organization repository |
 
 ## One family
 
-The seven Rust and GPUI apps are built to `standards` and read as one family. Emaki is the furthest along and the benchmark: when the apps should agree on something a person sees or meets (a rule of the design, a pattern of a control, how a note comes and goes), read how Emaki does it, then bring the others to it. The exception is how a file is shown and written in: there Sekai is where a doubt is settled (`standards/TODO.md`, Showing files). emaki.lol and `.github` are outside this, unless the task names them.
+The seven Rust and GPUI apps are built to `standards` and read as one family. Emaki is the furthest along and the benchmark: when the apps should agree on something a person sees or meets (a rule of the design, a pattern of a control, how a note comes and goes), read how Emaki does it, then bring the others to it. The exception is how a file is shown and written in: there Sekai is where a doubt is settled (`standards/TODO.md`, Showing files). demo, emaki.lol and `.github` are outside this, unless the task names them.
 
 - **The person first.** Someone opens, presses, scrolls or closes a thing expecting something, and the product does that. It comes before every other rule of design here. A document opens at a comfortable width, a table at 100%, and neither remembers a zoom, since that was for the moment. Before building, write the expectation in one sentence and try the result as that person. (`standards/docs/design.md`, The person first)
 - **A press moves nothing, and what it says passes.** What a press has to say goes into room that is there in every state (the control's own words, beside a row's name, a notice over the page), and goes after a while, fading where it stands. Emaki's `docs/design.md` has the rule and `line_noted` in its settings is the pattern.
