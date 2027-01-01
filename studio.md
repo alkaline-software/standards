@@ -4,7 +4,7 @@
 
 The folder of **Alkaline Software**'s repositories, one per folder, each its own git repository on GitHub under `alkaline-software`. This folder is not a repository. Work happens inside one of them, and each one's own `AGENTS.md` is the guide there; this file is only the map.
 
-**This file is `standards/studio.md`**, and the folder's `AGENTS.md` is a link to it, so it is kept in a repository and comes to a new computer with it. Its paths are read from the studio's folder. On a new computer, once `standards` is cloned there, the link is made from that folder with `Rscript standards/scripts/studio.R`, which also takes the place of an `AGENTS.md` already there. A change to this file is a change to `standards`, which is public: no person's name, nothing private.
+**This file is `standards/studio.md`**, and the folder's `AGENTS.md` is a link to it, so it is kept in a repository and comes to a new computer with it. Its paths are read from the studio's folder. On a new computer, once `standards` is cloned there, the link is made from that folder with `Rscript standards/scripts/alka.R --install`, which makes the command `alka` too (Working across them); `Rscript standards/scripts/studio.R` makes the link alone, and takes the place of an `AGENTS.md` already there. A change to this file is a change to `standards`, which is public: no person's name, nothing private.
 
 ## The repositories
 
@@ -45,5 +45,6 @@ The seven Rust and GPUI apps are built to `standards` and read as one family. Em
 - **A step that makes the person wait, or does a thing twice, is said the first time it is met**, with the faster way, whatever the document says to do. (`standards/docs/workflow.md`, Rules)
 - **A fault seen on the way is mended, though it is outside the task**: whatever a screenshot, a log or a test shows wrong is put right in the same piece of work, and the same fault looked for in the other pages, languages and appearances. The reply says what was found. (`standards/docs/workflow.md`, Rules)
 - **A large piece of work is shared out among subagents** when it falls into parts that do not wait for each other: each with files of its own, in a copy of the repository, and one session that conducts, takes the changes in and checks them. (`standards/docs/workflow.md`, Work shared out)
+- **`alka` is the studio's command, from any folder** (`standards/scripts/alka.R`): alone it names every repository and says which are here, `alka get` brings those that are not, `alka pull` brings all of them up to date and leaves any with work of its own as it is, and `alka <repository>` runs one that has a `Run.command` at its root, which opens by a double-click too (`alka demo`, the desk the films are made at). Which repositories there are it asks GitHub, so a new one needs no change in it.
 - Each repository is checked by its own commands, in its own `AGENTS.md` (the build, the tests, the probe that looks at the window).
 - A change that should hold for every product, and that any product would meet, goes into `standards` too: the rule in its document and the code in `template/`.

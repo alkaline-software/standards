@@ -13,6 +13,7 @@ The standards the studio's products are built to: twelve documents under `docs/`
 | [`docs/fonts.md`](docs/fonts.md) | the faces: where each is kept, the packs products fetch them in, adding one, moving a product to them |
 | [`docs/grammars.md`](docs/grammars.md) | the grammars that color code: the languages taken from Helix, their licenses, the packs products fetch them in, building and publishing them, moving a product to them; and editing code in every one of them: where a new line starts, the pairs an open closes, comments, format on save, and the formatters' programs a product fetches |
 | [`studio.md`](studio.md) | the map of the studio's repositories, for the folder they all stand in, whose `AGENTS.md` is a link to it: `Rscript standards/scripts/studio.R`, run in that folder, makes the link |
+| [`scripts/alka.R`](scripts/alka.R) | `alka`, the studio's command, which brings the repositories to a computer, keeps them up to date and runs them (below) |
 | [`TODO.md`](TODO.md) | what the products share and which of them has it, a row each in [`records/todo.csv`](records/todo.csv) |
 | [`plans/`](plans) | what is agreed and not made, where a row of the to-do list is too short for it; each leads to its rows and goes when they are done |
 | [`records/`](records) | what is kept over time, a row a thing: the measures of the shared parts, the faults mended, what each product has |
@@ -26,6 +27,26 @@ The standards the studio's products are built to: twelve documents under `docs/`
 | [`template/`](template) | **Starter**, a Rust and GPUI app for the three systems with every pattern above in working code: the window, the settings window, the buttons, the choices, the switch, the fold, the menu, the scroll router, the window's clock, the accents, eight languages, the icons and the app icon's pipeline, the release scripts and CI |
 
 The bar is the work that wins Awwwards, the Webbys and the FWA: minimal, calm, intuitive, finished in every state.
+
+## A new computer
+
+Git and R come first (`xcode-select --install`, `brew install r`). Then make the folder the repositories are to stand in, and in it:
+
+```
+git clone https://github.com/alkaline-software/standards.git
+Rscript standards/scripts/alka.R --install
+```
+
+Then, from any folder:
+
+| Command | Does |
+|---|---|
+| `alka` | names every repository, and which are here and can be run |
+| `alka get` | brings all that are not here; `alka get demo` brings one |
+| `alka pull` | brings those that are here up to date, and leaves one with work of its own as it is |
+| `alka demo` | runs a repository that has something to run |
+
+What a repository needs before it runs is in its own README: for the desk the films are made at, [`demo`'s Setting up](https://github.com/alkaline-software/demo#setting-up).
 
 ## How to use it
 
