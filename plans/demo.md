@@ -23,8 +23,8 @@ In `records/todo.csv`, found with `Rscript scripts/records.R todo plans/demo.md`
 
 - **The way it is made:** `demo/docs/making.md`. The installed product does the steps of a script (`<APP>_GO`) past the screen's edge and its window is filmed at 60 frames a second; HyperFrames draws the camera, the pointer, the captions and the cards over it.
 - **Where things are:** each app has one film, and `films/<product>/` has its script (`script.csv`, a person's: what is seen and what is said), its shots (`film.json`), the `files/` opened in it and its MP4; `engine/` has everything they are made with, the desk too. `demo.R` is the one way in.
-- **Sekai:** 48 seconds, five kinds of file in one window.
-- **The desk:** watches a film, changes the rows of its script, their order and who says them, marks the rows still to shoot, follows the script when it is written elsewhere, records one line or a reading of them all, lays music under it on a track of its own, and makes the MP4. In English and Chinese, and opened by double-clicking `Run.command` or with `alka demo`.
+- **Sekai:** about 77 seconds: a page of every kind of file it takes, then writing, Office, code, PDF and export, each in the one window.
+- **The desk:** watches a film, changes the rows of its script, their order and who says them, marks the rows still to shoot, follows the script when it is written elsewhere, records one line or a reading of them all, takes the best reading of each and the noise and echo out of it, lays music under it on a track of its own, and makes the MP4. In English and Chinese, and opened by double-clicking `Run.command` or with `alka demo`.
 
 ## What is to be made, in order
 
